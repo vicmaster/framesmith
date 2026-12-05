@@ -1,4 +1,4 @@
-Proven: 2026-12-05 · macOS 15.3.1, Node 25.6.1, npm 11.9.0, Google Chrome 158.0.8127.108
+Proven: 2026-12-05 · macOS 15.3.1, Node 25.6.1, npm 11.9.0, Google Chrome 158.0.8127.108 · journeys 1 of 4
 
 # Verify recipe: framesmith
 
