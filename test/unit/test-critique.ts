@@ -5,7 +5,9 @@ import '../env.js';
  * the stop reasons, the no-improvement revert, verdict stamping + build log, and
  * the apply-error guard. Run with: npx tsx test/unit/test-critique.ts
  */
-import { createCanvas } from '../../src/scene-graph.js';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createCanvas, touchCanvas } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { runReviseLoop, type ReviseLoopDeps } from '../../src/critique.js';
 import { withVerdict, RUBRIC_AXES, type LLMJudgeResult, type Rubric } from '../../src/llm-judge.js';
@@ -104,10 +106,125 @@ async function main() {
     console.log('\n── apply-error ──');
     const { canvas } = freshCanvas();
     const before = JSON.stringify(canvas.root);
+    let renders = 0;
     const r = await runReviseLoop(canvas, { maxIter: 2 },
-      deps([verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`));
+      { ...deps([verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`), render: async () => { renders++; return 'PNGSTUB'; } });
     assert(r.stoppedReason === 'apply-error', 'a failing op stops with "apply-error"');
+    assert(renders === 1, 'a failing op is never rendered or judged');
     assert(JSON.stringify(canvas.root) === before, 'canvas reverted unchanged after a bad op');
+  }
+
+  // 7. Phase 34 FR-A3 — a pass is tried on a copy. Whatever ends a step, and
+  // whatever another tool did to the canvas meanwhile, the canvas holds the last
+  // accepted state plus that edit. A cancel reaches the loop as a rejected step.
+  const STEPS = ['first render', 'first judge', 'revise', 'second render', 'second judge'] as const;
+  const onDisk = (id: string) => readFileSync(join(process.env.FRAMESMITH_HOME!, 'canvases', `${id}.json`), 'utf-8');
+  for (const at of STEPS) {
+    for (const edited of [false, true]) {
+      console.log(`\n── the ${at} fails${edited ? ', canvas edited during it' : ''} ──`);
+      const { canvas, textId } = freshCanvas();
+      const page = canvas.root.children![0];
+      const before = structuredClone(canvas.root);
+      const steps: string[] = [];
+      const rendered: unknown[] = [];
+      const step = <T>(name: (typeof STEPS)[number], value: T): T => {
+        steps.push(name);
+        assert(canvas.root.children![0].children![0].fontSize === 16, `no unjudged op on the canvas during the ${name}`);
+        if (name !== at) return value;
+        if (edited) { canvas.root.children![0].name = 'edited meanwhile'; touchCanvas(canvas.id); }
+        throw new Error(`${name} broke`);
+      };
+      let outcome = '';
+      try {
+        const r = await runReviseLoop(canvas, { maxIter: 2 }, {
+          render: async (root) => { rendered.push(root.children![0].children![0].fontSize); return step(rendered.length === 1 ? 'first render' : 'second render', 'PNGSTUB'); },
+          judge: async () => (steps.includes('first judge') ? step('second judge', verdict({})) : step('first judge', verdict({ variety: 2 }))),
+          revise: async () => step('revise', `U("${textId}", { fontSize: 40 })`),
+        });
+        outcome = `${r.stoppedReason}: ${(r.iterations[0] as { error?: string }).error}`;
+      } catch (err) { outcome = (err as Error).message; }
+      assert(outcome === (at === 'revise' ? 'reviser-error: reviser failed: revise broke' : `${at} broke`), `reported (${outcome})`);
+      assert(steps.at(-1) === at && steps.length === STEPS.indexOf(at) + 1, `nothing starts after it (${steps.join(', ')})`);
+      assert(rendered.join() === (STEPS.indexOf(at) >= 3 ? '16,40' : '16'), `the second render gets the revised tree (${rendered.join()})`);
+      if (edited) before.children![0].name = 'edited meanwhile';
+      assert(JSON.stringify(canvas.root) === JSON.stringify(before) && page === canvas.root.children![0], 'the canvas is its old self, plus the edit if there was one');
+      assert(!edited || (onDisk(canvas.id).includes('edited meanwhile') && !/"fontSize": ?40/.test(onDisk(canvas.id))), 'the file has the edit and no unjudged op');
+      const judged = STEPS.indexOf(at) > 1;
+      assert(canvas.metadata?.critique?.overall === (judged ? verdict({ variety: 2 }).score : undefined), judged ? 'only the first verdict is stamped' : 'no verdict is stamped');
+    }
+  }
+
+  // 8. The same edit, when the pass is rejected or accepted on its score.
+  for (const [during, result] of [['revise', 'no-improvement'], ['second judge', 'no-improvement'], ['revise', 'passed'], ['second judge', 'passed']] as const) {
+    console.log(`\n── edited during the ${during}, then ${result} ──`);
+    const { canvas, textId } = freshCanvas();
+    const edit = (step: string) => { if (step === during) canvas.root.children![0].name = 'edited meanwhile'; };
+    let judged = 0;
+    const r = await runReviseLoop(canvas, { maxIter: 1 }, {
+      render: async () => 'PNGSTUB',
+      judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); edit('second judge'); return verdict(result === 'passed' ? {} : { variety: 2 }); },
+      revise: async () => { edit('revise'); return `U("${textId}", { fontSize: 40 })`; },
+    });
+    assert(r.stoppedReason === result, `stops with "${result}"`);
+    assert(canvas.root.children![0].children![0].fontSize === (result === 'passed' ? 40 : 16), result === 'passed' ? 'the pass is on the canvas' : 'the pass is dropped');
+    assert(canvas.root.children![0].name === 'edited meanwhile', 'the other edit is kept');
+  }
+
+  // 9. The node a pass edits is deleted while the pass is judged.
+  {
+    console.log('\n── target deleted during the second judge ──');
+    const { canvas, textId } = freshCanvas();
+    let judged = 0;
+    const r = await runReviseLoop(canvas, { maxIter: 2 }, {
+      render: async () => 'PNGSTUB',
+      judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); canvas.root.children![0].children = []; return verdict({}); },
+      revise: async () => `U("document", { gap: 7 })\nU("${textId}", { fontSize: 40 })`,
+    });
+    assert(r.stoppedReason === 'apply-error' && String((r.iterations[0] as { error?: string }).error).startsWith('ops did not apply: '), 'stops with "apply-error" and says why');
+    assert(canvas.root.gap !== 7 && canvas.root.children![0].children!.length === 0, 'none of the script is applied, the delete stands');
+    assert(r.finalVerdict.needsRevision && canvas.metadata?.critique?.needsRevision === true, 'the verdict is still the one for the old design');
+  }
+
+  // 10. Two loops on one canvas: one fails, the other's accepted pass stays.
+  for (const failsFirst of [true, false]) {
+    console.log(`\n── two loops, the failing one ends ${failsFirst ? 'first' : 'last'} ──`);
+    const { canvas, textId } = freshCanvas();
+    const loop = (ops: string) => {
+      let finish!: (v: LLMJudgeResult) => void;
+      let fail!: (e: Error) => void;
+      let ready!: () => void;
+      const waiting = new Promise<void>((done) => { ready = done; });
+      let judged = 0;
+      const run = runReviseLoop(canvas, { maxIter: 1 }, {
+        render: async () => 'PNGSTUB',
+        judge: () => (++judged === 1 ? Promise.resolve(verdict({ variety: 2 })) : new Promise((res, rej) => { finish = res; fail = rej; ready(); })),
+        revise: async () => ops,
+      }).then((r) => r.stoppedReason, (e) => (e as Error).message);
+      return { run, waiting, finish: () => finish(verdict({})), fail: () => fail(new Error('cancelled')) };
+    };
+    const a = loop(`U("${textId}", { fontSize: 40 })`);
+    const b = loop(`U("${textId}", { fontWeight: 700 })`);
+    await Promise.all([a.waiting, b.waiting]);
+    if (failsFirst) { a.fail(); await a.run; b.finish(); } else { b.finish(); await b.run; a.fail(); }
+    const text = () => canvas.root.children![0].children![0];
+    assert((await a.run) === 'cancelled' && (await b.run) === 'passed', 'one cancelled, one passed');
+    assert(text().fontWeight === 700 && text().fontSize === 16, 'the canvas has exactly the accepted pass');
+  }
+
+  // 11. Each accepted pass builds on the one before; a later failure keeps it.
+  {
+    console.log('\n── second pass fails after an accepted one ──');
+    const { canvas, textId } = freshCanvas();
+    const queue = [verdict({ variety: 2 }), verdict({ variety: 2, hierarchy: 5 })];
+    let revised = 0;
+    let error = '';
+    await runReviseLoop(canvas, { maxIter: 3 }, {
+      render: async () => 'PNGSTUB',
+      judge: async () => { const v = queue.shift(); if (!v) throw new Error('cancelled'); return v; },
+      revise: async () => `U("${textId}", { fontSize: ${[40, 50][revised++]} })`,
+    }).catch((err: Error) => { error = err.message; });
+    assert(error === 'cancelled' && revised === 2, 'the second pass was cancelled');
+    assert(canvas.root.children![0].children![0].fontSize === 40 && /"fontSize": ?40/.test(onDisk(canvas.id)), 'the accepted pass stays, in memory and on disk');
   }
 
   console.log(`\n${passed} passed, ${failed} failed`);

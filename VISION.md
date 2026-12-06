@@ -352,7 +352,7 @@ The LLM-judge mode (Phase 6) returns a 0–100 score and free-text strengths / w
 - [x] Revision threshold — any axis below the `floor` (default 3, overridable / `FRAMESMITH_CRITIQUE_FLOOR`) sets `needsRevision` + names the specific `failingAxes`
 - [x] Closed loop — opt-in `canvas_revise` tool: judge → revise the failing axes via targeted `batch_design` ops → re-judge, bounded (≤3 passes), stop-on-pass/cap/no-improvement, reverts a regressing or malformed pass
 - [x] Stamp the verdict — `canvas.metadata.critique` (full rubric) + a compact `{ critiqueOverall, needsRevision }` on the per-project build log, auditable over time
-- [x] Keep the rubric pluggable alongside the existing heuristic categories — the deterministic Phase 6/12 categories run unchanged in `llm` mode; judging + revising are pluggable per-provider (`judges` / `revisers` tables)
+- [x] Keep the rubric pluggable alongside the existing heuristic categories — the deterministic Phase 6/12 categories run unchanged in `llm` mode; judging + revising are pluggable per-provider (since Phase 34 slice A, one `providers` table)
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-13-SPEC.md`](docs/specs/PHASE-13-SPEC.md). Phase 13 complete._
 
@@ -614,7 +614,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-33-SPEC.md`](docs/specs/PHASE-
 
 The vision critique needs an API key, so people who already pay for an AI plan and have its command-line tool logged in never get it. This phase adds those tools beside the API keys, which keep working as they do now, and uses the same layer to finish Phase 14's image generation. Critique and images each get their own provider, whichever AI client is running framesmith: design in Claude Code, get critiqued by Codex, or the other way round. Nothing runs on a user's plan until they have agreed once.
 
-- [ ] Slice A — one provider layer: the judge, flow judge and reviser share a single call, so a new provider is one entry again; API-key behaviour unchanged
+- [x] Slice A — one provider layer: the judge, flow judge and reviser share a single call, so a new provider is one entry again; API-key requests byte-identical; cancelling a critique stops the model call; `canvas_revise` tries each pass on a copy, so an unjudged edit never reaches the canvas
 - [ ] Slice B — critique through a CLI: Codex and Claude Code built in, any other through a custom command, run isolated and time-limited; `ai_provider` shows and saves the user's choice for each job
 - [ ] Slice C — image generation: `generate_image` fills an image slot to suit the design, compressed before it is saved (closes the Phase 14 item)
 

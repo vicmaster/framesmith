@@ -1025,7 +1025,7 @@ An issue produced by a ruleset rule also carries `rule` (its id, e.g. `"mobile-t
 
 Axes: **hierarchy** (focal order), **execution** (craft — alignment/spacing/contrast), **specificity** (designed-for-purpose vs generic), **restraint** (no overdone effects — the LLM sibling of the `cliche` category), **variety** (avoids same-shape sameness). `score` is **derived**: `round(mean(axisScores) / 5 * 100)`. To close the loop automatically, see `canvas_revise`.
 
-Provider selection: `FRAMESMITH_LLM_PROVIDER` env var (`anthropic` | `openai`), else falls back to whichever of `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` is set. Default models: `claude-sonnet-4-6` / `gpt-4.1` (override via `FRAMESMITH_LLM_ANTHROPIC_MODEL` / `FRAMESMITH_LLM_OPENAI_MODEL`). Adding a third provider is one entry in the `judges` table in `src/llm-judge.ts`.
+Provider selection: `FRAMESMITH_LLM_PROVIDER` env var (`anthropic` | `openai`), else falls back to whichever of `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` is set. Default models: `claude-sonnet-4-6` / `gpt-4.1` (override via `FRAMESMITH_LLM_ANTHROPIC_MODEL` / `FRAMESMITH_LLM_OPENAI_MODEL`). Adding a provider is one entry in the `providers` table in `src/providers.ts`; `canvas_evaluate`, `project_evaluate` and `canvas_revise` all use it.
 
 **Example generator-evaluator loop**
 
@@ -1137,7 +1137,9 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 **Loop & safety**
 
 - Each pass: render → judge → if `needsRevision`, revise the failing axes → apply (validated through `batch_design`) → re-render → re-judge.
-- **Stops** when the canvas passes (`passed`), at the cap (`max-iterations`), when a pass doesn't improve the overall (`no-improvement` — the regressing edit is **reverted**), when the reviser returns nothing (`no-ops`), or when an op fails to apply (`apply-error` — the partial edit is reverted).
+- **Stops** when the canvas passes (`passed`), at the cap (`max-iterations`), when a pass doesn't improve the overall (`no-improvement` — the regressing edit is **dropped**), when the reviser returns nothing (`no-ops`) or its call fails (`reviser-error`), or when an op fails to apply (`apply-error` — none of that pass is applied).
+- Each pass is tried on a copy. The canvas changes only when the pass is accepted, so an edit another tool makes meanwhile is kept, unless the accepted pass changes the same property. If that edit removed a node the pass needs, the pass is dropped (`apply-error`).
+- **Cancelling** the call stops the open model request. The pass in progress is dropped; passes already accepted stay. A failed re-render or re-judge does the same.
 - Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs ≥2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required).
 - **It never gates presenting.** The heuristic `directive` does. If the loop stops (`max-iterations`, `no-improvement`) with `needsRevision` still `true`, present the design and name the failing axes (see [`canvas_evaluate`](#canvas_evaluate)).
 

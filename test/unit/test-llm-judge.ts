@@ -1,15 +1,14 @@
 import '../env.js';
 // Smoke for the Phase 13 rubric judge. Exercises parseRubric + withVerdict +
-// provider-selection + the dispatch path through `judges` without hitting any
-// real API. The MCP tool wiring in src/index.ts uses the same `judgeCanvas`
+// provider-selection + the one `providers` table that the canvas judge, the flow
+// judge and the reviser all go through, without hitting any real API. The MCP tool wiring in src/index.ts uses the same `judgeCanvas`
 // entry, so this covers the orchestration there too.
 //
 // Usage: npx tsx test/unit/test-llm-judge.ts
 
-import {
-  judges, judgeCanvas, parseRubric, withVerdict, pickProvider,
-  RUBRIC_AXES, type Rubric,
-} from '../../src/llm-judge.js';
+import { judgeCanvas, judgeFlow, parseRubric, withVerdict, RUBRIC_AXES, type Rubric } from '../../src/llm-judge.js';
+import { complete, pickProvider, providers, PROVIDER_NAMES, type CompletionRequest } from '../../src/providers.js';
+import { reviseCanvas } from '../../src/reviser.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -87,27 +86,73 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
   check('pickProvider: both keys → anthropic (priority)', pickProvider() === 'anthropic');
   process.env.FRAMESMITH_LLM_PROVIDER = 'openai';
   check('pickProvider: forced openai overrides priority', pickProvider() === 'openai');
+  for (const unknown of ['', 'gemini', 'toString', 'OpenAI']) {
+    process.env.FRAMESMITH_LLM_PROVIDER = unknown;
+    check(`pickProvider: "${unknown}" is not a provider → the keys decide`, pickProvider() === 'anthropic');
+  }
+  delete process.env.FRAMESMITH_LLM_PROVIDER;
+  process.env.ANTHROPIC_API_KEY = '';
+  check('pickProvider: an empty key does not count', pickProvider() === 'openai');
+  process.env.OPENAI_API_KEY = '';
+  check('pickProvider: two empty keys → null', pickProvider() === null);
+  process.env.FRAMESMITH_LLM_PROVIDER = 'openai';
+  check('pickProvider: forced works without a key', pickProvider() === 'openai');
   if (saved.f === undefined) delete process.env.FRAMESMITH_LLM_PROVIDER; else process.env.FRAMESMITH_LLM_PROVIDER = saved.f;
   if (saved.a === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved.a;
   if (saved.o === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.o;
 }
 
-// ---- 7. judgeCanvas: dispatches via `judges` table; stub provider ----------
-{
-  const original = judges.anthropic;
-  let stubCalled = false;
-  judges.anthropic = async (png: string) => {
-    stubCalled = true;
-    return { provider: 'anthropic', model: 'stub-1', rubric: fullRubric({ variety: 2 }), score: 72, summary: `stubbed (png length ${png.length})`, suggestions: [] };
-  };
+// ---- 7. one stub in the table drives all three features (FR-A1) ------------
+for (const name of PROVIDER_NAMES) {
+  const original = providers[name].complete;
+  const requests: CompletionRequest[] = [];
+  let answer = '';
+  providers[name].complete = async (req) => { requests.push(req); return { text: answer, model: 'stub-1' }; };
+  const { signal } = new AbortController();
   try {
-    const result = await judgeCanvas('PNGBASE64DATA', { provider: 'anthropic', floor: 3 });
-    check('dispatch: stubbed anthropic judge was called', stubCalled);
-    check('dispatch: rubric flows through', result.model === 'stub-1' && result.score === 72);
-    check('dispatch: verdict derived from rubric', result.needsRevision === true && result.failingAxes[0].axis === 'variety');
-    check('dispatch: image is forwarded', result.summary.includes('png length 13'));
+    answer = JSON.stringify({ rubric: fullRubric({ variety: 2 }), summary: 'stubbed', suggestions: [] });
+    const result = await judgeCanvas('PNGBASE64DATA', { provider: name, floor: 3, signal });
+    check(`${name}: judge result names the provider and model`, result.provider === name && result.model === 'stub-1' && result.score === 72);
+    answer = JSON.stringify({ rubric: fullRubric({ variety: 3 }) });
+    const floors = [2, 4].map(async (floor) => (await judgeCanvas('PNG', { provider: name, floor })).needsRevision);
+    check(`${name}: the floor decides the verdict`, (await Promise.all(floors)).join() === 'false,true');
+    requests.splice(1);
+    check(`${name}: verdict derived from rubric`, result.needsRevision === true && result.failingAxes[0].axis === 'variety');
+
+    answer = JSON.stringify({ rubric: {}, summary: 'flow', screenNotes: [{ screen: 'B', note: 'n' }] });
+    const flow = await judgeFlow([{ name: 'A', png: 'a' }, { name: 'B', png: 'b' }], { provider: name, signal });
+    check(`${name}: flow result names the provider and model`, flow.provider === name && flow.model === 'stub-1' && flow.screenNotes.length === 1);
+
+    answer = '```\nU("x", { gap: 8 })\n```';
+    const ops = await reviseCanvas({ screenshotBase64: 'shot', sceneGraph: '{}', failingAxes: [], suggestions: [] }, { provider: name, signal });
+    check(`${name}: revise returns bare ops`, ops === 'U("x", { gap: 8 })', ops);
+
+    check(`${name}: each feature made one call`, requests.length === 3);
+    check(`${name}: images are forwarded`, JSON.stringify(requests.map((r) => r.images)) === '[[{"png":"PNGBASE64DATA"}],[{"name":"A","png":"a"},{"name":"B","png":"b"}],[{"png":"shot"}]]', JSON.stringify(requests.map((r) => r.images)));
+    check(`${name}: judging asks for JSON, revising does not`, requests.map((r) => r.json).join() === 'true,true,false');
+    check(`${name}: the signal is forwarded`, requests.every((r) => r.signal === signal));
   } finally {
-    judges.anthropic = original;
+    providers[name].complete = original;
+  }
+}
+
+// ---- 7b. cancellation (FR-A3) ----------------------------------------------
+{
+  const original = providers.openai.complete;
+  const base = { system: 's', user: 'u', images: [], maxTokens: 1, json: false };
+  const run = async (signal: AbortSignal) => {
+    try { await complete({ ...base, signal }, 'openai'); return 'resolved'; } catch (err) { return (err as Error).message; }
+  };
+  let called = 0;
+  const abort = new AbortController();
+  try {
+    providers.openai.complete = async () => { called++; return { text: 't', model: 'm' }; };
+    check('cancel: a live signal resolves', (await run(new AbortController().signal)) === 'resolved' && called === 1);
+    check('cancel: an aborted signal never reaches the provider', (await run(AbortSignal.abort(new Error('gone')))) === 'gone' && called === 1);
+    providers.openai.complete = async () => { abort.abort(new Error('mid-call')); return { text: 't', model: 'm' }; };
+    check('cancel: an answer that arrives after the cancel is rejected', (await run(abort.signal)) === 'mid-call');
+  } finally {
+    providers.openai.complete = original;
   }
 }
 
@@ -118,6 +163,7 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
   let caught: unknown = null;
   try { await judgeCanvas('PNG'); } catch (e) { caught = e; }
   check('unavailable: throws LLMJudgeUnavailableError', (caught as Error)?.name === 'LLMJudgeUnavailableError');
+  check('unavailable: the message is unchanged', (caught as Error)?.message === 'No LLM provider configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY (or FRAMESMITH_LLM_PROVIDER=anthropic|openai to pick one explicitly).', (caught as Error)?.message);
   if (saved.f) process.env.FRAMESMITH_LLM_PROVIDER = saved.f;
   if (saved.a) process.env.ANTHROPIC_API_KEY = saved.a;
   if (saved.o) process.env.OPENAI_API_KEY = saved.o;

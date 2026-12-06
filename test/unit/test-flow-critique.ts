@@ -1,12 +1,12 @@
 // Phase 26 slice C — the flow critique: parsing contract, note anchoring,
 // derived scoring, the stubbed judge path (no network, no Chrome), and the
-// no-provider degradation. Mirrors the test-critique stubbing pattern:
-// flowJudges is an exported mutable table.
+// no-provider degradation. Stubs the provider in the shared `providers` table.
 //
 // Usage: npx tsx test/unit/test-flow-critique.ts
 
 import '../env.js';
-import { parseFlowRubric, judgeFlow, flowJudges, FLOW_AXES, LLMJudgeUnavailableError, type FlowCritiqueResult } from '../../src/llm-judge.js';
+import { parseFlowRubric, judgeFlow, FLOW_AXES } from '../../src/llm-judge.js';
+import { LLMJudgeUnavailableError, providers } from '../../src/providers.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -52,18 +52,18 @@ const VALID = JSON.stringify({
 // ── stubbed judge path ──────────────────────────────────────────────────────
 {
   process.env.FRAMESMITH_LLM_PROVIDER = 'anthropic';
-  const original = flowJudges.anthropic;
-  let received: { name: string; png: string }[] = [];
-  flowJudges.anthropic = async (screens) => {
-    received = screens;
-    return { provider: 'anthropic', model: 'stub', ...parseFlowRubric(VALID, screens.map((s) => s.name)) } as FlowCritiqueResult;
+  const original = providers.anthropic.complete;
+  let received: { name?: string; png: string }[] = [];
+  providers.anthropic.complete = async ({ images }) => {
+    received = images;
+    return { text: VALID, model: 'stub' };
   };
   try {
     const result = await judgeFlow(NAMES.map((name) => ({ name, png: 'cGln' })));
     check('stubbed judge receives every screen in order', received.map((s) => s.name).join(',') === NAMES.join(','));
     check('result carries rubric + anchored notes', result.rubric['terminology-consistency'].score === 2 && result.screenNotes.length === 2);
   } finally {
-    flowJudges.anthropic = original;
+    providers.anthropic.complete = original;
   }
 
   let err = '';
