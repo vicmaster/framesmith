@@ -358,7 +358,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-13-SPEC.md`](docs/specs/PHASE-
 
 ### Phase 14 — Ecosystem (v1.4)
 - [x] Web-based canvas viewer (read-only UI to browse designs)
-- [ ] Image generation integration (placeholder images via AI)
+- [ ] Image generation integration (placeholder images via AI) — planned as Phase 34 slice C
 - [ ] HTTP transport for remote access
 - [ ] VS Code extension (preview pane)
 - [ ] Import from Figma (partial)
@@ -609,6 +609,16 @@ Phase 31 rebuilt the viewer as canvases and left the code alone. A design pass o
 - [x] Follow-up — a canvas file added on disk while the server runs (a git pull that brings a new canvas, possibly in a new project; another session writing to the global store) was not discovered until restart, because `ensureFresh` only reloads canvases the server already holds. Listings now re-read `workspace.json` and load canvas files nobody has loaded yet, a tool given an unknown id looks once before saying not found, a canvas moved to another project is found at its new place, and a path that now holds another canvas (a branch switch) drops the old id and loads the new one. JSON that is not a canvas is set aside until it changes, and a canvas this server deleted is never loaded back from a file it could not remove; a unit test covers those cases and an end-to-end test adds files to a bound repo and to the global store
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-33-SPEC.md`](docs/specs/PHASE-33-SPEC.md). Deliberately out of scope: a bundler or framework, a theme toggle, static thumbnails, a mirror marker, and the Import tab's content. The CORS policy on mutating routes was its own change, now done (above)._
+
+### Phase 34 — Use your own AI account
+
+The vision critique needs an API key, so people who already pay for an AI plan and have its command-line tool logged in never get it. This phase adds those tools beside the API keys, which keep working as they do now, and uses the same layer to finish Phase 14's image generation. Critique and images each get their own provider, whichever AI client is running framesmith: design in Claude Code, get critiqued by Codex, or the other way round. Nothing runs on a user's plan until they have agreed once.
+
+- [ ] Slice A — one provider layer: the judge, flow judge and reviser share a single call, so a new provider is one entry again; API-key behaviour unchanged
+- [ ] Slice B — critique through a CLI: Codex and Claude Code built in, any other through a custom command, run isolated and time-limited; `ai_provider` shows and saves the user's choice for each job
+- [ ] Slice C — image generation: `generate_image` fills an image slot to suit the design, compressed before it is saved (closes the Phase 14 item)
+
+_Full spec-driven breakdown in [`docs/specs/PHASE-34-SPEC.md`](docs/specs/PHASE-34-SPEC.md). Deliberately out of scope: MCP sampling (deprecated), a built-in Gemini provider, built-in CLIs on Windows, and image editing._
 
 ### Continuous integration (infrastructure)
 
