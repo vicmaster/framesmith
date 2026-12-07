@@ -848,15 +848,13 @@ async function prepareRender(canvas: Canvas, theme?: 'light' | 'dark'): Promise<
   return { resolved, renderOpts: { extraFonts, bodyFontFamily: bodyFontFamilyFromTokens(merged) }, fontWarnings: warnings };
 }
 
-/** The picture a critique judges: the artboard at 1x, with `root` in place of the
- * canvas's own tree when a revision is being tried. Rejects once cancelled. */
-async function renderForCritique(canvas: Canvas, signal: AbortSignal, root: SceneNode = canvas.root): Promise<string> {
-  const shown = { ...canvas, root };
-  const { resolved, renderOpts } = await prepareRender(shown);
+/** The picture a critique judges: the artboard at 1x. Rejects once cancelled. */
+async function renderForCritique(canvas: Canvas, signal: AbortSignal): Promise<string> {
+  const { resolved, renderOpts } = await prepareRender(canvas);
   signal.throwIfAborted();
-  const width = typeof root.width === 'number' ? root.width : 1440;
-  const height = typeof root.height === 'number' ? root.height : 900;
-  return takeScreenshot(renderToHtml(resolved, width, height, shown, renderOpts), { width, height, scale: 1 });
+  const width = typeof canvas.root.width === 'number' ? canvas.root.width : 1440;
+  const height = typeof canvas.root.height === 'number' ? canvas.root.height : 900;
+  return takeScreenshot(renderToHtml(resolved, width, height, canvas, renderOpts), { width, height, scale: 1 });
 }
 
 /** Warnings as an extra content item — empty array when there's nothing to say. */
@@ -1364,16 +1362,15 @@ Fonts named in typography tokens load automatically at render time — you only 
   },
   async ({ canvasId, fonts, families }) => {
     ensureFresh(canvasId);
-    const canvas = freshCanvas(canvasId);
-    if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
+    if (!freshCanvas(canvasId)) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
     if (!fonts && !families?.length) return { content: [{ type: 'text', text: 'Error: Pass `fonts` (declarations) and/or `families` (names to resolve).' }], isError: true };
     const unsafeFamily = /["';{}\n\r<>]/;
     const unsafeUrl = /["\n\r<>]/;
     const bad = fonts?.find((f) => unsafeFamily.test(f.family) || unsafeUrl.test(f.url));
     if (bad) return { content: [{ type: 'text', text: `Error: Unsafe characters in font ${JSON.stringify(bad)} — family must not contain quotes/semicolons/braces/angle brackets/newlines; url must not contain quotes/newlines/angle brackets.` }], isError: true };
 
-    // `fonts` keeps its replace-wholesale contract; `families` merges.
-    let next: FontFace[] = fonts !== undefined ? [] : [...(canvas.fonts ?? [])];
+    const declared: FontFace[] = [];
+    const resolved: { family: string; faces: FontFace[] }[] = [];
     const failed: { family: string; error: string }[] = [];
     const aliased: { family: string; stylesheetFamilies: string[] }[] = [];
 
@@ -1383,7 +1380,7 @@ Fonts named in typography tokens load automatically at render time — you only 
           // The caller's family label wins (#134): faces extracted from the
           // stylesheet register under it, so nodes referencing that label match.
           const { faces, stylesheetFamilies } = await resolveStylesheetUrl(f.url, {}, f.family);
-          next.push(...faces);
+          declared.push(...faces);
           if (stylesheetFamilies.some((s) => s.toLowerCase() !== f.family.toLowerCase())) {
             aliased.push({ family: f.family, stylesheetFamilies });
           }
@@ -1391,20 +1388,27 @@ Fonts named in typography tokens load automatically at render time — you only 
           return { content: [{ type: 'text', text: `Error: Could not extract fonts from stylesheet ${f.url}: ${err instanceof Error ? err.message : String(err)}` }], isError: true };
         }
       } else {
-        next.push(f);
+        declared.push(f);
       }
     }
 
     for (const family of families ?? []) {
       try {
-        const { faces } = await resolveFamily(family);
-        next = next.filter((f) => f.family.toLowerCase() !== family.toLowerCase()); // replace same-family entries
-        next.push(...faces);
+        resolved.push({ family, faces: (await resolveFamily(family)).faces });
       } catch (err) {
         failed.push({ family, error: err instanceof Error ? err.message : String(err) });
       }
     }
 
+    // The downloads took a while: write to the canvas as it is now. `fonts`
+    // keeps its replace-wholesale contract; `families` merges, replacing
+    // same-family entries.
+    const canvas = freshCanvas(canvasId);
+    if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found (deleted while the fonts were loading)' }], isError: true };
+    let next: FontFace[] = fonts !== undefined ? declared : [...(canvas.fonts ?? [])];
+    for (const { family, faces } of resolved) {
+      next = [...next.filter((f) => f.family.toLowerCase() !== family.toLowerCase()), ...faces];
+    }
     canvas.fonts = next;
     touchCanvas(canvasId);
     return {
@@ -1730,15 +1734,16 @@ async function finishImport(
     snapToTokens(root, vars, report, { tolerance: opts.tokenMatch?.tolerance });
   }
 
-  for (const family of collectReferencedFamilies(root)) {
-    try { await resolveFamily(family); } catch { report.unmatchedFonts.push(family); }
-  }
-
   canvas.metadata = {
     ...canvas.metadata,
     provenance: { importedFrom: opts.importedFrom, at: new Date().toISOString() },
   };
-  touchCanvas(canvas.id);
+  touchCanvas(canvas.id); // before the font downloads, so nothing is saved after a wait
+
+  for (const family of collectReferencedFamilies(root)) {
+    try { await resolveFamily(family); } catch { report.unmatchedFonts.push(family); }
+  }
+
   return { content: [{ type: 'text' as const, text: JSON.stringify({
     canvasId: canvas.id,
     rootId: root.id,
@@ -2227,8 +2232,13 @@ REPEATED FINDINGS FOLD in this result: three or more warnings or infos sharing a
       try {
         const critique = await judgeCanvas(await renderForCritique(canvas, signal), { floor, signal });
         result.llmCritique = critique;
-        stampCritique(canvas, critique);
-        touchCanvas(canvasId);
+        // The model took a while: stamp the canvas as it is now, or skip the
+        // stamp when it was deleted meanwhile.
+        const judged = freshCanvas(canvasId);
+        if (judged) {
+          stampCritique(judged, critique);
+          touchCanvas(canvasId);
+        }
       } catch (err) {
         // Phase 26 slice C — keyless alignment with project_evaluate: a
         // missing provider degrades to a NOTE on the full heuristic result
@@ -2244,7 +2254,7 @@ REPEATED FINDINGS FOLD in this result: three or more warnings or infos sharing a
     // The presentation gate lives in src/directive.ts as a pure function — it is
     // the most consequential sentence framesmith says to an agent, so it is
     // testable rather than inline here.
-    const openFeedback = openFeedbackCount(canvas);
+    const openFeedback = openFeedbackCount(freshCanvas(canvasId) ?? canvas); // a comment may have arrived during the evaluation
     const stressRun = lastStressRun(canvasId);
     const sameType = stressRun?.type === result.surface.type;
     const stress = stressRun && {
@@ -2478,7 +2488,7 @@ mode: "llm" adds the FLOW CRITIQUE: up to 8 screens are rendered and judged TOGE
 // --- canvas_revise ---
 server.tool(
   'canvas_revise',
-  `Close the critique loop. Judge the canvas against the rubric (the same one canvas_evaluate mode:"llm" uses); if any axis is below the floor, ask an LLM to emit targeted batch_design ops that raise the failing axes, apply them, re-render, and re-judge — up to maxIterations passes. Stops early when the canvas passes, when a pass does not improve the overall score (the worse edit is dropped), or at the iteration cap. MUTATES the canvas; each accepted pass re-stamps metadata.critique + the build log. Costs >=2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required). Opt-in — never runs implicitly. Returns an iteration log (ops applied + before/after overall per pass), the final verdict, and why it stopped. Each pass is tried on a copy and reaches the canvas only when accepted: cancelling the call (or a failed re-render or re-judge) drops the pass in progress and keeps accepted ones. The critique never gates presenting (the heuristic directive does): if it stops (max-iterations / no-improvement) with needsRevision still true, present the design and name the failing axes.`,
+  `Close the critique loop. Judge the canvas against the rubric (the same one canvas_evaluate mode:"llm" uses); if any axis is below the floor, ask an LLM to emit targeted batch_design ops that raise the failing axes, apply them, re-render, and re-judge — up to maxIterations passes. Stops early when the canvas passes, when a pass does not improve the overall score (the worse edit is dropped), or at the iteration cap. MUTATES the canvas; each accepted pass re-stamps metadata.critique + the build log. Costs >=2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required). Opt-in — never runs implicitly. Returns an iteration log (ops applied + before/after overall per pass), the final verdict, and why it stopped. Each pass is tried on a copy and reaches the canvas only when accepted: cancelling the call (or a failed re-render or re-judge) drops the pass in progress and keeps accepted ones. A change made meanwhile (another tool, a viewer comment, a git pull) is kept; a canvas deleted or unreadable mid-run returns an error. The critique never gates presenting (the heuristic directive does): if it stops (max-iterations / no-improvement) with needsRevision still true, present the design and name the failing axes.`,
   {
     canvasId: z.string().describe('Canvas ID to revise'),
     maxIterations: z.number().min(1).max(3).optional().describe('Max revise passes (1-3, default 1).'),
@@ -2486,12 +2496,12 @@ server.tool(
     provider: z.enum(PROVIDER_NAMES).optional().describe('Force an LLM provider; default auto-detect from env.'),
   },
   async ({ canvasId, maxIterations, floor, provider }, { signal }) => {
-    const canvas = freshCanvas(canvasId);
-    if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
+    if (!freshCanvas(canvasId)) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
 
     try {
-      const result = await runReviseLoop(canvas, { maxIter: maxIterations ?? 1 }, {
-        render: (root) => renderForCritique(canvas, signal, root),
+      const result = await runReviseLoop({ maxIter: maxIterations ?? 1 }, {
+        read: () => freshCanvas(canvasId),
+        render: (canvas) => renderForCritique(canvas, signal),
         judge: (png) => judgeCanvas(png, { floor, provider, signal }),
         revise: (args) => reviseCanvas(args, { provider, signal }),
       });

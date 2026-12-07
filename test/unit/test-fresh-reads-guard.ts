@@ -35,4 +35,26 @@ check('no tool calls getCanvas directly (use freshCanvas)', rawGets.length === 0
 const rawLists = rawCalls('listCanvases', 'freshListing');
 check('no tool calls listCanvases directly (use freshListing)', rawLists.length === 0, rawLists.map((n) => `index.ts:${n}`).join(', '));
 
+// A tool that waits and then saves must read the canvas again in between: the
+// viewer or a git pull may have changed the file during the wait, and saving the
+// copy read before it drops that change (test/e2e/test-writes-after-wait.ts).
+// Evaluating in fast mode never leaves the process, so it is not a wait.
+/** Offsets of saves in `body` whose nearest wait has no read after it. */
+function savesAfterWait(body: string): number[] {
+  const at = (re: RegExp, before: number) => Math.max(-1, ...[...body.slice(0, before).matchAll(re)].map((m) => m.index));
+  return [...body.matchAll(/\b(?:touchCanvas|stampCritique)\(/g)]
+    .map((m) => m.index)
+    .filter((save) => at(/\bawait (?!evaluateCanvas\(canvas, \{ mode: 'fast')/g, save) > at(/\bfreshCanvas\(/g, save));
+}
+check('the check sees a save after a wait', savesAfterWait('const c = freshCanvas(id); await model(); touchCanvas(id);').length === 1);
+check('the check accepts a read in between', savesAfterWait('freshCanvas(id); await model(); freshCanvas(id); touchCanvas(id);').length === 0);
+
+const code = lines.map((l) => (/^\s*(\/\/|\*|\/\*)/.test(l) ? '' : l.replace(/ \/\/ .*$/, ''))).join('\n');
+// One block per top-level statement: a tool registration or a function.
+const blocks = code.split(/^(?=\S)/m).reduce<string[]>((all, part) => (/^[)}\]]/.test(part) && all.length ? [...all.slice(0, -1), all.at(-1)! + part] : [...all, part]), []);
+const saving = blocks.filter((b) => /\btouchCanvas\(/.test(b) && !b.startsWith('import '));
+check('the tools that save are found', saving.length >= 14, String(saving.length));
+const late = saving.flatMap((b) => savesAfterWait(b).map((save) => `index.ts:${code.slice(0, code.indexOf(b) + save).split('\n').length}`));
+check('no tool saves after a wait without reading the canvas again', late.length === 0, late.join(', '));
+
 process.exit(allPass ? 0 : 1);
