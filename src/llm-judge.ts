@@ -1,10 +1,9 @@
 // Phase 6a → Phase 13: LLM-as-judge for `canvas_evaluate`. Takes a PNG of the
 // rendered canvas and asks a vision model for a structured critique against a
-// FIXED multi-axis rubric (not one opaque number). Providers are pluggable via
-// a single `judges` table — adding a third (Gemini, Groq, …) is a one-line
-// addition once a Judge function is written.
+// FIXED multi-axis rubric (not one opaque number). This file owns the prompts
+// and the parsing; which model answers is `providers.ts`.
 
-export type Provider = 'anthropic' | 'openai';
+import { complete, type Provider } from './providers.js';
 
 /** Fixed critique rubric — a closed set of named axes, each scored 1–5. Stable
  * names: `restraint` is the LLM-judged sibling of Phase 12's deterministic
@@ -37,8 +36,6 @@ export interface LLMJudgeResult {
   needsRevision: boolean;
   failingAxes: FailingAxis[];
 }
-
-export type Judge = (screenshotPngBase64: string) => Promise<Omit<LLMJudgeResult, 'needsRevision' | 'failingAxes'>>;
 
 /** Default per-axis floor (of 5). Overridable per call or via env. */
 export const DEFAULT_CRITIQUE_FLOOR = 3;
@@ -74,33 +71,20 @@ Be specific. Reference what you see in the image. Do not assume context that isn
 
 const USER_PROMPT = `Evaluate this rendered design against the rubric. Return the JSON object only.`;
 
-export function pickProvider(): Provider | null {
-  const forced = process.env.FRAMESMITH_LLM_PROVIDER;
-  if (forced === 'anthropic' || forced === 'openai') return forced;
-  if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
-  if (process.env.OPENAI_API_KEY) return 'openai';
-  return null;
-}
-
-export class LLMJudgeUnavailableError extends Error {
-  constructor(msg: string) {
-    super(msg);
-    this.name = 'LLMJudgeUnavailableError';
-  }
-}
-
 export async function judgeCanvas(
   screenshotPngBase64: string,
-  opts: { provider?: Provider; floor?: number } = {},
+  opts: { provider?: Provider; floor?: number; signal?: AbortSignal } = {},
 ): Promise<LLMJudgeResult> {
-  const provider = opts.provider ?? pickProvider();
-  if (!provider) {
-    throw new LLMJudgeUnavailableError(
-      'No LLM provider configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY (or FRAMESMITH_LLM_PROVIDER=anthropic|openai to pick one explicitly).',
-    );
-  }
-  const base = await judges[provider](screenshotPngBase64);
-  return withVerdict(base, opts.floor);
+  const { provider, model, text } = await complete({
+    system: SYSTEM_PROMPT,
+    user: USER_PROMPT,
+    images: [{ png: screenshotPngBase64 }],
+    maxTokens: 1024,
+    json: true,
+    signal: opts.signal,
+  }, opts.provider);
+
+  return withVerdict({ provider, model, ...parseRubric(text) }, opts.floor);
 }
 
 /** Attach the floor-derived verdict (needsRevision + failingAxes) to a parsed
@@ -115,62 +99,6 @@ export function withVerdict(
     .map((axis) => ({ axis, score: base.rubric[axis].score, rationale: base.rubric[axis].rationale }));
   return { ...base, needsRevision: failingAxes.length > 0, failingAxes };
 }
-
-// ---- Provider adapters ----
-
-async function judgeWithAnthropic(screenshotPngBase64: string) {
-  // Dynamic import keeps the SDK out of the critical path for users who never
-  // call llm-mode evaluation (the rest of framesmith works without it).
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic();
-  const model = process.env.FRAMESMITH_LLM_ANTHROPIC_MODEL ?? 'claude-sonnet-4-6';
-  const response = await client.messages.create({
-    model,
-    max_tokens: 1024,
-    system: SYSTEM_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: [
-          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: screenshotPngBase64 } },
-          { type: 'text', text: USER_PROMPT },
-        ],
-      },
-    ],
-  });
-  const text = response.content
-    .filter((b): b is Extract<typeof b, { type: 'text' }> => b.type === 'text')
-    .map((b) => b.text)
-    .join('');
-  return { provider: 'anthropic' as const, model, ...parseRubric(text) };
-}
-
-async function judgeWithOpenAI(screenshotPngBase64: string) {
-  const { default: OpenAI } = await import('openai');
-  const client = new OpenAI();
-  const model = process.env.FRAMESMITH_LLM_OPENAI_MODEL ?? 'gpt-4.1';
-  const response = await client.chat.completions.create({
-    model,
-    response_format: { type: 'json_object' },
-    messages: [
-      { role: 'system', content: SYSTEM_PROMPT },
-      {
-        role: 'user',
-        content: [
-          { type: 'text', text: USER_PROMPT },
-          { type: 'image_url', image_url: { url: `data:image/png;base64,${screenshotPngBase64}` } },
-        ],
-      },
-    ],
-  });
-  const text = response.choices[0]?.message?.content ?? '';
-  return { provider: 'openai' as const, model, ...parseRubric(text) };
-}
-
-export const judges: Record<Provider, Judge> = {
-  anthropic: judgeWithAnthropic,
-  openai: judgeWithOpenAI,
-};
 
 // ---- Response parsing ----
 
@@ -217,7 +145,7 @@ export function parseRubric(text: string): Omit<LLMJudgeResult, 'provider' | 'mo
 // ── Phase 26 slice C — the multi-screen FLOW critique ───────────────────────
 // One judge call over a screen SET, scoring qualities that only exist across
 // screens (the Nielsen-heuristic layer a single screenshot can't show).
-// Same provider table pattern, same fixed-rubric parsing contract, same
+// Same provider call, same fixed-rubric parsing contract, same
 // graceful no-key behavior — and the same actionability rule: every note
 // names the screen it's about.
 
@@ -242,7 +170,6 @@ export interface FlowCritiqueResult {
 }
 
 export type FlowScreen = { name: string; png: string };
-export type FlowJudge = (screens: FlowScreen[]) => Promise<FlowCritiqueResult>;
 
 const FLOW_AXIS_GUIDE = `- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.
 - terminology-consistency: a concept keeps ONE name across screens (no "Members" on one screen becoming "Users" on the next); labels, casing, and iconography agree.
@@ -264,6 +191,8 @@ Output STRICT JSON only — no prose before or after, no markdown fences — mat
   "screenNotes": [{ "screen": string (EXACTLY one of the provided screen names), "note": string (one concrete, actionable observation) }]
 }
 Reference only what is visible. Use the provided screen names exactly.`;
+
+const FLOW_USER_PROMPT = `Evaluate this flow against the rubric. Return the JSON object only.`;
 
 export function parseFlowRubric(text: string, screenNames: string[]): Omit<FlowCritiqueResult, 'provider' | 'model'> {
   const cleaned = text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
@@ -301,65 +230,20 @@ export function parseFlowRubric(text: string, screenNames: string[]): Omit<FlowC
   };
 }
 
-/** Interleave "Screen: <name>" labels with images so the judge can anchor
- * notes to names — the shape both providers accept. */
-async function flowWithAnthropic(screens: FlowScreen[]): Promise<FlowCritiqueResult> {
-  const { default: Anthropic } = await import('@anthropic-ai/sdk');
-  const client = new Anthropic();
-  const model = process.env.FRAMESMITH_LLM_ANTHROPIC_MODEL ?? 'claude-sonnet-4-6';
-  const content: Array<{ type: 'text'; text: string } | { type: 'image'; source: { type: 'base64'; media_type: 'image/png'; data: string } }> = [];
-  for (const s of screens) {
-    content.push({ type: 'text', text: `Screen: ${s.name}` });
-    content.push({ type: 'image', source: { type: 'base64', media_type: 'image/png', data: s.png } });
-  }
-  content.push({ type: 'text', text: 'Evaluate this flow against the rubric. Return the JSON object only.' });
-  const response = await client.messages.create({
-    model,
-    max_tokens: 1500,
-    system: FLOW_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content }],
-  });
-  const text = response.content
-    .filter((b): b is Extract<typeof b, { type: 'text' }> => b.type === 'text')
-    .map((b) => b.text)
-    .join('');
-  return { provider: 'anthropic', model, ...parseFlowRubric(text, screens.map((s) => s.name)) };
-}
-
-async function flowWithOpenAI(screens: FlowScreen[]): Promise<FlowCritiqueResult> {
-  const { default: OpenAI } = await import('openai');
-  const client = new OpenAI();
-  const model = process.env.FRAMESMITH_LLM_OPENAI_MODEL ?? 'gpt-4.1';
-  const content: Array<{ type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }> = [];
-  for (const s of screens) {
-    content.push({ type: 'text', text: `Screen: ${s.name}` });
-    content.push({ type: 'image_url', image_url: { url: `data:image/png;base64,${s.png}` } });
-  }
-  content.push({ type: 'text', text: 'Evaluate this flow against the rubric. Return the JSON object only.' });
-  const response = await client.chat.completions.create({
-    model,
-    response_format: { type: 'json_object' },
-    messages: [
-      { role: 'system', content: FLOW_SYSTEM_PROMPT },
-      { role: 'user', content },
-    ],
-  });
-  const text = response.choices[0]?.message?.content ?? '';
-  return { provider: 'openai', model, ...parseFlowRubric(text, screens.map((s) => s.name)) };
-}
-
-export const flowJudges: Record<Provider, FlowJudge> = {
-  anthropic: flowWithAnthropic,
-  openai: flowWithOpenAI,
-};
-
-export async function judgeFlow(screens: FlowScreen[], opts: { provider?: Provider } = {}): Promise<FlowCritiqueResult> {
+export async function judgeFlow(
+  screens: FlowScreen[],
+  opts: { provider?: Provider; signal?: AbortSignal } = {},
+): Promise<FlowCritiqueResult> {
   if (screens.length < 2) throw new Error('judgeFlow needs at least 2 screens — flow qualities do not exist on one.');
-  const provider = opts.provider ?? pickProvider();
-  if (!provider) {
-    throw new LLMJudgeUnavailableError(
-      'No LLM provider configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY (or FRAMESMITH_LLM_PROVIDER=anthropic|openai to pick one explicitly).',
-    );
-  }
-  return flowJudges[provider](screens);
+
+  const { provider, model, text } = await complete({
+    system: FLOW_SYSTEM_PROMPT,
+    user: FLOW_USER_PROMPT,
+    images: screens,
+    maxTokens: 1500,
+    json: true,
+    signal: opts.signal,
+  }, opts.provider);
+
+  return { provider, model, ...parseFlowRubric(text, screens.map((s) => s.name)) };
 }

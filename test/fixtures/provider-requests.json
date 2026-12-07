@@ -1,0 +1,494 @@
+{
+  "anthropic / judge / default model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"claude-sonnet-4-6\",\"max_tokens\":1024,\"system\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "anthropic / flow / default model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"claude-sonnet-4-6\",\"max_tokens\":1500,\"system\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-6",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "anthropic / revise with suggestions / default model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"claude-sonnet-4-6\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "anthropic / revise without suggestions / default model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"claude-sonnet-4-6\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / judge / default model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"gpt-4.1\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "openai / flow / default model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"gpt-4.1\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "gpt-4.1",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "openai / revise with suggestions / default model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"gpt-4.1\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / revise without suggestions / default model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"gpt-4.1\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "anthropic / judge / overridden model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"model-a\",\"max_tokens\":1024,\"system\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "model-a",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "anthropic / flow / overridden model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"model-a\",\"max_tokens\":1500,\"system\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "model-a",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "anthropic / revise with suggestions / overridden model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"model-a\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "anthropic / revise without suggestions / overridden model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"model-a\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / judge / overridden model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"model-o\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "model-o",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "openai / flow / overridden model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"model-o\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "model-o",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "openai / revise with suggestions / overridden model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"model-o\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / revise without suggestions / overridden model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"model-o\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "anthropic / judge / empty model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"\",\"max_tokens\":1024,\"system\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "anthropic / flow / empty model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"\",\"max_tokens\":1500,\"system\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "anthropic",
+      "model": "",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "anthropic / revise with suggestions / empty model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "anthropic / revise without suggestions / empty model": {
+    "method": "POST",
+    "path": "/v1/messages",
+    "auth": "key-a",
+    "body": "{\"model\":\"\",\"max_tokens\":1500,\"system\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\",\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"UE5H\"}},{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / judge / empty model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior visual designer reviewing a rendered web design against a FIXED rubric. You will be shown a screenshot. Score each of these five axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing what you see:\\n- hierarchy: clear focal order / scan path; the eye knows where to go first.\\n- execution: craft — alignment, spacing rhythm, consistency, contrast.\\n- specificity: feels designed for a real, particular purpose, not a generic template.\\n- restraint: avoids overdone effects (gratuitous gradients, glows, default purple, fake chrome).\\n- variety: avoids same-shape sameness; a considered layout, not the default centered hero.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"hierarchy\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"execution\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"specificity\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"restraint\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"variety\\\":     { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1–2 sentences),\\n  \\\"suggestions\\\": string[] (up to 5 concrete fixes)\\n}\\nBe specific. Reference what you see in the image. Do not assume context that isn't visible.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Evaluate this rendered design against the rubric. Return the JSON object only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "",
+      "rubric": {
+        "hierarchy": {
+          "score": 3,
+          "rationale": ""
+        },
+        "execution": {
+          "score": 3,
+          "rationale": ""
+        },
+        "specificity": {
+          "score": 3,
+          "rationale": ""
+        },
+        "restraint": {
+          "score": 3,
+          "rationale": ""
+        },
+        "variety": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "suggestions": [],
+      "needsRevision": false,
+      "failingAxes": []
+    }
+  },
+  "openai / flow / empty model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"\",\"response_format\":{\"type\":\"json_object\"},\"messages\":[{\"role\":\"system\",\"content\":\"You are a senior product designer reviewing a FLOW — several screens of one product, shown in order. Score each of these four axes from 1 (poor) to 5 (excellent), each with a one-line rationale referencing specific screens BY NAME:\\n- navigation-consistency: the same navigation appears in the same place with the same items on every screen; the active state moves, the structure doesn't.\\n- terminology-consistency: a concept keeps ONE name across screens (no \\\"Members\\\" on one screen becoming \\\"Users\\\" on the next); labels, casing, and iconography agree.\\n- state-visibility: every action visible across the flow has a visible result somewhere — status, confirmation, count changes; nothing happens silently.\\n- hierarchy-consistency: headings, spacing rhythm, and emphasis follow the same system on every screen; no screen feels like it came from a different product.\\n\\nOutput STRICT JSON only — no prose before or after, no markdown fences — matching this schema:\\n{\\n  \\\"rubric\\\": {\\n    \\\"navigation-consistency\\\":  { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"terminology-consistency\\\": { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"state-visibility\\\":        { \\\"score\\\": 1-5, \\\"rationale\\\": string },\\n    \\\"hierarchy-consistency\\\":   { \\\"score\\\": 1-5, \\\"rationale\\\": string }\\n  },\\n  \\\"summary\\\": string (1-2 sentences about the flow as a whole),\\n  \\\"screenNotes\\\": [{ \\\"screen\\\": string (EXACTLY one of the provided screen names), \\\"note\\\": string (one concrete, actionable observation) }]\\n}\\nReference only what is visible. Use the provided screen names exactly.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Screen: Overview\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,QQ==\"}},{\"type\":\"text\",\"text\":\"Screen: \"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qg==\"}},{\"type\":\"text\",\"text\":\"Screen: Settings\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,Qw==\"}},{\"type\":\"text\",\"text\":\"Evaluate this flow against the rubric. Return the JSON object only.\"}]}]}",
+    "result": {
+      "provider": "openai",
+      "model": "",
+      "rubric": {
+        "navigation-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "terminology-consistency": {
+          "score": 3,
+          "rationale": ""
+        },
+        "state-visibility": {
+          "score": 3,
+          "rationale": ""
+        },
+        "hierarchy-consistency": {
+          "score": 3,
+          "rationale": ""
+        }
+      },
+      "score": 60,
+      "summary": "ok",
+      "screenNotes": []
+    }
+  },
+  "openai / revise with suggestions / empty model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n- hierarchy (2/5): the default centred hero\\nSuggestions:\\n- one\\n- two\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  },
+  "openai / revise without suggestions / empty model": {
+    "method": "POST",
+    "path": "/v1/chat/completions",
+    "auth": "Bearer key-o",
+    "body": "{\"model\":\"\",\"messages\":[{\"role\":\"system\",\"content\":\"You revise a web design by emitting a batch_design op script. You are given: a screenshot of the current render, the scene-graph JSON (node ids, types, names, key props), the failing rubric axes (each with a rationale), and suggestions.\\n\\nReturn ONLY a batch_design op script — newline-separated ops, no prose, no markdown fences. Ops:\\n  U(\\\"id\\\", { prop: value, ... })       update node properties\\n  I(\\\"parentId\\\", { type, ... })        insert a child\\n  D(\\\"id\\\")                             delete a node\\n  M(\\\"id\\\", \\\"newParentId\\\", index)       move a node\\n\\nRules:\\n- Reference ONLY real node ids present in the scene-graph JSON.\\n- Make MINIMAL, targeted edits that raise the failing axes — do not rewrite the whole design.\\n- hierarchy: adjust fontSize / fontWeight / spacing / order to create a clear focal path.\\n- execution: align siblings, snap spacing to a scale, fix contrast.\\n- specificity / variety: vary layout, avoid the default centered-hero shape.\\n- restraint: remove gratuitous gradients / colored glows / default-purple accents / fake window chrome.\\nOutput the ops only.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Failing axes:\\n- variety (2/5): the default centred hero\\n\\nScene graph:\\n{\\\"id\\\":\\\"document\\\"}\\n\\nReturn the batch_design ops only.\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"data:image/png;base64,UE5H\"}}]}]}",
+    "result": "{\"rubric\":{},\"summary\":\"ok\",\"suggestions\":[],\"screenNotes\":[]}"
+  }
+}

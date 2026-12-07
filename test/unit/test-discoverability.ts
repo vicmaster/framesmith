@@ -349,6 +349,18 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   }
 }
 
+// ── Phase 34 slice A: every LLM provider and its key are named where people look ──
+{
+  const { providers, PROVIDER_NAMES } = await import('../../src/providers.js');
+  expect('LLM providers found', PROVIDER_NAMES.length >= 2, PROVIDER_NAMES.join(', '));
+  const keys = PROVIDER_NAMES.map((name) => providers[name].keyEnv);
+  expect('every provider name in README', PROVIDER_NAMES.every((name) => readme.includes(`\`${name}\``)), PROVIDER_NAMES.join(', '));
+  for (const [file, text] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+    const missing = keys.filter((key) => !text.includes(key));
+    expect(`every provider key in ${file}`, missing.length === 0, missing.join(', '));
+  }
+}
+
 // ── Phase 28 slice C: the tells know dashboard vocabulary ────────────────────
 {
   for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines]] as const) {

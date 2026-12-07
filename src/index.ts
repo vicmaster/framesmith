@@ -35,7 +35,8 @@ import { evaluateProject } from './project-evaluate.js';
 import { startViewer, getViewerUrl, setExternalViewerUrl } from './viewer.js';
 import { evaluateCanvas, describeGenreStamp, knownGenres, foldIssues } from './evaluate.js';
 import { stampPreset } from './genre.js';
-import { judgeCanvas, judgeFlow, LLMJudgeUnavailableError } from './llm-judge.js';
+import { judgeCanvas, judgeFlow } from './llm-judge.js';
+import { LLMJudgeUnavailableError, PROVIDER_NAMES } from './providers.js';
 import { reviseCanvas } from './reviser.js';
 import { stampCritique, runReviseLoop } from './critique.js';
 import type { Canvas, DesignVariables, FontFace, SceneNode } from './types.js';
@@ -845,6 +846,17 @@ async function prepareRender(canvas: Canvas, theme?: 'light' | 'dark'): Promise<
   const resolved = expandTree(canvas.root, canvas, merged, { theme }).root;
   const { extraFonts, warnings } = await ensureFontsForRender(resolved, canvas, merged);
   return { resolved, renderOpts: { extraFonts, bodyFontFamily: bodyFontFamilyFromTokens(merged) }, fontWarnings: warnings };
+}
+
+/** The picture a critique judges: the artboard at 1x, with `root` in place of the
+ * canvas's own tree when a revision is being tried. Rejects once cancelled. */
+async function renderForCritique(canvas: Canvas, signal: AbortSignal, root: SceneNode = canvas.root): Promise<string> {
+  const shown = { ...canvas, root };
+  const { resolved, renderOpts } = await prepareRender(shown);
+  signal.throwIfAborted();
+  const width = typeof root.width === 'number' ? root.width : 1440;
+  const height = typeof root.height === 'number' ? root.height : 900;
+  return takeScreenshot(renderToHtml(resolved, width, height, shown, renderOpts), { width, height, scale: 1 });
 }
 
 /** Warnings as an extra content item — empty array when there's nothing to say. */
@@ -2196,7 +2208,7 @@ REPEATED FINDINGS FOLD in this result: three or more warnings or infos sharing a
     floor: z.number().min(1).max(5).optional()
       .describe('llm mode only: per-axis rubric floor (1-5). Any axis below it sets needsRevision. Default 3 (or FRAMESMITH_CRITIQUE_FLOOR).'),
   },
-  async ({ canvasId, mode, categories, genre, floor }) => {
+  async ({ canvasId, mode, categories, genre, floor }, { signal }) => {
     ensureFresh(canvasId); // a point-and-tell comment may have just arrived from the viewer
     const canvas = freshCanvas(canvasId);
     if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
@@ -2213,12 +2225,7 @@ REPEATED FINDINGS FOLD in this result: three or more warnings or infos sharing a
     let llmNote: string | undefined;
     if (mode === 'llm') {
       try {
-        const { resolved, renderOpts } = await prepareRender(canvas);
-        const w = typeof canvas.root.width === 'number' ? canvas.root.width : 1440;
-        const h = typeof canvas.root.height === 'number' ? canvas.root.height : 900;
-        const html = renderToHtml(resolved, w, h, canvas, renderOpts);
-        const screenshotPng = await takeScreenshot(html, { width: w, height: h, scale: 1 });
-        const critique = await judgeCanvas(screenshotPng, { floor });
+        const critique = await judgeCanvas(await renderForCritique(canvas, signal), { floor, signal });
         result.llmCritique = critique;
         stampCritique(canvas, critique);
         touchCanvas(canvasId);
@@ -2416,7 +2423,7 @@ mode: "llm" adds the FLOW CRITIQUE: up to 8 screens are rendered and judged TOGE
     canvasIds: z.array(z.string()).optional().describe('Restrict to these canvases (e.g. the screens of one flow); default: every non-variant canvas in the project'),
     mode: z.enum(['fast', 'llm']).default('fast').describe('"fast" = heuristic roll-up only (Chrome-free, keyless); "llm" adds the multi-image flow critique (Chrome + API key; degrades to a note without one)'),
   },
-  async ({ projectId, canvasIds, mode }) => {
+  async ({ projectId, canvasIds, mode }, { signal }) => {
     if (!getProject(projectId)) {
       return { content: [{ type: 'text', text: `Error: Project "${projectId}" not found. Use project_list to see projects.` }], isError: true };
     }
@@ -2448,14 +2455,8 @@ mode: "llm" adds the FLOW CRITIQUE: up to 8 screens are rendered and judged TOGE
       } else {
         try {
           const screens = [];
-          for (const c of flowCanvases) {
-            const { resolved, renderOpts } = await prepareRender(c);
-            const w = typeof c.root.width === 'number' ? c.root.width : 1440;
-            const h = typeof c.root.height === 'number' ? c.root.height : 900;
-            const html = renderToHtml(resolved, w, h, c, renderOpts);
-            screens.push({ name: c.name, png: await takeScreenshot(html, { width: w, height: h, scale: 1 }) });
-          }
-          flowCritique = await judgeFlow(screens);
+          for (const c of flowCanvases) screens.push({ name: c.name, png: await renderForCritique(c, signal) });
+          flowCritique = await judgeFlow(screens, { signal });
         } catch (err) {
           flowNote = err instanceof LLMJudgeUnavailableError
             ? `Flow critique unavailable: ${err.message} The heuristic roll-up below stands alone.`
@@ -2477,29 +2478,22 @@ mode: "llm" adds the FLOW CRITIQUE: up to 8 screens are rendered and judged TOGE
 // --- canvas_revise ---
 server.tool(
   'canvas_revise',
-  `Close the critique loop. Judge the canvas against the rubric (the same one canvas_evaluate mode:"llm" uses); if any axis is below the floor, ask an LLM to emit targeted batch_design ops that raise the failing axes, apply them, re-render, and re-judge — up to maxIterations passes. Stops early when the canvas passes, when a pass does not improve the overall score (the worse edit is reverted), or at the iteration cap. MUTATES the canvas; each accepted pass re-stamps metadata.critique + the build log. Costs >=2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required). Opt-in — never runs implicitly. Returns an iteration log (ops applied + before/after overall per pass), the final verdict, and why it stopped. The critique never gates presenting (the heuristic directive does): if it stops (max-iterations / no-improvement) with needsRevision still true, present the design and name the failing axes.`,
+  `Close the critique loop. Judge the canvas against the rubric (the same one canvas_evaluate mode:"llm" uses); if any axis is below the floor, ask an LLM to emit targeted batch_design ops that raise the failing axes, apply them, re-render, and re-judge — up to maxIterations passes. Stops early when the canvas passes, when a pass does not improve the overall score (the worse edit is dropped), or at the iteration cap. MUTATES the canvas; each accepted pass re-stamps metadata.critique + the build log. Costs >=2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required). Opt-in — never runs implicitly. Returns an iteration log (ops applied + before/after overall per pass), the final verdict, and why it stopped. Each pass is tried on a copy and reaches the canvas only when accepted: cancelling the call (or a failed re-render or re-judge) drops the pass in progress and keeps accepted ones. The critique never gates presenting (the heuristic directive does): if it stops (max-iterations / no-improvement) with needsRevision still true, present the design and name the failing axes.`,
   {
     canvasId: z.string().describe('Canvas ID to revise'),
     maxIterations: z.number().min(1).max(3).optional().describe('Max revise passes (1-3, default 1).'),
     floor: z.number().min(1).max(5).optional().describe('Per-axis rubric floor (1-5). Default 3 (or FRAMESMITH_CRITIQUE_FLOOR).'),
-    provider: z.enum(['anthropic', 'openai']).optional().describe('Force an LLM provider; default auto-detect from env.'),
+    provider: z.enum(PROVIDER_NAMES).optional().describe('Force an LLM provider; default auto-detect from env.'),
   },
-  async ({ canvasId, maxIterations, floor, provider }) => {
+  async ({ canvasId, maxIterations, floor, provider }, { signal }) => {
     const canvas = freshCanvas(canvasId);
     if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
 
-    const render = async () => {
-      const { resolved, renderOpts } = await prepareRender(canvas);
-      const w = typeof canvas.root.width === 'number' ? canvas.root.width : 1440;
-      const h = typeof canvas.root.height === 'number' ? canvas.root.height : 900;
-      return takeScreenshot(renderToHtml(resolved, w, h, canvas, renderOpts), { width: w, height: h, scale: 1 });
-    };
-
     try {
       const result = await runReviseLoop(canvas, { maxIter: maxIterations ?? 1 }, {
-        render,
-        judge: (png) => judgeCanvas(png, { floor, provider }),
-        revise: (args) => reviseCanvas(args, provider),
+        render: (root) => renderForCritique(canvas, signal, root),
+        judge: (png) => judgeCanvas(png, { floor, provider, signal }),
+        revise: (args) => reviseCanvas(args, { provider, signal }),
       });
       return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
     } catch (err) {

@@ -45,8 +45,8 @@ export function pruneTree(node: SceneNode): Record<string, unknown> {
 }
 
 export interface ReviseLoopDeps {
-  /** Render the current canvas → PNG base64. */
-  render: () => Promise<string>;
+  /** Render the canvas with this tree as its root → PNG base64. */
+  render: (root: SceneNode) => Promise<string>;
   /** Judge a PNG → rubric verdict (carries needsRevision/failingAxes). */
   judge: (png: string) => Promise<LLMJudgeResult>;
   /** Ask for targeted batch_design ops that raise the failing axes. */
@@ -59,9 +59,23 @@ export interface ReviseLoopResult {
   stoppedReason: string;
 }
 
+/** Run ops on a copy of the tree: a failed or rejected edit never touches the
+ * original. parseAndExecute doesn't throw on a bad op, it reports it and stops
+ * there, so any failed op fails the whole script. */
+function tryOps(root: SceneNode, ops: string): { root: SceneNode; error?: string } {
+  const copy = structuredClone(root);
+  try {
+    return { root: copy, error: parseAndExecute(copy, ops).find((r) => !r.ok)?.error };
+  } catch (err) {
+    return { root: copy, error: (err as Error).message };
+  }
+}
+
 /** Bounded closed loop: judge → if needsRevision, revise the failing axes,
  * apply, re-render, re-judge — up to maxIter passes. Stops early on pass,
- * no-improvement (the regressing edit is reverted), no-ops, or apply-error.
+ * no-improvement (the regressing edit is dropped), no-ops, or apply-error.
+ * A pass is tried on a copy; the canvas changes only when the pass is accepted,
+ * so a step that fails or is cancelled (its dep rejects) has nothing to undo.
  * Every accepted pass re-stamps the verdict + persists via touchCanvas. */
 export async function runReviseLoop(
   canvas: Canvas,
@@ -70,7 +84,7 @@ export async function runReviseLoop(
 ): Promise<ReviseLoopResult> {
   const maxIter = Math.max(1, Math.min(3, opts.maxIter));
 
-  let png = await deps.render();
+  let png = await deps.render(canvas.root);
   let current = await deps.judge(png);
   stampCritique(canvas, current);
   touchCanvas(canvas.id);
@@ -81,7 +95,6 @@ export async function runReviseLoop(
   for (let pass = 1; current.needsRevision && pass <= maxIter; pass++) {
     const overallBefore = current.score;
     const failingAxes = current.failingAxes.map((a) => a.axis);
-    const snapshot = structuredClone(canvas.root);
 
     let ops = '';
     try {
@@ -102,35 +115,34 @@ export async function runReviseLoop(
       break;
     }
 
-    // parseAndExecute doesn't throw — it reports per-line failures (and stops at
-    // the first). Treat any failed op as an apply-error: revert the partial edit
-    // and stop, so the reviser can't half-mutate or corrupt the canvas.
-    let opError: string | undefined;
-    try {
-      const opResults = parseAndExecute(canvas.root, ops);
-      opError = opResults.find((r) => !r.ok)?.error ?? undefined;
-    } catch (err) {
-      opError = (err as Error).message;
-    }
-    if (opError) {
-      canvas.root = snapshot; // revert a malformed/partial edit
-      iterations.push({ pass, overallBefore, failingAxes, opsApplied: ops, error: `ops did not apply: ${opError}` });
+    const trial = tryOps(canvas.root, ops);
+    if (trial.error) {
+      iterations.push({ pass, overallBefore, failingAxes, opsApplied: ops, error: `ops did not apply: ${trial.error}` });
       stoppedReason = 'apply-error';
       break;
     }
 
-    png = await deps.render();
+    png = await deps.render(trial.root);
     const after = await deps.judge(png);
     const entry: Record<string, unknown> = { pass, overallBefore, failingAxes, opsApplied: ops, overallAfter: after.score };
 
     if (after.score <= overallBefore) {
-      canvas.root = snapshot; // keep the better previous state — never accept a regression
       entry.reverted = true;
       iterations.push(entry);
       stoppedReason = 'no-improvement';
       break;
     }
 
+    // Another tool may have edited the canvas while this pass was judged, so the
+    // ops run again on what it holds now instead of putting the copy in place.
+    const accepted = tryOps(canvas.root, ops);
+    if (accepted.error) {
+      iterations.push({ ...entry, error: `ops did not apply: ${accepted.error}` });
+      stoppedReason = 'apply-error';
+      break;
+    }
+
+    canvas.root = accepted.root;
     iterations.push(entry);
     current = after;
     stampCritique(canvas, current);
