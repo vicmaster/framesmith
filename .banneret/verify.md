@@ -147,7 +147,8 @@ cd / && rm -rf "$COPY" && find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'fsverify-*' 
   standalone viewer): binding writes into a repo and registers it in `FRAMESMITH_HOME`; a journey
   would need its own throwaway git repo. Covered by the unit and e2e suites, not here.
 - **LLM modes** (`canvas_evaluate` mode `llm`, `canvas_revise`, `project_evaluate` mode `llm`):
-  they need a paid API key.
+  they need an API key or a logged-in CLI. `test/e2e/test-ai-provider.ts` drives them over MCP with
+  fake CLIs, and `test/manual/test-cli-live.ts` with the real Codex and Claude Code.
 - **`canvas_import_url` and `canvas_sync_from_url`**: same Chrome path as journey 4; skipped to
   keep the recipe at four journeys.
 - **Linux and Puppeteer's managed Chrome**: the recipe is proven on macOS with the installed

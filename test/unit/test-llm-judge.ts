@@ -7,7 +7,7 @@ import '../env.js';
 // Usage: npx tsx test/unit/test-llm-judge.ts
 
 import { judgeCanvas, judgeFlow, parseRubric, withVerdict, RUBRIC_AXES, type Rubric } from '../../src/llm-judge.js';
-import { complete, pickProvider, providers, PROVIDER_NAMES, type CompletionRequest } from '../../src/providers.js';
+import { complete, resolveProvider, providers, PROVIDER_NAMES, type CompletionRequest } from '../../src/providers.js';
 import { reviseCanvas } from '../../src/reviser.js';
 
 let allPass = true;
@@ -75,28 +75,30 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
   check('verdict: all-4 rubric passes default floor 3', vDefault.needsRevision === false);
 }
 
-// ---- 6. pickProvider: env-var priority ------------------------------------
+// ---- 6. which API key is used: unchanged since before Phase 34 -------------
+// The whole order, with programs and saved choices, is in test-providers.ts.
+const pick = () => { try { return resolveProvider(); } catch { return null; } };
 {
   const saved = { f: process.env.FRAMESMITH_LLM_PROVIDER, a: process.env.ANTHROPIC_API_KEY, o: process.env.OPENAI_API_KEY };
   delete process.env.FRAMESMITH_LLM_PROVIDER; delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENAI_API_KEY;
-  check('pickProvider: no keys → null', pickProvider() === null);
+  check('keys: no keys → null', pick() === null);
   process.env.OPENAI_API_KEY = 'sk-test';
-  check('pickProvider: openai key only → openai', pickProvider() === 'openai');
+  check('keys: openai key only → openai', pick() === 'openai');
   process.env.ANTHROPIC_API_KEY = 'sk-test';
-  check('pickProvider: both keys → anthropic (priority)', pickProvider() === 'anthropic');
+  check('keys: both keys → anthropic (priority)', pick() === 'anthropic');
   process.env.FRAMESMITH_LLM_PROVIDER = 'openai';
-  check('pickProvider: forced openai overrides priority', pickProvider() === 'openai');
+  check('keys: forced openai overrides priority', pick() === 'openai');
   for (const unknown of ['', 'gemini', 'toString', 'OpenAI']) {
     process.env.FRAMESMITH_LLM_PROVIDER = unknown;
-    check(`pickProvider: "${unknown}" is not a provider → the keys decide`, pickProvider() === 'anthropic');
+    check(`keys: "${unknown}" is not a provider → the keys decide`, pick() === 'anthropic');
   }
   delete process.env.FRAMESMITH_LLM_PROVIDER;
   process.env.ANTHROPIC_API_KEY = '';
-  check('pickProvider: an empty key does not count', pickProvider() === 'openai');
+  check('keys: an empty key does not count', pick() === 'openai');
   process.env.OPENAI_API_KEY = '';
-  check('pickProvider: two empty keys → null', pickProvider() === null);
+  check('keys: two empty keys → null', pick() === null);
   process.env.FRAMESMITH_LLM_PROVIDER = 'openai';
-  check('pickProvider: forced works without a key', pickProvider() === 'openai');
+  check('keys: forced works without a key', pick() === 'openai');
   if (saved.f === undefined) delete process.env.FRAMESMITH_LLM_PROVIDER; else process.env.FRAMESMITH_LLM_PROVIDER = saved.f;
   if (saved.a === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = saved.a;
   if (saved.o === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = saved.o;
@@ -104,7 +106,10 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
 
 // ---- 7. one stub in the table drives all three features (FR-A1) ------------
 for (const name of PROVIDER_NAMES) {
-  const original = providers[name].complete;
+  const original = { ...providers[name] };
+  const forced = process.env.FRAMESMITH_LLM_PROVIDER;
+  process.env.FRAMESMITH_LLM_PROVIDER = name; // a program runs only when chosen
+  providers[name].problem = () => undefined;
   const requests: CompletionRequest[] = [];
   let answer = '';
   providers[name].complete = async (req) => { requests.push(req); return { text: answer, model: 'stub-1' }; };
@@ -132,7 +137,8 @@ for (const name of PROVIDER_NAMES) {
     check(`${name}: judging asks for JSON, revising does not`, requests.map((r) => r.json).join() === 'true,true,false');
     check(`${name}: the signal is forwarded`, requests.every((r) => r.signal === signal));
   } finally {
-    providers[name].complete = original;
+    Object.assign(providers[name], original);
+    if (forced === undefined) delete process.env.FRAMESMITH_LLM_PROVIDER; else process.env.FRAMESMITH_LLM_PROVIDER = forced;
   }
 }
 
@@ -163,7 +169,6 @@ for (const name of PROVIDER_NAMES) {
   let caught: unknown = null;
   try { await judgeCanvas('PNG'); } catch (e) { caught = e; }
   check('unavailable: throws LLMJudgeUnavailableError', (caught as Error)?.name === 'LLMJudgeUnavailableError');
-  check('unavailable: the message is unchanged', (caught as Error)?.message === 'No LLM provider configured. Set ANTHROPIC_API_KEY or OPENAI_API_KEY (or FRAMESMITH_LLM_PROVIDER=anthropic|openai to pick one explicitly).', (caught as Error)?.message);
   if (saved.f) process.env.FRAMESMITH_LLM_PROVIDER = saved.f;
   if (saved.a) process.env.ANTHROPIC_API_KEY = saved.a;
   if (saved.o) process.env.OPENAI_API_KEY = saved.o;
