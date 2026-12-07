@@ -57,7 +57,7 @@ Left to itself, an AI agent tends to produce UI that *looks* AI-generated — ge
 |------|--------------|
 | **Rendering** | Scene graph → HTML/CSS → Puppeteer PNG · responsive breakpoints · real CSS grid (`layout: "grid"` + spans) for bento/editorial compositions · gradients, shadows, blur, glassmorphism · SVG paths · animations · data-driven charts (line/bar/donut/sparkline, multi-series, bar emphasis + in-SVG gradients) |
 | **Pattern library** | 11 vetted page archetypes + 6 mobile realisations + 6 desktop-app realisations + 16 component scaffolds, all scoring > 95 with zero cliché tells, typography built from type-role tokens (not literal pixel sizes), and stress-hardened to survive hostile-length content; taxonomy axes + a diversification signal so successive screens vary |
-| **Quality & taste** | `canvas_evaluate` (8 categories incl. cliché tells, state coverage + usability floors) with a `READY`/`NOT READY` directive · `canvas_autofix` (mechanical fixes) · optional vision-model rubric critique + `canvas_revise` · `canvas_add_variant` clones a screen into a linked empty/loading/error state · `canvas_stress` content-perturbation testing (long text, i18n, big numbers, empty/many rows) · `project_evaluate` rolls up a project's screens for cross-screen consistency (radius/accent drift, token adoption, hand-copied chrome, state coverage) plus an optional multi-screen flow critique — advisory, never a gate |
+| **Quality & taste** | `canvas_evaluate` (8 categories incl. cliché tells, state coverage + usability floors) with a `READY`/`NOT READY` directive · `canvas_autofix` (mechanical fixes) · optional vision-model rubric critique + `canvas_revise`, on an API key or the Codex / Claude Code plan you already have · `canvas_add_variant` clones a screen into a linked empty/loading/error state · `canvas_stress` content-perturbation testing (long text, i18n, big numbers, empty/many rows) · `project_evaluate` rolls up a project's screens for cross-screen consistency (radius/accent drift, token adoption, hand-copied chrome, state coverage) plus an optional multi-screen flow critique — advisory, never a gate |
 | **Design systems** | `generate_design_system`: one seed + one personality (`technical` / `editorial` / `soft` / `data-dense`) → the complete design language — colors, curated font pairing, typography roles, radius/density stances, `$elevation` depth tokens (dark-aware), `$motion` defaults · layered `$token`s (workspace ▸ project ▸ canvas) · style presets · `DESIGN.md` import · `generate_scale` derives a modular type + spacing scale from a named ratio (optional fluid `clamp()` sizes) · `generate_color_system` turns one seed color into OKLCH ramps + AA-checked semantic tokens, a categorical chart palette, and a tint layer for chips/tiles/badges, dark theme included · dual-theme rendering + evaluation (`theme: "dark"` on screenshot/export, both-theme contrast in `canvas_evaluate` with APCA advisory) · token-detachment lint re-attaches literals that drift from a token |
 | **Primitives** | Lucide + Material Symbols icons · Google Fonts by name · real form controls · components with instance overrides — `create_component` promotes existing work, `copy_nodes` carries subtrees (and their component defs) across canvases |
 | **Import from code** | `canvas_import_html` / `canvas_import_url` — token-mapped, structure-reconstructed · `canvas_sync_from_url` pixel drift · `canvas_check_drift` structural drift · `framesmith verify` / `check-drift` CLI for CI/pre-commit gates, no MCP client needed |
@@ -952,9 +952,11 @@ Whenever the `coverage` category runs on a **base** canvas, the result also carr
 | Param | Type | Description |
 |-------|------|-------------|
 | `canvasId` | string | Canvas ID to evaluate |
-| `mode` | `"fast"` \| `"detailed"` \| `"llm"` | `"fast"` = JSON-tree analysis only (<100ms). `"detailed"` adds Puppeteer-based pixel-level overlap checks, laid out at the canvas's artboard size in the design system's own fonts, as `screenshot` and `canvas_stress` render them (a face that cannot load falls back, and the result then carries a `Font warnings` item). `"llm"` runs fast-mode heuristics plus a vision-model critique (provider picked from `FRAMESMITH_LLM_PROVIDER` or whichever of `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` is set — costs one paid API call per invocation). Default `"fast"`. |
+| `mode` | `"fast"` \| `"detailed"` \| `"llm"` | `"fast"` = JSON-tree analysis only (<100ms). `"detailed"` adds Puppeteer-based pixel-level overlap checks, laid out at the canvas's artboard size in the design system's own fonts, as `screenshot` and `canvas_stress` render them (a face that cannot load falls back, and the result then carries a `Font warnings` item). `"llm"` runs fast-mode heuristics plus a vision-model critique (one model call, on your API key or the plan you already have: see [Choosing who does the critique](#choosing-who-does-the-critique)). Default `"fast"`. |
 | `categories` | string[]? | Subset of `spacing`, `color`, `typography`, `structure`, `consistency`, `cliche`, `coverage`, `usability`. Defaults to all. |
 | `genre` | string? | Style that relaxes specific `cliche` gates — `"material"` allows purple and white elevated surfaces; `"data"` (alias `"dashboard"`) allows realistic figures on a screen whose numbers are the user's own data (dashboards, activity, finance, fitness, logistics); `"commerce"` (alias `"checkout"`) allows the money on a transactional screen — cart, checkout, order confirmation, billing history. Defaults to the canvas's stored genre (`canvas_set_genre` stamps it durably, no token churn; `apply_preset` never changes it). Replaces only the genre: a material-preset canvas keeps the material relaxation. Pick by what the screen is *for* (read screens with the user's own figures → `data`; a screen you complete a purchase on → `commerce`; the Material style → `material` (an editor or admin console is type `"desktop-app"`, not a genre); a pricing page is marketing and gets none of them), not what it contains — the result's `genre` field audits the choice. |
+| `floor` | number? | llm mode only: per-axis rubric floor 1–5 (default 3 / `FRAMESMITH_CRITIQUE_FLOOR`) |
+| `provider` | string? | llm mode only: who judges this one call (default: [your setup](#choosing-who-does-the-critique)) |
 
 **Categories and what they check**
 
@@ -998,9 +1000,9 @@ The weights are relative, not points out of 100. Each category scores 0–100, a
 
 An issue produced by a ruleset rule also carries `rule` (its id, e.g. `"mobile-touch-target"`). An issue on a node inside a component instance has `nodeId` set to the instance and also carries `innerNodeId` (the expanded id, `"<instanceId>/<childId>"`) and no `fix`; its message names the component.
 
-**With `mode: "llm"`**, the vision model scores a **fixed rubric** — five axes, each 1–5 with a rationale — instead of one opaque number. The verdict is stamped on the canvas (`metadata.critique`) and the per-project build log so quality is auditable over time. Add `floor` (1–5, default 3, or `FRAMESMITH_CRITIQUE_FLOOR`) to set the per-axis threshold that trips `needsRevision`. **Without an `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`, the call doesn't fail** — the full heuristic result still returns with an `llmNote` explaining the critique was skipped, and the heuristic directive alone decides whether the design is ready.
+**With `mode: "llm"`**, the vision model scores a **fixed rubric** — five axes, each 1–5 with a rationale — instead of one opaque number. The verdict is stamped on the canvas (`metadata.critique`) and the per-project build log so quality is auditable over time. Add `floor` (1–5, default 3, or `FRAMESMITH_CRITIQUE_FLOOR`) to set the per-axis threshold that trips `needsRevision`. **Without a provider, the call doesn't fail** — the full heuristic result still returns with an `llmNote` saying what is missing or which installed CLIs you could use, and the heuristic directive alone decides whether the design is ready. A provider that is set up but fails (logged out, over quota, too slow) does return an error, with its reason and without the heuristic result; `project_evaluate` puts it in `flowNote` and keeps the rest.
 
-**The critique never gates presenting, with or without a key.** The heuristic `directive` is the only presentation gate. With a key, the critique loop is the standard last step: judge, run `canvas_revise` on the failing axes, and re-judge. If `canvas_revise` stops (`max-iterations` or `no-improvement`) and `needsRevision` is still `true`, present the design anyway and tell the user which axes still fail. A judge the agent can't satisfy by improving the design would strand it, and a model verdict varies from run to run.
+**The critique never gates presenting.** The heuristic `directive` is the only presentation gate. When a provider is configured, the critique loop is the standard last step: judge, run `canvas_revise` on the failing axes, and re-judge. If `canvas_revise` stops (`max-iterations` or `no-improvement`) and `needsRevision` is still `true`, present the design anyway and tell the user which axes still fail. A judge the agent can't satisfy by improving the design would strand it, and a model verdict varies from run to run.
 
 ```json
 {
@@ -1025,7 +1027,7 @@ An issue produced by a ruleset rule also carries `rule` (its id, e.g. `"mobile-t
 
 Axes: **hierarchy** (focal order), **execution** (craft — alignment/spacing/contrast), **specificity** (designed-for-purpose vs generic), **restraint** (no overdone effects — the LLM sibling of the `cliche` category), **variety** (avoids same-shape sameness). `score` is **derived**: `round(mean(axisScores) / 5 * 100)`. To close the loop automatically, see `canvas_revise`.
 
-Provider selection: `FRAMESMITH_LLM_PROVIDER` env var (`anthropic` | `openai`), else falls back to whichever of `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` is set. Default models: `claude-sonnet-4-6` / `gpt-4.1` (override via `FRAMESMITH_LLM_ANTHROPIC_MODEL` / `FRAMESMITH_LLM_OPENAI_MODEL`). Adding a provider is one entry in the `providers` table in `src/providers.ts`; `canvas_evaluate`, `project_evaluate` and `canvas_revise` all use it.
+Who judges: see [Choosing who does the critique](#choosing-who-does-the-critique). The verdict's `provider` and `model` say who it was; scores from different models are not comparable.
 
 **Example generator-evaluator loop**
 
@@ -1117,11 +1119,12 @@ The set-level review no single canvas can give: per-screen score summaries plus 
 |-------|------|-------------|
 | `projectId` | string | The project whose screens to roll up |
 | `canvasIds` | string[]? | Restrict to specific canvases (e.g. one flow); default: every non-variant canvas |
-| `mode` | string? | `"fast"` (default — heuristic roll-up, Chrome-free, keyless) or `"llm"` — adds the **flow critique** |
+| `mode` | string? | `"fast"` (default — heuristic roll-up, no Chrome, no model) or `"llm"` — adds the **flow critique** |
+| `provider` | string? | llm mode only: who judges this one call (default: [your setup](#choosing-who-does-the-critique)) |
 
 Returns `{ canvases: [{ canvasId, name, score, blocking, states, missingStates, tokenUsagePercent }], findings, counts, verdict }`. **Advisory, not a gate**: only the per-canvas directives block presenting — this reviews coherence and points at fixes. Every finding names its evidence (which canvases, which values). Variants are excluded from the rows and feed their base's states column. The default mode is Chrome-free and needs no API key.
 
-**`mode: "llm"` — the flow critique.** Up to 8 screens are rendered and judged *together* (one multi-image call) against a fixed flow rubric — `navigation-consistency`, `terminology-consistency`, `state-visibility`, `hierarchy-consistency` — each 1–5 with a rationale, plus per-screen notes naming the canvas (notes naming unknown screens are dropped in parsing; anchoring stays honest). Screens past the cap are listed in `flowSkipped` — pass `canvasIds` to pick the flow yourself; nothing is silently dropped. Needs Chrome and an `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`; **without a key the full heuristic roll-up still returns, with a `flowNote` instead of an error** — same contract as `canvas_evaluate`'s llm mode.
+**`mode: "llm"` — the flow critique.** Up to 8 screens are rendered and judged *together* (one multi-image call) against a fixed flow rubric — `navigation-consistency`, `terminology-consistency`, `state-visibility`, `hierarchy-consistency` — each 1–5 with a rationale, plus per-screen notes naming the canvas (notes naming unknown screens are dropped in parsing; anchoring stays honest). Screens past the cap are listed in `flowSkipped` — pass `canvasIds` to pick the flow yourself; nothing is silently dropped. Needs Chrome and a [provider](#choosing-who-does-the-critique); **without one the full heuristic roll-up still returns, with a `flowNote` instead of an error** — same contract as `canvas_evaluate`'s llm mode.
 
 ### `canvas_revise`
 
@@ -1132,7 +1135,7 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 | `canvasId` | string | Canvas to revise |
 | `maxIterations` | number? | Revise passes, 1–3 (default 1) |
 | `floor` | number? | Per-axis rubric floor 1–5 (default 3 / `FRAMESMITH_CRITIQUE_FLOOR`) |
-| `provider` | `"anthropic"` \| `"openai"`? | Force an LLM provider (default auto-detect) |
+| `provider` | string? | Who judges and revises in this call (default: [your setup](#choosing-who-does-the-critique)) |
 
 **Loop & safety**
 
@@ -1140,7 +1143,7 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 - **Stops** when the canvas passes (`passed`), at the cap (`max-iterations`), when a pass doesn't improve the overall (`no-improvement` — the regressing edit is **dropped**), when the reviser returns nothing (`no-ops`) or its call fails (`reviser-error`), or when an op fails to apply (`apply-error` — none of that pass is applied).
 - Each pass is tried on a copy. The canvas changes only when the pass is accepted, so a change made meanwhile (another tool's edit, a comment in the viewer, a git pull) is kept, unless the accepted pass changes the same property. If it removed a node the pass needs, the pass is dropped (`apply-error`); if the canvas was deleted or its file can no longer be read, the call returns an error.
 - **Cancelling** the call stops the open model request. The pass in progress is dropped; passes already accepted stay. A failed re-render or re-judge does the same.
-- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs ≥2 paid API calls per pass (one judge + one revise) and renders between passes (Chrome required).
+- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs one model call to judge, then two per pass (revise and re-judge), all by the same provider, and renders between passes (Chrome required).
 - **It never gates presenting.** The heuristic `directive` does. If the loop stops (`max-iterations`, `no-improvement`) with `needsRevision` still `true`, present the design and name the failing axes (see [`canvas_evaluate`](#canvas_evaluate)).
 
 **Return shape**
@@ -1155,6 +1158,74 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
   "stoppedReason": "passed"
 }
 ```
+
+### `ai_provider`
+
+Shows or sets who does the vision critique. With no arguments it only reports, as `{ critique: { … } }`:
+
+| Field | Meaning |
+|-------|---------|
+| `active` | The provider in use, or `null` |
+| `why` | What made it the one: a setting, your saved choice, or an API key |
+| `problem` | Why the critique can't run, when it can't |
+| `alsoAvailable` | The others that would work on this machine |
+| `ignored` | A `FRAMESMITH_LLM_PROVIDER` value that is not a provider |
+
+When you save a choice but an environment variable outranks it, a `note` says so.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `critique` | string? \| null | A provider name from the table below, `"none"` to turn the critique off and stop being asked, or `null` to forget the choice |
+
+A provider that can't run on this machine is refused. The choice is saved for you in `~/.framesmith/providers.json`, never in a repo.
+
+#### Choosing who does the critique
+
+The critique can use an API key, or an AI tool you are already logged in to. It does not matter which AI you design with.
+
+| Provider | Uses | What you need |
+|----------|------|---------------|
+| `anthropic` | Your Anthropic API key | `ANTHROPIC_API_KEY` |
+| `openai` | Your OpenAI API key | `OPENAI_API_KEY` |
+| `codex` | Your Codex login | [Codex CLI](https://github.com/openai/codex) installed and logged in |
+| `claude-code` | Your Claude Code login | [Claude Code](https://code.claude.com/docs) installed and logged in |
+| `command` | Any program you write | `FRAMESMITH_LLM_COMMAND` |
+
+**With an API key** there is nothing to choose: it is used as soon as it is set (Anthropic first if both are).
+
+**With Codex or Claude Code**, nothing runs until one has been chosen. Until then a critique returns without a score and tells your agent which ones are installed and to ask you. Your answer is remembered, a no included. You can also just say it:
+
+- *Designing in Claude Code, critiqued by Codex:* "Use Codex for the framesmith critique." Your agent calls `ai_provider({ critique: "codex" })`.
+- *Designing in Codex, critiqued by Claude Code:* "Use Claude Code for the framesmith critique." Your agent calls `ai_provider({ critique: "claude-code" })`.
+
+A different AI from the one that made the design gives a more independent opinion. If you also have an API key set, the choice wins and the key is not used for the critique.
+
+What to know before you choose one of them:
+
+- Each critique uses some of your plan's quota and sends that service the screenshot. `canvas_revise` also sends the design's structure and text.
+- framesmith starts the official program in a temp folder that holds only the screenshots, without your MCP servers, shell or web access, and stops it after two minutes (`FRAMESMITH_CLI_TIMEOUT_MS`) or 10 MB of output. It never reads your login, and hides `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from it. Codex can still open image files on your machine, but no other files.
+- It is your agent that calls `ai_provider`. framesmith tells it to ask you first but can't check that it did. Ask it to show you `ai_provider` at any time.
+- Each tool uses its own default model. Set `FRAMESMITH_LLM_CODEX_MODEL` or `FRAMESMITH_LLM_CLAUDE_CODE_MODEL` to change it.
+- The `codex` or `claude` program must be on the `PATH` of the framesmith server; some MCP clients start servers with a short one. Copies inside a project's `node_modules` are ignored. macOS and Linux only.
+- Codex stops any MCP tool call after 60 seconds by default. If you design in Codex, raise `tool_timeout_sec` for framesmith in `~/.codex/config.toml` before asking `canvas_revise` for more than one pass (180 covers three at the speeds we measured).
+
+**With your own program**, set `FRAMESMITH_LLM_COMMAND` in the MCP server's env, as an absolute path, a name on `PATH`, or a JSON array with arguments (`["/usr/local/bin/my-critic", "--fast"]`). Setting it is choosing it. It gets one JSON object on stdin and prints the model's answer, and nothing else, to stdout:
+
+```json
+{
+  "system": "You are a senior visual designer reviewing…",
+  "user": "Evaluate this rendered design against the rubric…",
+  "images": [{ "name": null, "path": "/tmp/framesmith-cli-x1/screens/1.png" }]
+}
+```
+
+Send `system` and `user` to the model as they are, with the images in order, and pass its reply through unchanged. `system` already tells the model the format: a JSON object for a critique, `batch_design` edits for `canvas_revise`. A critique of several screens has one image per screen, each with its `name`, and `user` lists the names; otherwise `name` is `null`. To report a failure, exit with a code other than 0: the last line of stderr is shown. The images are deleted when the program ends.
+
+Unlike Codex and Claude Code, your program is not restricted: it has your user's access and the server's environment, API keys included. The temp folder and the limits are the same.
+
+**Which one is used:** the `provider` argument of `canvas_evaluate`, `project_evaluate` or `canvas_revise`, then `FRAMESMITH_LLM_PROVIDER` (a name from the table) or `FRAMESMITH_LLM_COMMAND`, then your saved choice, then an API key. The argument can name `codex`, `claude-code` or `command` only if you have chosen it. If the one that applies can't run or fails, you are told; framesmith never switches to another by itself.
+
+Adding a built-in provider is one entry in the `providers` table in `src/providers.ts`.
 
 ## Resources
 
@@ -1398,7 +1469,7 @@ The loop framesmith is built around — start from taste, adapt, and polish to t
 4. **`apply_structure`** → stamp a vetted page pattern (on a phone canvas, the mobile realisation of the same name), then adapt it with `batch_design` (real icons, controls, and components — not faked from frames). This is the starting point; a blank canvas is the slow, sloppy path.
 5. Watch the viewer auto-refresh as you design; `screenshot` to check the render.
 6. **`canvas_evaluate`** → read the `directive`. Resolve every warning and cliché tell (`canvas_autofix` for the mechanical subset, `batch_design` for the rest), then re-evaluate. Repeat until it says `READY` — only then present the design.
-7. **Final polish, when an LLM API key is configured:** `canvas_evaluate({ mode: "llm" })` scores the render on the fixed five-axis rubric, `canvas_revise` addresses the failing axes, re-judge until it passes or `canvas_revise` stops. The heuristic gate is the floor; the critique loop is the ceiling. Treat it as the standard last step, not an optional extra. It never blocks presenting: if axes still fail when `canvas_revise` stops, present the design and name the failing axes. No key on hand? The heuristic directive decides readiness either way, and the result says the critique was skipped.
+7. **Final polish, when a provider is configured:** `canvas_evaluate({ mode: "llm" })` scores the render on the fixed five-axis rubric, `canvas_revise` addresses the failing axes, re-judge until it passes or `canvas_revise` stops. The heuristic gate is the floor; the critique loop is the ceiling. Treat it as the standard last step, not an optional extra. It never blocks presenting: if axes still fail when `canvas_revise` stops, present the design and name the failing axes. No API key? Codex or Claude Code can do it on the plan you already have ([how](#choosing-who-does-the-critique)). Without any of them the heuristic directive decides readiness either way, and the result says the critique was skipped.
 8. `screenshot_responsive` → confirm it holds at mobile / tablet / desktop.
 9. `canvas_diff` / `canvas_sync_from_url` / `canvas_check_drift` → compare versions, or check the shipped app hasn't drifted from the approved design — pixel-level or structural.
 10. `export` → save final designs to PNG/PDF.
@@ -1434,6 +1505,12 @@ The runner gives each test its own temp folder (`TMPDIR`) and removes it when th
 | `FRAMESMITH_VIEWER_URL` | Point the MCP server at an external viewer (skips starting an embedded one). Use a loopback URL (`localhost` or `127.0.0.1`): the viewer refuses any other host name, so a proxy or tunnel that rewrites the host gets a 403. |
 | `FRAMESMITH_VIEWER_PORT` | Override the standalone viewer's port. |
 | `FRAMESMITH_CHROME_PATH` | Chrome binary for screenshots/exports (falls back to `PUPPETEER_EXECUTABLE_PATH`, then the Puppeteer-managed Chrome). Set it in the MCP server's env config — clients often launch servers with a minimal env. |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](#choosing-who-does-the-critique). |
+| `FRAMESMITH_LLM_PROVIDER` | Who does the critique: `anthropic`, `openai`, `codex`, `claude-code` or `command`. Outranks the choice saved with `ai_provider`. Any other value is ignored, and the result says so (`llmNote`, `flowNote`, or `note` in `canvas_revise`). |
+| `FRAMESMITH_LLM_COMMAND` | Your own program for the critique: a path, or a JSON array with arguments. |
+| `FRAMESMITH_LLM_ANTHROPIC_MODEL`, `FRAMESMITH_LLM_OPENAI_MODEL` | Models for the API keys (defaults `claude-sonnet-4-6`, `gpt-4.1`). |
+| `FRAMESMITH_LLM_CODEX_MODEL`, `FRAMESMITH_LLM_CLAUDE_CODE_MODEL` | Models for Codex and Claude Code (default: their own). |
+| `FRAMESMITH_CLI_TIMEOUT_MS` | How long Codex, Claude Code or your command may take per answer (default 120000). |
 
 ### Conventions
 

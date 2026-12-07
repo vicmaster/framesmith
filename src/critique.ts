@@ -19,6 +19,7 @@ export function stampCritique(canvas: Canvas, critique: LLMJudgeResult): Critiqu
     rubric: critique.rubric,
     overall: critique.score,
     needsRevision: critique.needsRevision,
+    provider: critique.provider,
     model: critique.model,
     at: new Date().toISOString(),
   };

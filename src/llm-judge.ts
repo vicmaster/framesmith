@@ -84,7 +84,7 @@ export async function judgeCanvas(
     signal: opts.signal,
   }, opts.provider);
 
-  return withVerdict({ provider, model, ...parseRubric(text) }, opts.floor);
+  return withVerdict({ provider, model, ...readAnswer(provider, () => parseRubric(text)) }, opts.floor);
 }
 
 /** Attach the floor-derived verdict (needsRevision + failingAxes) to a parsed
@@ -101,6 +101,15 @@ export function withVerdict(
 }
 
 // ---- Response parsing ----
+
+/** Parse an answer; one that cannot be used names the provider that gave it. */
+function readAnswer<T>(provider: Provider, parse: () => T): T {
+  try {
+    return parse();
+  } catch (err) {
+    throw new Error(`${provider}: ${(err as Error).message}`);
+  }
+}
 
 const clampAxis = (v: unknown): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.max(1, Math.min(5, Math.round(v))) : 3;
@@ -245,5 +254,5 @@ export async function judgeFlow(
     signal: opts.signal,
   }, opts.provider);
 
-  return { provider, model, ...parseFlowRubric(text, screens.map((s) => s.name)) };
+  return { provider, model, ...readAnswer(provider, () => parseFlowRubric(text, screens.map((s) => s.name))) };
 }

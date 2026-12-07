@@ -349,15 +349,23 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   }
 }
 
-// ── Phase 34 slice A: every LLM provider and its key are named where people look ──
+// ── Phase 34: every provider and what turns it on are named where people look ──
 {
   const { providers, PROVIDER_NAMES } = await import('../../src/providers.js');
-  expect('LLM providers found', PROVIDER_NAMES.length >= 2, PROVIDER_NAMES.join(', '));
-  const keys = PROVIDER_NAMES.map((name) => providers[name].keyEnv);
-  expect('every provider name in README', PROVIDER_NAMES.every((name) => readme.includes(`\`${name}\``)), PROVIDER_NAMES.join(', '));
+  expect('LLM providers found', PROVIDER_NAMES.length >= 5, PROVIDER_NAMES.join(', '));
+  const variables = PROVIDER_NAMES.flatMap((name) => providers[name].env ?? []);
+  const instructions = /const INSTRUCTIONS = `([\s\S]*?)`;/.exec(indexSrc)?.[1] ?? '';
+  const gotchas = /const GOTCHAS = \[([\s\S]*?)\n\];/.exec(indexSrc)?.[1] ?? '';
+  for (const [file, text, quoted] of [['ai_provider docstring', indexSrc, (n: string) => `"${n}"`], ['GUIDELINES', guidelines, (n: string) => `\`${n}\``], ['README', readme, (n: string) => `\`${n}\``]] as const) {
+    const unnamed = PROVIDER_NAMES.filter((name) => !text.includes(quoted(name)) && !(file === 'GUIDELINES' && providers[name].envIs === 'key'));
+    expect(`every provider name in ${file}`, unnamed.length === 0, unnamed.join(', '));
+    const missing = variables.filter((variable) => !text.includes(variable));
+    expect(`every provider variable in ${file}`, missing.length === 0, missing.join(', '));
+  }
+  expect('INSTRUCTIONS point at ai_provider', instructions.includes('ai_provider'));
+  expect('GOTCHAS say to ask the user before choosing', /ASK THE USER[^\n]*ai_provider/.test(gotchas));
   for (const [file, text] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
-    const missing = keys.filter((key) => !text.includes(key));
-    expect(`every provider key in ${file}`, missing.length === 0, missing.join(', '));
+    expect(`${file} no longer ties the critique to an API key`, !/when an (LLM )?API key is|without a key|keyless/i.test(text));
   }
 }
 

@@ -560,6 +560,8 @@ export interface CritiqueVerdict {
   /** 0–100 derived from the rubric. */
   overall: number;
   needsRevision: boolean;
+  /** Who judged (Phase 34 slice B); verdicts stamped before that lack it. */
+  provider?: string;
   model: string;
   /** ISO-8601 timestamp. */
   at: string;
