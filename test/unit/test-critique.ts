@@ -11,6 +11,7 @@ import { createCanvas, touchCanvas } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { runReviseLoop, type ReviseLoopDeps } from '../../src/critique.js';
 import { withVerdict, RUBRIC_AXES, type LLMJudgeResult, type Rubric } from '../../src/llm-judge.js';
+import type { Canvas } from '../../src/types.js';
 import { readBuildLog } from '../../src/repo-store.js';
 
 let passed = 0, failed = 0;
@@ -35,9 +36,10 @@ function freshCanvas() {
 }
 
 // A judge that returns queued verdicts in order; a reviser returning fixed ops.
-function deps(queue: LLMJudgeResult[], ops: string, spy?: { revised: number }): ReviseLoopDeps {
+function deps(canvas: Canvas, queue: LLMJudgeResult[], ops: string, spy?: { revised: number }): ReviseLoopDeps {
   let i = 0;
   return {
+    read: () => canvas,
     render: async () => 'PNGSTUB',
     judge: async () => queue[Math.min(i++, queue.length - 1)],
     revise: async () => { if (spy) spy.revised++; return ops; },
@@ -49,8 +51,8 @@ async function main() {
   {
     console.log('\n── improves → passes ──');
     const { canvas, textId } = freshCanvas();
-    const r = await runReviseLoop(canvas, { maxIter: 2 },
-      deps([verdict({ variety: 2 }), verdict({})], `U("${textId}", { fontSize: 40 })`));
+    const r = await runReviseLoop({ maxIter: 2 },
+      deps(canvas, [verdict({ variety: 2 }), verdict({})], `U("${textId}", { fontSize: 40 })`));
     assert(r.stoppedReason === 'passed', 'stops with reason "passed"');
     assert(r.iterations.length === 1, 'one revise pass recorded');
     assert(canvas.root.children![0].children![0].fontSize === 40, 'op was applied (fontSize 40)');
@@ -63,8 +65,8 @@ async function main() {
   {
     console.log('\n── no improvement → revert ──');
     const { canvas, textId } = freshCanvas();
-    const r = await runReviseLoop(canvas, { maxIter: 2 },
-      deps([verdict({ variety: 2 }), verdict({ variety: 2 })], `U("${textId}", { fontSize: 99 })`));
+    const r = await runReviseLoop({ maxIter: 2 },
+      deps(canvas, [verdict({ variety: 2 }), verdict({ variety: 2 })], `U("${textId}", { fontSize: 99 })`));
     assert(r.stoppedReason === 'no-improvement', 'stops with reason "no-improvement"');
     assert((r.iterations[0] as any).reverted === true, 'pass marked reverted');
     assert(canvas.root.children![0].children![0].fontSize === 16, 'regressing edit reverted (fontSize back to 16)');
@@ -74,8 +76,8 @@ async function main() {
   {
     console.log('\n── cap (max-iterations) ──');
     const { canvas, textId } = freshCanvas();
-    const r = await runReviseLoop(canvas, { maxIter: 2 },
-      deps([verdict({ variety: 2 }), verdict({ variety: 2, hierarchy: 5, execution: 5 }), verdict({ variety: 2, hierarchy: 5, execution: 5, specificity: 5 })],
+    const r = await runReviseLoop({ maxIter: 2 },
+      deps(canvas, [verdict({ variety: 2 }), verdict({ variety: 2, hierarchy: 5, execution: 5 }), verdict({ variety: 2, hierarchy: 5, execution: 5, specificity: 5 })],
         `U("${textId}", { fontSize: 30 })`));
     assert(r.stoppedReason === 'max-iterations', 'stops at the iteration cap');
     assert(r.iterations.length === 2, 'exactly maxIter passes recorded');
@@ -87,7 +89,7 @@ async function main() {
     console.log('\n── already passing ──');
     const { canvas } = freshCanvas();
     const spy = { revised: 0 };
-    const r = await runReviseLoop(canvas, { maxIter: 2 }, deps([verdict({})], 'noop', spy));
+    const r = await runReviseLoop({ maxIter: 2 }, deps(canvas, [verdict({})], 'noop', spy));
     assert(r.stoppedReason === 'passed', 'passing canvas stops immediately');
     assert(r.iterations.length === 0 && spy.revised === 0, 'reviser never called');
     assert(canvas.metadata?.critique?.overall === 80, 'verdict still stamped on a passing canvas');
@@ -97,7 +99,7 @@ async function main() {
   {
     console.log('\n── no-ops ──');
     const { canvas } = freshCanvas();
-    const r = await runReviseLoop(canvas, { maxIter: 2 }, deps([verdict({ variety: 2 })], '   '));
+    const r = await runReviseLoop({ maxIter: 2 }, deps(canvas, [verdict({ variety: 2 })], '   '));
     assert(r.stoppedReason === 'no-ops', 'stops when reviser returns no ops');
   }
 
@@ -107,8 +109,8 @@ async function main() {
     const { canvas } = freshCanvas();
     const before = JSON.stringify(canvas.root);
     let renders = 0;
-    const r = await runReviseLoop(canvas, { maxIter: 2 },
-      { ...deps([verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`), render: async () => { renders++; return 'PNGSTUB'; } });
+    const r = await runReviseLoop({ maxIter: 2 },
+      { ...deps(canvas, [verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`), render: async () => { renders++; return 'PNGSTUB'; } });
     assert(r.stoppedReason === 'apply-error', 'a failing op stops with "apply-error"');
     assert(renders === 1, 'a failing op is never rendered or judged');
     assert(JSON.stringify(canvas.root) === before, 'canvas reverted unchanged after a bad op');
@@ -136,8 +138,9 @@ async function main() {
       };
       let outcome = '';
       try {
-        const r = await runReviseLoop(canvas, { maxIter: 2 }, {
-          render: async (root) => { rendered.push(root.children![0].children![0].fontSize); return step(rendered.length === 1 ? 'first render' : 'second render', 'PNGSTUB'); },
+        const r = await runReviseLoop({ maxIter: 2 }, {
+          read: () => canvas,
+          render: async ({ root }) => { rendered.push(root.children![0].children![0].fontSize); return step(rendered.length === 1 ? 'first render' : 'second render', 'PNGSTUB'); },
           judge: async () => (steps.includes('first judge') ? step('second judge', verdict({})) : step('first judge', verdict({ variety: 2 }))),
           revise: async () => step('revise', `U("${textId}", { fontSize: 40 })`),
         });
@@ -160,7 +163,8 @@ async function main() {
     const { canvas, textId } = freshCanvas();
     const edit = (step: string) => { if (step === during) canvas.root.children![0].name = 'edited meanwhile'; };
     let judged = 0;
-    const r = await runReviseLoop(canvas, { maxIter: 1 }, {
+    const r = await runReviseLoop({ maxIter: 1 }, {
+      read: () => canvas,
       render: async () => 'PNGSTUB',
       judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); edit('second judge'); return verdict(result === 'passed' ? {} : { variety: 2 }); },
       revise: async () => { edit('revise'); return `U("${textId}", { fontSize: 40 })`; },
@@ -175,7 +179,8 @@ async function main() {
     console.log('\n── target deleted during the second judge ──');
     const { canvas, textId } = freshCanvas();
     let judged = 0;
-    const r = await runReviseLoop(canvas, { maxIter: 2 }, {
+    const r = await runReviseLoop({ maxIter: 2 }, {
+      read: () => canvas,
       render: async () => 'PNGSTUB',
       judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); canvas.root.children![0].children = []; return verdict({}); },
       revise: async () => `U("document", { gap: 7 })\nU("${textId}", { fontSize: 40 })`,
@@ -195,7 +200,8 @@ async function main() {
       let ready!: () => void;
       const waiting = new Promise<void>((done) => { ready = done; });
       let judged = 0;
-      const run = runReviseLoop(canvas, { maxIter: 1 }, {
+      const run = runReviseLoop({ maxIter: 1 }, {
+        read: () => canvas,
         render: async () => 'PNGSTUB',
         judge: () => (++judged === 1 ? Promise.resolve(verdict({ variety: 2 })) : new Promise((res, rej) => { finish = res; fail = rej; ready(); })),
         revise: async () => ops,
@@ -218,13 +224,62 @@ async function main() {
     const queue = [verdict({ variety: 2 }), verdict({ variety: 2, hierarchy: 5 })];
     let revised = 0;
     let error = '';
-    await runReviseLoop(canvas, { maxIter: 3 }, {
+    await runReviseLoop({ maxIter: 3 }, {
+      read: () => canvas,
       render: async () => 'PNGSTUB',
       judge: async () => { const v = queue.shift(); if (!v) throw new Error('cancelled'); return v; },
       revise: async () => `U("${textId}", { fontSize: ${[40, 50][revised++]} })`,
     }).catch((err: Error) => { error = err.message; });
     assert(error === 'cancelled' && revised === 2, 'the second pass was cancelled');
     assert(canvas.root.children![0].children![0].fontSize === 40 && /"fontSize": ?40/.test(onDisk(canvas.id)), 'the accepted pass stays, in memory and on disk');
+  }
+
+  // 12. The canvas is read again after every step: a reload hands the loop a new
+  // object each time (a pull, a viewer comment), and only the last one counts.
+  {
+    console.log('\n── reloaded during every step ──');
+    const { canvas: first, textId } = freshCanvas();
+    let now = first;
+    const seen: Canvas[] = [first];
+    const reload = (step: string) => {
+      now = structuredClone(now);
+      now.root.children![0].name = `${now.root.children![0].name ?? ''}|${step}`;
+      now.variables = { colors: { step } };
+      seen.push(now);
+    };
+    const rendered: string[] = [];
+    let judged = 0;
+    const r = await runReviseLoop({ maxIter: 1 }, {
+      read: () => now,
+      render: async (c) => { rendered.push(`${c.root.children![0].children![0].fontSize} ${c.root.children![0].name} ${JSON.stringify(c.variables)}`); reload(`render${rendered.length}`); return 'PNGSTUB'; },
+      judge: async () => { reload(`judge${++judged}`); return judged === 1 ? verdict({ variety: 2 }) : verdict({}); },
+      revise: async ({ sceneGraph }) => { assert(sceneGraph.includes('|render1|judge1'), 'the reviser gets the tree as it is now'); reload('revise'); return `U("${textId}", { fontSize: 40 })`; },
+    });
+    const frame = now.root.children![0];
+    assert(r.stoppedReason === 'passed', 'the pass is accepted');
+    assert(/^40 \S*\|render1\|judge1\|revise \{"colors":\{"step":"revise"\}\}$/.test(rendered[1]), `the trial is rendered on the canvas as it is then (${rendered[1]})`);
+    assert(frame.name!.endsWith('|render1|judge1|revise|render2|judge2') && frame.children![0].fontSize === 40, 'the pass lands on the newest copy');
+    assert(now.metadata?.critique?.overall === 80, 'and so does the verdict');
+    assert(seen.slice(0, -1).every((c) => c.root.children![0].children![0].fontSize === 16), 'no older copy is changed by it');
+  }
+
+  // 13. The canvas is gone when a step returns.
+  for (const at of ['start', 'judge1', 'revise', 'judge2']) {
+    console.log(`\n── gone after ${at} ──`);
+    const { canvas, textId } = freshCanvas();
+    let gone = at === 'start';
+    let judged = 0;
+    let error = '';
+    const logged = () => readBuildLog(canvas.projectId).filter((e) => e.canvasId === canvas.id && e.critiqueOverall !== undefined).length;
+    await runReviseLoop({ maxIter: 1 }, {
+      read: () => (gone ? undefined : canvas),
+      render: async () => 'PNGSTUB',
+      judge: async () => { if (at === `judge${++judged}`) gone = true; return judged === 1 ? verdict({ variety: 2 }) : verdict({}); },
+      revise: async () => { if (at === 'revise') gone = true; return `U("${textId}", { fontSize: 40 })`; },
+    }).catch((err: Error) => { error = err.message; });
+    assert(error.includes('no longer available'), `rejects (${error})`);
+    assert(canvas.root.children![0].children![0].fontSize === 16, 'nothing is applied');
+    assert(logged() === (at === 'revise' || at === 'judge2' ? 1 : 0), 'no verdict is logged after it went');
   }
 
   console.log(`\n${passed} passed, ${failed} failed`);

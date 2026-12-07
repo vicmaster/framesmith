@@ -615,6 +615,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-33-SPEC.md`](docs/specs/PHASE-
 The vision critique needs an API key, so people who already pay for an AI plan and have its command-line tool logged in never get it. This phase adds those tools beside the API keys, which keep working as they do now, and uses the same layer to finish Phase 14's image generation. Critique and images each get their own provider, whichever AI client is running framesmith: design in Claude Code, get critiqued by Codex, or the other way round. Nothing runs on a user's plan until they have agreed once.
 
 - [x] Slice A — one provider layer: the judge, flow judge and reviser share a single call, so a new provider is one entry again; API-key requests byte-identical; cancelling a critique stops the model call; `canvas_revise` tries each pass on a copy, so an unjudged edit never reaches the canvas
+- [x] Follow-up — `canvas_revise`, `canvas_evaluate` mode `llm` and `set_fonts` saved the copy they had read before a long wait, so a viewer comment or a git pull during it was overwritten and a canvas deleted during it came back. Every save after a wait now reads the canvas again first, and a guard test fails on a tool that does not
 - [ ] Slice B — critique through a CLI: Codex and Claude Code built in, any other through a custom command, run isolated and time-limited; `ai_provider` shows and saves the user's choice for each job
 - [ ] Slice C — image generation: `generate_image` fills an image slot to suit the design, compressed before it is saved (closes the Phase 14 item)
 

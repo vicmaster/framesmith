@@ -45,8 +45,10 @@ export function pruneTree(node: SceneNode): Record<string, unknown> {
 }
 
 export interface ReviseLoopDeps {
-  /** Render the canvas with this tree as its root → PNG base64. */
-  render: (root: SceneNode) => Promise<string>;
+  /** The canvas as it is now, its file included; undefined when it is gone. */
+  read: () => Canvas | undefined;
+  /** Render a canvas → PNG base64. */
+  render: (canvas: Canvas) => Promise<string>;
   /** Judge a PNG → rubric verdict (carries needsRevision/failingAxes). */
   judge: (png: string) => Promise<LLMJudgeResult>;
   /** Ask for targeted batch_design ops that raise the failing axes. */
@@ -76,16 +78,21 @@ function tryOps(root: SceneNode, ops: string): { root: SceneNode; error?: string
  * no-improvement (the regressing edit is dropped), no-ops, or apply-error.
  * A pass is tried on a copy; the canvas changes only when the pass is accepted,
  * so a step that fails or is cancelled (its dep rejects) has nothing to undo.
- * Every accepted pass re-stamps the verdict + persists via touchCanvas. */
-export async function runReviseLoop(
-  canvas: Canvas,
-  opts: { maxIter: number },
-  deps: ReviseLoopDeps,
-): Promise<ReviseLoopResult> {
+ * Every accepted pass re-stamps the verdict + persists via touchCanvas.
+ * Each step can take many seconds, and another tool, the viewer or a git pull
+ * can change the canvas meanwhile, so it is read again after every one. */
+export async function runReviseLoop(opts: { maxIter: number }, deps: ReviseLoopDeps): Promise<ReviseLoopResult> {
   const maxIter = Math.max(1, Math.min(3, opts.maxIter));
+  const read = (): Canvas => {
+    const now = deps.read();
+    if (!now) throw new Error('the canvas is no longer available (deleted, or its file cannot be read).');
+    return now;
+  };
 
-  let png = await deps.render(canvas.root);
+  let canvas = read();
+  let png = await deps.render(canvas);
   let current = await deps.judge(png);
+  canvas = read();
   stampCritique(canvas, current);
   touchCanvas(canvas.id);
 
@@ -115,6 +122,7 @@ export async function runReviseLoop(
       break;
     }
 
+    canvas = read();
     const trial = tryOps(canvas.root, ops);
     if (trial.error) {
       iterations.push({ pass, overallBefore, failingAxes, opsApplied: ops, error: `ops did not apply: ${trial.error}` });
@@ -122,7 +130,7 @@ export async function runReviseLoop(
       break;
     }
 
-    png = await deps.render(trial.root);
+    png = await deps.render({ ...canvas, root: trial.root });
     const after = await deps.judge(png);
     const entry: Record<string, unknown> = { pass, overallBefore, failingAxes, opsApplied: ops, overallAfter: after.score };
 
@@ -133,8 +141,9 @@ export async function runReviseLoop(
       break;
     }
 
-    // Another tool may have edited the canvas while this pass was judged, so the
-    // ops run again on what it holds now instead of putting the copy in place.
+    // The canvas may have changed while this pass was judged, so the ops run
+    // again on what it holds now instead of putting the copy in place.
+    canvas = read();
     const accepted = tryOps(canvas.root, ops);
     if (accepted.error) {
       iterations.push({ ...entry, error: `ops did not apply: ${accepted.error}` });
