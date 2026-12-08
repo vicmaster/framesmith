@@ -1,0 +1,1693 @@
+{
+  "components": {},
+  "createdAt": "2026-12-08T14:08:11.691Z",
+  "id": "eG1imotP6d",
+  "lastModified": "2026-12-08T14:10:01.807Z",
+  "metadata": {
+    "provenance": {
+      "at": "2026-12-08T14:01:03.841Z",
+      "genre": "commerce"
+    },
+    "variant": {
+      "at": "2026-12-08T14:08:11.692Z",
+      "of": "D_obEhhaAA",
+      "state": "error"
+    }
+  },
+  "name": "Pausa landing page · error",
+  "projectId": "sbMHOouaOK",
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "alignItems": "center",
+                "children": [
+                  {
+                    "fill": "$ember",
+                    "height": 32,
+                    "id": "LWb0EFTFVR",
+                    "name": "The button",
+                    "type": "ellipse",
+                    "width": 32
+                  }
+                ],
+                "cornerRadius": 20,
+                "fill": "$raised",
+                "height": 72,
+                "id": "QWSFPmc98y",
+                "justifyContent": "center",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Mark",
+                "stroke": "$line",
+                "strokeWidth": 1,
+                "type": "frame",
+                "width": 72
+              },
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "Meet Pausa.",
+                    "fontFamily": "Geist",
+                    "fontSize": 44,
+                    "fontWeight": 400,
+                    "id": "mUs3SN9UVs",
+                    "letterSpacing": -1.6,
+                    "lineHeight": 1.08,
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$smoke",
+                    "content": "Headphones with one button.",
+                    "fontFamily": "Geist",
+                    "fontSize": 44,
+                    "fontWeight": 400,
+                    "id": "yfoJ0GemEY",
+                    "letterSpacing": -1.6,
+                    "lineHeight": 1.08,
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": 0,
+                "id": "CSsA8NtXRI",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Opening words",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "color": "$night",
+                    "cornerRadius": 999,
+                    "fill": "$bone",
+                    "id": "zX9qKO_2EU",
+                    "label": "Order",
+                    "maxWidth": 240,
+                    "name": "Order",
+                    "stroke": "$bone",
+                    "type": "button",
+                    "variant": "primary"
+                  },
+                  {
+                    "color": "$bone",
+                    "cornerRadius": 999,
+                    "fill": "$raised",
+                    "id": "AK5b1chWe7",
+                    "label": "Hear it",
+                    "maxWidth": 240,
+                    "name": "Hear it",
+                    "stroke": "$raised",
+                    "type": "button",
+                    "variant": "secondary"
+                  }
+                ],
+                "gap": "$space-xs",
+                "id": "Vt6VxCWwNl",
+                "layout": "horizontal",
+                "minWidth": 0,
+                "name": "Opening actions",
+                "rowGap": 8,
+                "type": "frame",
+                "width": "100%",
+                "wrap": true
+              },
+              {
+                "color": "$smoke",
+                "content": "50 hours. 249 grams. Six screws.",
+                "fontFamily": "Geist",
+                "fontSize": 15,
+                "fontWeight": 400,
+                "id": "dAa04ciLdS",
+                "letterSpacing": -0.1,
+                "lineHeight": 1.4,
+                "type": "text"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "gap": "$space-xl",
+            "height": 888,
+            "id": "4gTPVYvnYA",
+            "justifyContent": "flex-end",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "Meet Pausa",
+            "overflow": "hidden",
+            "padding": 48,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "qyffah7vUS",
+                    "name": "Dramatic close three-quarter view of one ear cup of over-ear",
+                    "objectFit": "cover",
+                    "src": "asset:34e7be2e274da64a.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 888,
+                "id": "KOnELv3Czd",
+                "minWidth": 0,
+                "name": "The button, glowing",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 888,
+            "id": "V2DeGtWAUy",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "In the dark",
+            "overflow": "hidden",
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "eJwVh0cDSK",
+                    "name": "Abstract background: a soft vermilion orange-red light glowi",
+                    "objectFit": "cover",
+                    "src": "asset:9f149c094c2e2d99.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 888,
+                "id": "9VcMPbcfXo",
+                "minWidth": 0,
+                "name": "Light through dark glass",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "children": [
+                  {
+                    "alignItems": "center",
+                    "children": [
+                      {
+                        "color": "$bone",
+                        "content": "8:14",
+                        "fontFamily": "Geist",
+                        "fontSize": 15,
+                        "fontWeight": 600,
+                        "id": "VMTQse0BVk",
+                        "lineHeight": 1.4,
+                        "name": "Phone time",
+                        "textOverflow": "ellipsis",
+                        "type": "text"
+                      },
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "signal",
+                            "iconColor": "$bone",
+                            "iconSize": 16,
+                            "id": "AcJEP19ciW",
+                            "name": "signal",
+                            "type": "icon"
+                          },
+                          {
+                            "icon": "wifi",
+                            "iconColor": "$bone",
+                            "iconSize": 16,
+                            "id": "dPTKMzZo6V",
+                            "name": "wifi",
+                            "type": "icon"
+                          },
+                          {
+                            "icon": "battery-full",
+                            "iconColor": "$bone",
+                            "iconSize": 16,
+                            "id": "f9-g9AuDRF",
+                            "name": "battery-full",
+                            "type": "icon"
+                          }
+                        ],
+                        "gap": 8,
+                        "id": "ii9Wnt1n59",
+                        "layout": "horizontal",
+                        "name": "Phone signals",
+                        "type": "frame"
+                      }
+                    ],
+                    "id": "b5pKU143PU",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Phone status",
+                    "padding": [
+                      16,
+                      32,
+                      8,
+                      32
+                    ],
+                    "type": "frame",
+                    "width": "100%"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "color": "$bone",
+                            "content": "Quiet",
+                            "fontFamily": "Geist",
+                            "fontSize": 30,
+                            "fontWeight": 500,
+                            "id": "0xixfAyPJy",
+                            "letterSpacing": -0.6,
+                            "lineHeight": 1.08,
+                            "textOverflow": "ellipsis",
+                            "type": "text",
+                            "width": "100%"
+                          },
+                          {
+                            "color": "$smoke",
+                            "content": "Inside, right now",
+                            "fontFamily": "Geist",
+                            "fontSize": 15,
+                            "fontWeight": 400,
+                            "id": "2LaLkvm7Mu",
+                            "letterSpacing": -0.1,
+                            "lineHeight": 1.4,
+                            "textOverflow": "ellipsis",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "CW2aB31X6w",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "App heading",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "centerLabel": null,
+                        "centerValue": "39 dB",
+                        "color": "$bone",
+                        "height": 200,
+                        "id": "juHug6KfdT",
+                        "innerRatio": 0.9,
+                        "kind": "donut",
+                        "name": "Level inside",
+                        "secondaryColor": "$smoke",
+                        "segments": [
+                          {
+                            "color": "$ember",
+                            "label": "Inside",
+                            "value": 39
+                          },
+                          {
+                            "color": "$line",
+                            "label": "Kept out",
+                            "value": 42
+                          }
+                        ],
+                        "type": "chart",
+                        "width": 264
+                      },
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "borderTop": {
+                              "color": "$line",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$bone",
+                                "content": "Your name",
+                                "fontFamily": "Geist",
+                                "fontSize": 18,
+                                "fontWeight": 400,
+                                "id": "SpSRwqhCYr",
+                                "letterSpacing": -0.1,
+                                "lineHeight": 1.4,
+                                "textOverflow": "ellipsis",
+                                "type": "text"
+                              },
+                              {
+                                "checked": true,
+                                "id": "VIU1_3xG0B",
+                                "name": "Your name switch",
+                                "type": "toggle"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "dyt3YX-PEY",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "name": "Your name",
+                            "padding": [
+                              12,
+                              0
+                            ],
+                            "type": "frame",
+                            "width": "100%"
+                          },
+                          {
+                            "alignItems": "center",
+                            "borderTop": {
+                              "color": "$line",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$bone",
+                                "content": "Announcements",
+                                "fontFamily": "Geist",
+                                "fontSize": 18,
+                                "fontWeight": 400,
+                                "id": "WvESjll5NB",
+                                "letterSpacing": -0.1,
+                                "lineHeight": 1.4,
+                                "textOverflow": "ellipsis",
+                                "type": "text"
+                              },
+                              {
+                                "checked": true,
+                                "id": "7OIy2V18I8",
+                                "name": "Announcements switch",
+                                "type": "toggle"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "amBa5kCYui",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "name": "Announcements",
+                            "padding": [
+                              12,
+                              0
+                            ],
+                            "type": "frame",
+                            "width": "100%"
+                          },
+                          {
+                            "alignItems": "center",
+                            "borderTop": {
+                              "color": "$line",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$bone",
+                                "content": "Other calls",
+                                "fontFamily": "Geist",
+                                "fontSize": 18,
+                                "fontWeight": 400,
+                                "id": "LxiDasyroO",
+                                "letterSpacing": -0.1,
+                                "lineHeight": 1.4,
+                                "textOverflow": "ellipsis",
+                                "type": "text"
+                              },
+                              {
+                                "checked": false,
+                                "id": "42SVPh6eLZ",
+                                "name": "Other calls switch",
+                                "type": "toggle"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "SWVpDDlCZi",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "name": "Other calls",
+                            "padding": [
+                              12,
+                              0
+                            ],
+                            "type": "frame",
+                            "width": "100%"
+                          }
+                        ],
+                        "gap": 0,
+                        "id": "TAGP_7XwIz",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Let through",
+                        "type": "frame",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "height": "100%",
+                    "id": "vUlKsjBZkD",
+                    "justifyContent": "space-between",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "App",
+                    "padding": [
+                      8,
+                      24,
+                      24,
+                      24
+                    ],
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "cornerRadius": 48,
+                "fill": "$night",
+                "gap": 0,
+                "height": 660,
+                "id": "PL1Su0o3rk",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Phone",
+                "overflow": "hidden",
+                "position": "relative",
+                "shadow": "0 30px 60px rgba(8,7,6,0.6)",
+                "stroke": "$border-strong",
+                "strokeWidth": 2,
+                "type": "frame",
+                "width": 312
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 888,
+            "id": "jUAP63GGgE",
+            "justifyContent": "center",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "The app",
+            "overflow": "hidden",
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "gap": 6,
+        "gridColumns": [
+          400,
+          620,
+          396
+        ],
+        "id": "df8qA5CV3n",
+        "layout": "grid",
+        "minWidth": 0,
+        "name": "Opening",
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "height": "100%",
+                "id": "vaOcYYvnpx",
+                "name": "Very wide panoramic view of one pair of over-ear headphones ",
+                "objectFit": "cover",
+                "src": "asset:adff63e2b08228c0.jpg",
+                "type": "image",
+                "width": "100%"
+              }
+            ],
+            "fill": "$panel",
+            "height": 760,
+            "id": "h7PicZqneF",
+            "minWidth": 0,
+            "name": "Pausa on black glass",
+            "overflow": "hidden",
+            "position": "absolute",
+            "type": "frame",
+            "width": "100%",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "children": [
+              {
+                "color": "$bone",
+                "content": "Push it and the world goes quiet. Push it again and you are back.",
+                "fontFamily": "Geist",
+                "fontSize": 30,
+                "fontWeight": 400,
+                "id": "BEKYDuWaYb",
+                "letterSpacing": -0.6,
+                "lineHeight": 1.25,
+                "type": "text",
+                "width": "100%"
+              },
+              {
+                "color": "$smoke",
+                "content": "No gestures to learn, no modes to cycle through, no voice telling you what you just did.",
+                "fontFamily": "Geist",
+                "fontSize": 20,
+                "fontWeight": 400,
+                "id": "H5CfESPPTj",
+                "letterSpacing": -0.1,
+                "lineHeight": 1.4,
+                "type": "text"
+              }
+            ],
+            "gap": "$space-md",
+            "id": "shvhfAzceE",
+            "layout": "vertical",
+            "maxWidth": 520,
+            "minWidth": 0,
+            "name": "Edge words",
+            "position": "relative",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "cornerRadius": "$radius-panel",
+        "fill": "$panel",
+        "height": 760,
+        "id": "WlzHpwR44I",
+        "justifyContent": "space-between",
+        "layout": "vertical",
+        "minWidth": 0,
+        "name": "One edge of light",
+        "overflow": "hidden",
+        "padding": 48,
+        "position": "relative",
+        "stroke": "$line",
+        "strokeWidth": 1,
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "The 8:14 to work, before and after.",
+                    "fontFamily": "Geist",
+                    "fontSize": 30,
+                    "fontWeight": 400,
+                    "id": "hApYtGqw8z",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$smoke",
+                    "content": "One microphone in the carriage, one inside the ear cup. The button goes down at eleven seconds.",
+                    "fontFamily": "Geist",
+                    "fontSize": 18,
+                    "fontWeight": 400,
+                    "id": "VvJoI4KXDk",
+                    "letterSpacing": -0.1,
+                    "lineHeight": 1.5,
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "RsbesV17fr",
+                "layout": "vertical",
+                "maxWidth": 560,
+                "minWidth": 0,
+                "name": "Measured words",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "color": "$smoke",
+                    "curve": "smooth",
+                    "gridlines": 4,
+                    "height": 350,
+                    "id": "_Yes2tQcZl",
+                    "kind": "line",
+                    "name": "Noise on the 8:14",
+                    "series": [
+                      {
+                        "data": [
+                          78,
+                          80,
+                          79,
+                          83,
+                          81,
+                          84,
+                          88,
+                          86,
+                          82,
+                          81,
+                          83,
+                          82,
+                          80,
+                          84,
+                          87,
+                          91,
+                          89,
+                          84,
+                          82,
+                          81,
+                          83,
+                          80,
+                          79,
+                          82,
+                          86,
+                          84,
+                          81,
+                          80,
+                          82,
+                          83,
+                          81
+                        ],
+                        "stroke": "$border-strong"
+                      },
+                      {
+                        "area": true,
+                        "data": [
+                          72,
+                          74,
+                          73,
+                          77,
+                          75,
+                          78,
+                          82,
+                          80,
+                          76,
+                          75,
+                          77,
+                          76,
+                          58,
+                          40,
+                          41,
+                          42,
+                          41,
+                          40,
+                          40,
+                          39,
+                          40,
+                          39,
+                          39,
+                          40,
+                          41,
+                          40,
+                          39,
+                          39,
+                          40,
+                          40,
+                          39
+                        ],
+                        "stroke": "$ember"
+                      }
+                    ],
+                    "stroke": null,
+                    "type": "chart",
+                    "width": "100%",
+                    "xLabels": [
+                      "0 s",
+                      "",
+                      "10 s",
+                      "",
+                      "20 s",
+                      "",
+                      "30 s"
+                    ],
+                    "yDomain": [
+                      20,
+                      100
+                    ],
+                    "yLabels": [
+                      "20",
+                      "40",
+                      "60",
+                      "80",
+                      "100"
+                    ]
+                  },
+                  {
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "fill": "$border-strong",
+                            "height": 2,
+                            "id": "RtXPHpTE7Z",
+                            "name": "In the carriage, dB mark",
+                            "type": "rectangle",
+                            "width": 16
+                          },
+                          {
+                            "color": "$smoke",
+                            "content": "In the carriage, dB",
+                            "fontFamily": "Geist",
+                            "fontSize": 15,
+                            "fontWeight": 400,
+                            "id": "WcPUzorNdb",
+                            "letterSpacing": -0.1,
+                            "lineHeight": 1.4,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "1SKWS7DVZU",
+                        "layout": "horizontal",
+                        "minWidth": 0,
+                        "name": "In the carriage, dB",
+                        "type": "frame"
+                      },
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "fill": "$ember",
+                            "height": 2,
+                            "id": "9i_XrAmypr",
+                            "name": "Inside Pausa, dB mark",
+                            "type": "rectangle",
+                            "width": 16
+                          },
+                          {
+                            "color": "$smoke",
+                            "content": "Inside Pausa, dB",
+                            "fontFamily": "Geist",
+                            "fontSize": 15,
+                            "fontWeight": 400,
+                            "id": "d8jXBS3hpq",
+                            "letterSpacing": -0.1,
+                            "lineHeight": 1.4,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "37_kmK3FJI",
+                        "layout": "horizontal",
+                        "minWidth": 0,
+                        "name": "Inside Pausa, dB",
+                        "type": "frame"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "id": "zsx5f1XH3D",
+                    "layout": "horizontal",
+                    "minWidth": 0,
+                    "name": "Chart key",
+                    "rowGap": 8,
+                    "type": "frame",
+                    "width": "100%",
+                    "wrap": true
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "BlFkDBgsTQ",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Chart",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "gap": "$space-xl",
+            "height": null,
+            "id": "so-1R2UVs8",
+            "justifyContent": "space-between",
+            "layout": "vertical",
+            "minHeight": 640,
+            "minWidth": 0,
+            "name": "The 8:14, measured",
+            "overflow": "hidden",
+            "padding": 48,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "VoDhqPbBsA",
+                    "name": "Night train platform, tall frame, commuters streaked into da",
+                    "objectFit": "cover",
+                    "src": "asset:1bea5deba4eea308.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 640,
+                "id": "thdbqvkL-s",
+                "minWidth": 0,
+                "name": "One still person",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "The delay was announced twice.",
+                    "fontFamily": "Geist",
+                    "fontSize": 30,
+                    "fontWeight": 400,
+                    "id": "FFrJvb7bqT",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$smoke",
+                    "content": "You missed both.",
+                    "fontFamily": "Geist",
+                    "fontSize": 30,
+                    "fontWeight": 400,
+                    "id": "IEsWgnJE72",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": 0,
+                "id": "2ljybdxFHi",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Platform words",
+                "position": "relative",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 640,
+            "id": "qQlsmynrgX",
+            "justifyContent": "flex-end",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "On the platform",
+            "overflow": "hidden",
+            "padding": 48,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "gap": 6,
+        "gridColumns": [
+          7,
+          5
+        ],
+        "id": "FtOjuAI-LV",
+        "layout": "grid",
+        "minWidth": 0,
+        "name": "Measured",
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "a1EmlOXBao",
+                    "name": "Extreme macro of a fingertip pressing the large domed vermil",
+                    "objectFit": "cover",
+                    "src": "asset:4bac5e2ca5068322.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 560,
+                "id": "uZPIbJFcqL",
+                "minWidth": 0,
+                "name": "A finger on the button",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "Found by thumb, in a glove, in a pocket.",
+                    "fontFamily": "Geist",
+                    "fontSize": 30,
+                    "fontWeight": 400,
+                    "id": "DYxj365cVx",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "maxWidth": 320,
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "id": "3IYDmxq6n2",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Press words",
+                "position": "relative",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 560,
+            "id": "3xFPy4G6Tl",
+            "justifyContent": "flex-end",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "The press",
+            "overflow": "hidden",
+            "padding": 48,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "color": "$smoke",
+                "gridlines": 0,
+                "height": 300,
+                "id": "lAuRNgoMLE",
+                "kind": "bar",
+                "minHeight": 300,
+                "name": "Battery through the week",
+                "series": [
+                  {
+                    "data": [
+                      100,
+                      86,
+                      73,
+                      60,
+                      47,
+                      33,
+                      18
+                    ],
+                    "highlight": [
+                      6
+                    ],
+                    "stroke": "$bone"
+                  }
+                ],
+                "type": "chart",
+                "width": "100%",
+                "xLabels": [
+                  "M",
+                  "T",
+                  "W",
+                  "T",
+                  "F",
+                  "S",
+                  "S"
+                ],
+                "yDomain": [
+                  0,
+                  100
+                ]
+              },
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "Charge it on Sundays.",
+                    "fontFamily": "Geist",
+                    "fontSize": 22,
+                    "fontWeight": 400,
+                    "id": "iUPdk3LvRu",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$smoke",
+                    "content": "Fifty hours with the quiet on. Five minutes on the cable is a day of it.",
+                    "fontFamily": "Geist",
+                    "fontSize": 18,
+                    "fontWeight": 400,
+                    "id": "ncwypVMI6E",
+                    "letterSpacing": -0.1,
+                    "lineHeight": 1.5,
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-xs",
+                "id": "Mm1XCaBBi8",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Battery words",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": null,
+            "id": "5wgxNPkc14",
+            "justifyContent": "space-between",
+            "layout": "vertical",
+            "minHeight": 560,
+            "minWidth": 0,
+            "name": "Battery",
+            "overflow": "hidden",
+            "padding": 32,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "D_EOq9Jiyy",
+                    "name": "Extreme macro of black knitted technical fabric stretched ov",
+                    "objectFit": "cover",
+                    "src": "asset:bbff90fa4418ece4.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 560,
+                "id": "rjIoydMsvA",
+                "minWidth": 0,
+                "name": "Knitted cushion",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "Knitted, so it breathes. Washable, so it lasts.",
+                    "fontFamily": "Geist",
+                    "fontSize": 22,
+                    "fontWeight": 400,
+                    "id": "wadMoxL1lo",
+                    "letterSpacing": -0.6,
+                    "lineHeight": 1.25,
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "id": "CmpX-IleJQ",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Weave words",
+                "position": "relative",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 560,
+            "id": "EHwfjXgJBH",
+            "justifyContent": "flex-end",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "Weave",
+            "overflow": "hidden",
+            "padding": 32,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "gap": 6,
+        "gridColumns": [
+          6,
+          3,
+          3
+        ],
+        "id": "_OuoWjNEOj",
+        "layout": "grid",
+        "minWidth": 0,
+        "name": "Details",
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "height": "100%",
+                "id": "JntsfgzBOd",
+                "name": "Exploded view of over-ear headphones with two perfectly roun",
+                "objectFit": "cover",
+                "src": "asset:57d950d71bd30ba7.jpg",
+                "type": "image",
+                "width": "100%"
+              }
+            ],
+            "fill": "$panel",
+            "height": 760,
+            "id": "no8afr8iW7",
+            "minWidth": 0,
+            "name": "Every part in the air",
+            "overflow": "hidden",
+            "position": "absolute",
+            "type": "frame",
+            "width": "100%",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "alignItems": "flex-start",
+            "children": [
+              {
+                "color": "$bone",
+                "content": "Six screws. No glue.",
+                "fontFamily": "Geist",
+                "fontSize": 50,
+                "fontWeight": 400,
+                "id": "qdDyqca1ip",
+                "letterSpacing": -2,
+                "lineHeight": 1.08,
+                "type": "text",
+                "width": "100%"
+              },
+              {
+                "color": "$smoke",
+                "content": "Every part that wears out comes off with the screwdriver in the box. We sell them for as long as we sell Pausa, and for ten years after.",
+                "fontFamily": "Geist",
+                "fontSize": 18,
+                "fontWeight": 400,
+                "id": "22J8LMBa9p",
+                "letterSpacing": -0.1,
+                "lineHeight": 1.5,
+                "type": "text",
+                "width": "100%"
+              },
+              {
+                "color": "$bone",
+                "cornerRadius": 999,
+                "fill": "$raised",
+                "id": "tX0IeOzdcr",
+                "label": "See the parts",
+                "maxWidth": 240,
+                "name": "See the parts",
+                "stroke": "$raised",
+                "type": "button",
+                "variant": "secondary"
+              }
+            ],
+            "gap": "$space-md",
+            "id": "5p3WJQj8lN",
+            "layout": "vertical",
+            "maxWidth": 440,
+            "minWidth": 0,
+            "name": "Repair words",
+            "position": "relative",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "cornerRadius": "$radius-panel",
+        "fill": "$panel",
+        "height": 760,
+        "id": "V8iEcwRBqA",
+        "justifyContent": "flex-start",
+        "layout": "vertical",
+        "minWidth": 0,
+        "name": "Taken apart",
+        "overflow": "hidden",
+        "padding": 48,
+        "position": "relative",
+        "stroke": "$line",
+        "strokeWidth": 1,
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "height": "100%",
+                    "id": "dO9fS_jAzN",
+                    "name": "One pair of over-ear headphones with two perfectly round, th",
+                    "objectFit": "cover",
+                    "src": "asset:620fc7629e262c8f.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "fill": "$panel",
+                "height": 620,
+                "id": "w2RVU01jyo",
+                "minWidth": 0,
+                "name": "Pausa, head on",
+                "overflow": "hidden",
+                "position": "absolute",
+                "type": "frame",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "height": 620,
+            "id": "xXicPc_Niq",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "Waiting",
+            "overflow": "hidden",
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$bone",
+                    "content": "Thirty days",
+                    "fontFamily": "Geist",
+                    "fontSize": 50,
+                    "fontWeight": 400,
+                    "id": "OfYXevo0mo",
+                    "letterSpacing": -2,
+                    "lineHeight": 1.08,
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$smoke",
+                    "content": "to find out what you were listening to.",
+                    "fontFamily": "Geist",
+                    "fontSize": 50,
+                    "fontWeight": 400,
+                    "id": "0-umybQuHg",
+                    "letterSpacing": -2,
+                    "lineHeight": 1.08,
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": 0,
+                "id": "MHF4fRt8TC",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Order words",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "borderTop": {
+                          "color": "$line",
+                          "width": 1
+                        },
+                        "children": [
+                          {
+                            "checked": true,
+                            "height": 24,
+                            "id": "vb0W3rWKrG",
+                            "name": "Black radio",
+                            "type": "radio",
+                            "width": 24
+                          },
+                          {
+                            "color": "$bone",
+                            "content": "Black",
+                            "fontFamily": "Geist",
+                            "fontSize": 18,
+                            "fontWeight": 400,
+                            "id": "ADNeB8EKvj",
+                            "letterSpacing": -0.1,
+                            "lineHeight": 1.5,
+                            "type": "text",
+                            "width": "100%"
+                          },
+                          {
+                            "fill": "$night",
+                            "height": 20,
+                            "id": "np7tKg59V6",
+                            "minWidth": 20,
+                            "name": "Black swatch",
+                            "stroke": "$border-strong",
+                            "type": "ellipse",
+                            "width": 20
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "UBUdylXCSS",
+                        "layout": "horizontal",
+                        "minWidth": 0,
+                        "name": "Black option",
+                        "padding": [
+                          16,
+                          0
+                        ],
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "alignItems": "center",
+                        "borderTop": {
+                          "color": "$line",
+                          "width": 1
+                        },
+                        "children": [
+                          {
+                            "checked": false,
+                            "height": 24,
+                            "id": "JxCiGp_gN6",
+                            "name": "Chalk radio",
+                            "type": "radio",
+                            "width": 24
+                          },
+                          {
+                            "color": "$bone",
+                            "content": "Chalk",
+                            "fontFamily": "Geist",
+                            "fontSize": 18,
+                            "fontWeight": 400,
+                            "id": "6gpHiBEHzV",
+                            "letterSpacing": -0.1,
+                            "lineHeight": 1.5,
+                            "type": "text",
+                            "width": "100%"
+                          },
+                          {
+                            "fill": "$bone",
+                            "height": 20,
+                            "id": "ymvsHlca9j",
+                            "minWidth": 20,
+                            "name": "Chalk swatch",
+                            "stroke": "$border-strong",
+                            "type": "ellipse",
+                            "width": 20
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "PbcRpPz4P-",
+                        "layout": "horizontal",
+                        "minWidth": 0,
+                        "name": "Chalk option",
+                        "padding": [
+                          16,
+                          0
+                        ],
+                        "type": "frame",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": 0,
+                    "id": "fJhIuxzbEY",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Colour",
+                    "type": "frame",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "flex-start",
+                    "children": [
+                      {
+                        "icon": "circle-alert",
+                        "iconColor": "$danger",
+                        "iconSize": 24,
+                        "id": "OawCwlH-KZ",
+                        "name": "Error icon",
+                        "type": "icon"
+                      },
+                      {
+                        "color": "$danger",
+                        "content": "Your bank said no. Nothing was charged. Try again, or use another card.",
+                        "fontFamily": "Geist",
+                        "fontSize": 18,
+                        "id": "x3HdHDIzmV",
+                        "lineHeight": 1.45,
+                        "type": "text",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": 12,
+                    "id": "F2tqrPl_iL",
+                    "layout": "horizontal",
+                    "name": "Payment error",
+                    "type": "frame",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "center",
+                    "children": [
+                      {
+                        "color": "$bone",
+                        "content": "€290, delivered",
+                        "fontFamily": "Geist",
+                        "fontSize": 22,
+                        "fontWeight": 400,
+                        "id": "euR8HQT1Wp",
+                        "letterSpacing": -0.1,
+                        "lineHeight": 1.3,
+                        "minWidth": 0,
+                        "type": "text"
+                      },
+                      {
+                        "color": "$night",
+                        "cornerRadius": 999,
+                        "fill": "$bone",
+                        "id": "f5xy7tyD52",
+                        "label": "Order Pausa",
+                        "maxWidth": 240,
+                        "name": "Order Pausa",
+                        "size": "lg",
+                        "stroke": "$bone",
+                        "type": "button",
+                        "variant": "primary"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "rNVr5WGiEd",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "minWidth": 0,
+                    "name": "Price and action",
+                    "rowGap": 12,
+                    "type": "frame",
+                    "width": "100%",
+                    "wrap": true
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "7F8cm3ypIu",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Order form",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-panel",
+            "fill": "$panel",
+            "gap": "$space-lg",
+            "height": null,
+            "id": "KXIcrEHi56",
+            "justifyContent": "space-between",
+            "layout": "vertical",
+            "minHeight": 620,
+            "minWidth": 0,
+            "name": "Order card",
+            "overflow": "hidden",
+            "padding": 48,
+            "position": "relative",
+            "stroke": "$line",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "gap": 6,
+        "gridColumns": [
+          7,
+          5
+        ],
+        "id": "nLspV3TRqv",
+        "layout": "grid",
+        "minWidth": 0,
+        "name": "Order",
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "color": "$bone",
+            "content": "Pausa",
+            "fontFamily": "Geist",
+            "fontSize": 18,
+            "fontWeight": 400,
+            "id": "N2-shjhMkT",
+            "letterSpacing": -0.1,
+            "lineHeight": 1.5,
+            "type": "text"
+          },
+          {
+            "children": [
+              {
+                "color": "$smoke",
+                "fontSize": 15,
+                "id": "Q3-zbsFD2a",
+                "label": "Support",
+                "maxWidth": 240,
+                "name": "Support link",
+                "type": "link"
+              },
+              {
+                "color": "$smoke",
+                "fontSize": 15,
+                "id": "3JtrPcit3B",
+                "label": "Spare parts",
+                "maxWidth": 240,
+                "name": "Spare parts link",
+                "type": "link"
+              },
+              {
+                "color": "$smoke",
+                "fontSize": 15,
+                "id": "6Ahz2ig3--",
+                "label": "Press",
+                "maxWidth": 240,
+                "name": "Press link",
+                "type": "link"
+              },
+              {
+                "color": "$smoke",
+                "fontSize": 15,
+                "id": "TaflWmklIn",
+                "label": "Privacy",
+                "maxWidth": 240,
+                "name": "Privacy link",
+                "type": "link"
+              }
+            ],
+            "gap": "$space-lg",
+            "id": "BiS0_peQIf",
+            "layout": "horizontal",
+            "minWidth": 0,
+            "name": "Footer links",
+            "rowGap": 8,
+            "type": "frame",
+            "wrap": true
+          }
+        ],
+        "gap": "$space-lg",
+        "id": "jfKWC2WkT8",
+        "justifyContent": "space-between",
+        "layout": "horizontal",
+        "minWidth": 0,
+        "name": "Footer",
+        "padding": [
+          24,
+          48
+        ],
+        "rowGap": 8,
+        "type": "frame",
+        "width": "100%",
+        "wrap": true
+      }
+    ],
+    "fill": "$night",
+    "gap": 6,
+    "height": 4350,
+    "id": "P3A0J3mkuv",
+    "layout": "vertical",
+    "name": "Document",
+    "padding": 6,
+    "type": "document",
+    "width": 1440
+  },
+  "variables": {}
+}
