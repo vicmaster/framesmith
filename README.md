@@ -343,6 +343,7 @@ The dashboard kinds: a **donut** is data-bound segments plus a center figure —
 
 ```
 I(panel, { type: "chart", kind: "donut", width: 176, height: 176, centerValue: "1,204", centerLabel: "forms",
+  color: "$text-primary", secondaryColor: "$text-secondary", // the figure, its label
   segments: [
     { value: 385, color: "$chart-1", label: "North" },
     { value: 289, color: "$chart-2", label: "Highlands" },

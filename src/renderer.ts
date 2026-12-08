@@ -393,7 +393,8 @@ function renderDonutSvg(node: SceneNode): string {
     parts.push(`<text x="${round2(cx)}" y="${round2(vy)}" font-size="${valueSize}" font-weight="700" fill="${valueColor}" text-anchor="middle" style="font-variant-numeric: tabular-nums">${escapeHtml(node.centerValue)}</text>`);
     if (hasLabel) {
       const labelSize = Math.max(10, Math.round(rInner * 0.18));
-      parts.push(`<text x="${round2(cx)}" y="${round2(cy + valueSize * 0.55 + labelSize * 0.6)}" font-size="${labelSize}" fill="${CHART_LABEL_COLOR}" text-anchor="middle">${escapeHtml(node.centerLabel!)}</text>`);
+      const labelColor = escapeAttr(node.secondaryColor ?? node.color ?? CHART_LABEL_COLOR);
+      parts.push(`<text x="${round2(cx)}" y="${round2(cy + valueSize * 0.55 + labelSize * 0.6)}" font-size="${labelSize}" fill="${labelColor}" text-anchor="middle">${escapeHtml(node.centerLabel!)}</text>`);
     }
   }
   return `<svg width="100%" height="100%" viewBox="0 0 ${boxW} ${boxH}" xmlns="http://www.w3.org/2000/svg" style="display: block">${parts.join('')}</svg>`;

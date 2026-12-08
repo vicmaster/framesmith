@@ -35,6 +35,11 @@ const svgOf = (s: string) => s.slice(s.indexOf('<svg'), s.indexOf('</svg>') + 6)
   check('slice colors land as fills', svg.includes('#2563EB') && svg.includes('#DB2777') && svg.includes('#0D9488'));
   check('center value rendered tabular + bold', svg.includes('>1,204</text>') && svg.includes('font-weight="700"') && svg.includes('tabular-nums'));
   check('center label rendered muted', svg.includes('>forms</text>'));
+  const labelFill = (n: SceneNode) => /fill="([^"]+)"[^>]*>forms<\/text>/.exec(svgOf(html(n)))?.[1];
+  check('no colour set: the center label keeps its grey', labelFill(donut) === '#6B7280', labelFill(donut));
+  check('the center label follows color, as tick labels do', labelFill({ ...donut, color: '#F4EFE6' }) === '#F4EFE6', labelFill({ ...donut, color: '#F4EFE6' }));
+  const quiet: SceneNode = { ...donut, color: '#F4EFE6', secondaryColor: '#A8A29A' };
+  check('secondaryColor sets the label alone', labelFill(quiet) === '#A8A29A' && /fill="#F4EFE6"[^>]*>1,204</.test(svgOf(html(quiet))), labelFill(quiet));
   check('arcs, not conic hacks', svg.includes(' A') && !svg.includes('conic-gradient'));
 
   // single segment = a full ring (the degenerate-arc split)
