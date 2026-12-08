@@ -374,6 +374,8 @@ Phone screens are built from seven primitives that carry their own sizes, 44px h
 
 `fill`, `stroke`, `color`, `iconColor`, `secondaryColor` (list-row subtitle and trailing) and `badgeColor` (badges) override the token defaults.
 
+To draw a phone on a page, put the primitives in a frame with a px `width` and `height`, narrower than the page: its `status-bar`, `tab-bar` and `home-indicator` pin to that frame instead of the screen (unless you set their `position`).
+
 `position: "fixed"` pins a node to the screen (the root's width × height is the viewport; content taller than it scrolls and the root grows with it, keeping its bottom padding), `"sticky"` sticks at its `y` while its container scrolls; `bottom` and `right` join `x` / `y`. The renderer raises the root's padding to at least the reach of any pinned `status-bar`, `tab-bar` or `home-indicator`, so content never starts or ends under chrome:
 
 ```

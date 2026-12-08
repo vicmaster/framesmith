@@ -309,22 +309,48 @@ export function unpinsFixed(n: SceneNode): boolean {
     || (n.animation !== undefined && TRANSFORMING_ANIMATIONS.has(n.animation.name));
 }
 
+/** Device chrome with no authored position: it pins to the screen, or to the
+ * frame holding it in a drawn phone. */
+export const pinsByDefault = (n: SceneNode): boolean => Object.hasOwn(CHROME_EDGE, n.type) && n.position === undefined;
+
+/** Whether what `n` holds is inside a phone drawn on the page: a frame with a
+ * px width and height of its own, narrower than the page. A frame as wide as
+ * the page, or sized by it, is the screen itself. `inside` is the answer for
+ * `n`; a sheet or overlay leaves the drawing (it covers the screen). */
+export function inDrawnDevice(n: SceneNode, inside: boolean, pageWidth: number): boolean {
+  if (n.type === 'document' || n.type === 'sheet' || OVERLAY_TYPES.has(n.type)) return false;
+  if (inside) return true;
+  if (n.type !== 'frame' && n.type !== 'component') return false;
+  const w = isNum(n.width) ? n.width : pxWidth(n.width);
+  const h = isNum(n.height) ? n.height : pxWidth(n.height);
+  return w !== undefined && h !== undefined && w < pageWidth;
+}
+
+/** The page's width: the root's own, else the 1440 the renderer designs at. */
+export const pageWidth = (root: SceneNode): number => (isNum(root.width) && root.width > 0 ? root.width : 1440);
+
+/** Raise `out` to the height + offset of one chrome node at its edge. */
+export function raiseReach(out: { top: number; bottom: number }, n: SceneNode, insets: { top: number; bottom: number }): void {
+  const edge = CHROME_EDGE[n.type];
+  const h = chromeHeight(n, insets) ?? 0;
+  if (edge === 'top' && n.bottom === undefined) out.top = Math.max(out.top, h + (isNum(n.y) ? n.y : 0));
+  if (edge === 'bottom' && n.y === undefined) out.bottom = Math.max(out.bottom, h + (isNum(n.bottom) ? n.bottom : 0));
+}
+
 /** How far each edge's pinned chrome reaches: the largest chrome height +
  * offset per edge, over every effectively fixed status-bar (top) and tab-bar /
- * home-indicator (bottom) in the tree. A sheet's subtree is skipped. Read it
- * on an expanded tree (src/expand.ts) to see chrome inside instances. */
+ * home-indicator (bottom) in the tree. A sheet's subtree is skipped, and so is
+ * chrome a drawn phone holds. Read it on an expanded tree (src/expand.ts) to
+ * see chrome inside instances. */
 export function chromeReservation(root: SceneNode): { top: number; bottom: number } {
   const insets = rootInsets(root);
+  const width = pageWidth(root);
   const out = { top: 0, bottom: 0 };
-  (function walk(n: SceneNode) {
+  (function walk(n: SceneNode, drawn: boolean) {
     if (n.type === 'sheet') return;
-    const edge = CHROME_EDGE[n.type];
-    if (edge && effectivePosition(n) === 'fixed') {
-      const h = chromeHeight(n, insets) ?? 0;
-      if (edge === 'top' && n.bottom === undefined) out.top = Math.max(out.top, h + (isNum(n.y) ? n.y : 0));
-      if (edge === 'bottom' && n.y === undefined) out.bottom = Math.max(out.bottom, h + (isNum(n.bottom) ? n.bottom : 0));
-    }
-    n.children?.forEach(walk);
-  })(root);
+    if (CHROME_EDGE[n.type] && effectivePosition(n) === 'fixed' && !(drawn && pinsByDefault(n))) raiseReach(out, n, insets);
+    const below = inDrawnDevice(n, drawn, width);
+    n.children?.forEach((c) => walk(c, below));
+  })(root, false);
   return out;
 }

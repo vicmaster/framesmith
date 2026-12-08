@@ -178,6 +178,18 @@ I("document", { type: "tab-bar", variant: "fab", items: [{ icon: "house", label:
   const tb = await safeArea(tabbed, 'detailed');
   check('a long screen with a fab tab-bar: the renderer reserves it, detailed is clean', tb.length === 0, show(tb));
 
+  // A phone drawn on the screen: its tab bar is part of the picture, not a bar
+  // over this screen's scroll.
+  const preview = phone(`list=I("document", { type: "frame", layout: "vertical", padding: [47, 0, 34, 0] })
+I(list, { type: "frame", name: "Top spacer", height: 47 })
+p=I(list, { type: "frame", name: "Preview", width: 240, height: 420, fill: "#FFFFFF" })
+I(p, { type: "tab-bar", items: [{ icon: "house", label: "A" }, { icon: "user", label: "B" }] })
+${rows(12)}
+I(list, { type: "frame", name: "End spacer", height: 34 })`);
+  const under = (found: Awaited<ReturnType<typeof safeArea>>) => found.filter((i) => i.message.includes('under pinned'));
+  const drawnBar = under(await safeArea(preview, 'detailed'));
+  check('the tab bar of a drawn phone is not a bar over the scroll', drawnBar.length === 0, show(drawnBar));
+
   const sticky = phone(`list=I("document", { type: "frame", layout: "vertical" })
 ${rows(3)}
 h=I(list, { type: "frame", position: "sticky", y: 0, layout: "vertical" })

@@ -70,6 +70,57 @@ const SAFE = { safeArea: { top: 47, bottom: 34 } };
   check('a sticky frame renders in flow at scroll position 0', sticky.get('st')!.y === 47 + 3 * 56, String(sticky.get('st')!.y));
 }
 
+// ── a phone drawn on a page holds its own chrome ──────────────────────────
+{
+  console.log('\n── chrome in a drawn phone ──');
+  const tabs: SceneNode = { id: 'tb', type: 'tab-bar', items: [{ icon: 'house', label: 'Home' }, { icon: 'user', label: 'Me' }] };
+  const bar: SceneNode = { id: 'sb', type: 'status-bar' };
+  const body: SceneNode = { id: 'body', type: 'text', content: 'Hello' };
+  const hero: SceneNode = { id: 'hero', type: 'frame', height: 120, fill: '#EEE' };
+  const phone = (children: SceneNode[], extra: Partial<SceneNode> = {}): SceneNode =>
+    ({ id: 'phone', type: 'frame', width: 312, height: 660, fill: '#FFF', children, ...extra });
+  const page = (p: SceneNode, w = 1440) => layout(doc([hero, p], {}, w, 900));
+  const say = (m: Map<string, LayoutRect>, ...ids: string[]) => ids.map((i) => `${i} ${JSON.stringify({ ...m.get(i), children: undefined })}`).join(' ');
+  /** Pinned inside `holder`: bars on its edges, at its width. */
+  const held = (m: Map<string, LayoutRect>, holder: string) => {
+    const h = m.get(holder)!, s = m.get('sb')!, t = m.get('tb')!;
+    return s.y === h.y && s.x === h.x && s.width === h.width && t.y + t.height === h.y + h.height && t.x === h.x && t.width === h.width;
+  };
+
+  for (const [what, extra] of Object.entries({ plain: {}, 'position relative, clipped': { position: 'relative', overflow: 'hidden' }, 'px strings': { width: '312px', height: '660px' } } as Record<string, Partial<SceneNode>>)) {
+    const m = await page(phone([bar, body, tabs], extra));
+    check(`a drawn phone (${what}) holds its status bar and tab bar`, held(m, 'phone'), say(m, 'phone', 'sb', 'tb'));
+    check(`the page is not pushed down (${what})`, m.get('hero')!.y === 0, say(m, 'hero'));
+    check(`the phone's content starts under its status bar (${what})`, m.get('body')!.y === m.get('phone')!.y + 47, say(m, 'phone', 'body'));
+  }
+  const wrapped = await page(phone([{ id: 'screen', type: 'frame', width: '100%', height: '100%', children: [bar, body, tabs] }], { padding: 8 }));
+  check('a screen inside a bezel holds them, not the bezel', held(wrapped, 'screen') && wrapped.get('sb')!.y === wrapped.get('phone')!.y + 8, say(wrapped, 'phone', 'screen', 'sb', 'tb'));
+  const two = await layout(doc([{ id: 'row', type: 'frame', layout: 'horizontal', gap: 40, children: [
+    phone([{ ...bar, id: 'sb1' }], { id: 'p1' }), phone([{ ...bar, id: 'sb2' }], { id: 'p2' }),
+  ] }], {}, 1440, 900));
+  check('two phones side by side each hold their own', two.get('sb1')!.x === two.get('p1')!.x && two.get('sb2')!.x === two.get('p2')!.x && two.get('p2')!.x > 300, say(two, 'sb1', 'sb2'));
+  const full = await page(phone([tabs, { id: 'hi', type: 'home-indicator' }, { id: 'long', type: 'frame', height: '100%' }]));
+  check('content stops above the tab bar, and the home pill sits inside its inset',
+    full.get('long')!.y + full.get('long')!.height === full.get('tb')!.y && full.get('hi')!.y + full.get('hi')!.height === full.get('tb')!.y + full.get('tb')!.height, say(full, 'long', 'tb', 'hi'));
+
+  const barWrap = (extra: Partial<SceneNode> = {}): SceneNode => ({ id: 'wrap', type: 'frame', children: [tabs], ...extra });
+  const thin = await page(phone([bar, body, barWrap()]));
+  check('a tab bar in a frame of its own still sits at the phone\'s bottom', held(thin, 'phone'), say(thin, 'phone', 'wrap', 'tb'));
+  const fill = await page(phone([bar, barWrap(), { id: 'long', type: 'frame', height: '100%' }]));
+  check('and the phone\'s content stops above it', fill.get('long')!.y + fill.get('long')!.height === fill.get('tb')!.y, say(fill, 'long', 'tb'));
+  const under = await page(phone([bar, { id: 'photo', type: 'frame', position: 'absolute', x: 0, y: 0, width: 312, height: 300, fill: '#333' }]));
+  check('a photo placed at the phone\'s top runs under the status bar', under.get('photo')!.y === under.get('sb')!.y, say(under, 'photo', 'sb'));
+
+  // What stays pinned to the screen.
+  const screen = (f: Partial<SceneNode>) => layout(doc([{ id: 'phone', type: 'frame', children: [bar, body, tabs], ...f }]));
+  for (const [what, f] of Object.entries({ 'as wide as the screen': { width: 390, height: 1200 }, 'sized in percent': { width: '100%', height: '100%' }, 'with a width but no height': { width: 360 } } as Record<string, Partial<SceneNode>>)) {
+    const m = await screen(f);
+    check(`twin: in a frame ${what}, the bars pin to the screen`, m.get('sb')!.y === 0 && m.get('sb')!.width === 390 && m.get('tb')!.y === 844 - 83 && m.get('body')!.y === 47, say(m, 'sb', 'tb', 'body'));
+  }
+  const authored = await page(phone([{ ...bar, position: 'fixed' }, body]));
+  check('twin: an authored position "fixed" still pins to the page', authored.get('sb')!.y === 0 && authored.get('hero')!.y === 47, say(authored, 'sb', 'hero'));
+}
+
 // ── FR-D2 / FR-D4: primitive sizes at 390 and 1440, both themes ──────────
 {
   console.log('\n── primitive sizes ──');

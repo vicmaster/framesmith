@@ -208,6 +208,10 @@ function styleOf(html: string, id: string): string {
   const comp = { id: 'c', name: 'c', variables: {}, components: { bar: { id: 'bar', type: 'component', children: [{ id: 'bar-tb', type: 'tab-bar', items: [{ icon: 'house', label: 'A' }, { icon: 'user', label: 'B' }] }] } } } as never;
   const viaInstance = styleOf(renderToHtml(doc([{ id: 'i', type: 'instance', componentId: 'bar' }], safe), 390, 844, comp), 'doc');
   check('a tab-bar inside an instance reserves the bottom too', viaInstance.includes('max(calc(0px + 34px), 83px)'), viaInstance);
+  const phones = { id: 'c', name: 'c', variables: {}, components: { phone: { id: 'phone', type: 'component', width: 312, height: 660, children: [{ id: 'ph-sb', type: 'status-bar' }, { id: 'ph-t', type: 'text', content: 'x' }] } } } as never;
+  const drawn = renderToHtml(doc([{ id: 'i', type: 'instance', componentId: 'phone' }], { width: 1440 }), 1440, 900, phones);
+  check('a phone made as a component holds its status bar too',
+    styleOf(drawn, 'i').includes('padding-top: max(0px, 47px)') && styleOf(drawn, 'i/ph-sb').includes('position: absolute') && !styleOf(drawn, 'doc').includes('padding-top'), `${styleOf(drawn, 'doc')} | ${styleOf(drawn, 'i')}`);
   const offsetTop = styleOf(render(doc([{ id: 'sb', type: 'status-bar', y: 10 }])), 'doc');
   check('a status-bar at y 10 reserves 47 + 10', offsetTop.includes('padding-top: max(0px, 57px)'), offsetTop);
   const fab = render(doc([{ id: 'tb', type: 'tab-bar', variant: 'fab', items: [{ icon: 'house', label: 'A' }, { icon: 'user', label: 'B' }] }]));
