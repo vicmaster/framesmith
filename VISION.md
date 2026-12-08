@@ -595,7 +595,7 @@ Phases 30 and 31 closed with seven follow-ups open, and five of them are quiet f
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-32-SPEC.md`](docs/specs/PHASE-32-SPEC.md). Deliberately out of scope: a test framework, splitting `src/index.ts` and `src/evaluate.ts`, rewriting "Phase N" comments in `src/`, cross-instance autofix, and an indicator bar on contained tabs._
 
-### Phase 33 — Viewer redesign, ported
+### Phase 33 — Viewer redesign, ported (v2.6)
 
 Phase 31 rebuilt the viewer as canvases and left the code alone. A design pass on 2026-11-24 redrew those seven screens (gallery, detail with its menu, comment and delete states, archive and its empty state), each clean in both themes, and they are committed under `.framesmith/viewer-redesign/`. This phase ports them into the viewer: neutral chrome that follows the system's light or dark setting, real thumbnails scored against the evaluator's bar, an inspector that leads with what holds a design back, and live updates that cover thumbnails, scores and comments, not only the preview.
 
@@ -610,7 +610,7 @@ Phase 31 rebuilt the viewer as canvases and left the code alone. A design pass o
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-33-SPEC.md`](docs/specs/PHASE-33-SPEC.md). Deliberately out of scope: a bundler or framework, a theme toggle, static thumbnails, a mirror marker, and the Import tab's content. The CORS policy on mutating routes was its own change, now done (above)._
 
-### Phase 34 — Use your own AI account
+### Phase 34 — Use your own AI account (v2.7)
 
 The vision critique needs an API key, so people who already pay for an AI plan and have its command-line tool logged in never get it. This phase adds those tools beside the API keys, which keep working as they do now, and uses the same layer to finish Phase 14's image generation. Critique and images each get their own provider, whichever AI client is running framesmith: design in Claude Code, get critiqued by Codex, or the other way round. Nothing runs on a user's plan until they have agreed once.
 
