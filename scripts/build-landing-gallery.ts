@@ -3,8 +3,8 @@
 // generated pictures. The page is long, so the image shows it in two columns.
 // Before writing it, the script holds the page and its designed error state to the
 // bar the gallery claims: no warning, error or cliche tell from canvas_evaluate in
-// fast and detailed mode, and a CLEAN stress run. Exits non-zero, writing nothing,
-// if either falls short.
+// fast and detailed mode, a CLEAN stress run, and its own font (a fallback changes
+// the page). Exits non-zero, writing nothing, if either falls short.
 //
 // Usage: npx tsx scripts/build-landing-gallery.ts   (needs Chrome, and the network
 // on first run, to fetch the design system's font)
@@ -43,16 +43,17 @@ const byName = (name: string): Canvas => {
 async function prepare(canvas: Canvas) {
   const tokens = getCanvasTokens(canvas);
   const expanded = expandTree(canvas.root, canvas, tokens, {}).root;
-  const { extraFonts } = await ensureFontsForRender(expanded, canvas, tokens);
+  const { extraFonts, warnings } = await ensureFontsForRender(expanded, canvas, tokens);
   const opts = { extraFonts, bodyFontFamily: bodyFontFamilyFromTokens(tokens) };
   const size = { width: canvas.root.width as number, height: canvas.root.height as number };
-  return { tokens, opts, size, html: renderToHtml(expanded, size.width, size.height, canvas, opts) };
+  return { tokens, opts, size, warnings, html: renderToHtml(expanded, size.width, size.height, canvas, opts) };
 }
 
 const problems: string[] = [];
 for (const [state, name] of [['page', PAGE], ['error', `${PAGE} · error`]]) {
   const canvas = byName(name);
-  const { tokens, opts, size } = await prepare(canvas);
+  const { tokens, opts, size, warnings } = await prepare(canvas);
+  problems.push(...warnings.map((w) => `${state} font: ${w}`)); // a fallback face is not the page
   for (const mode of ['fast', 'detailed'] as const) {
     const result = await evaluateCanvas(canvas, { mode, designedStates: ['error'], renderOpts: opts });
     for (const i of result.issues) {
@@ -79,7 +80,7 @@ if (problems.length) {
 }
 
 const page = byName(PAGE);
-const { html, size } = await prepare(page);
+const { html, size } = await prepare(page); // its font is cached by now
 const [layout] = await computeLayout(html, undefined, 1, size);
 const split = layout.children!.find((r: LayoutRect) => page.root.children!.find((n) => n.id === r.nodeId)?.name === SECOND_COLUMN)!.y;
 const png = await takeScreenshot(html, { ...size, scale: 1, fullPage: true });
