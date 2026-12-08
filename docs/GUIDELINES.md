@@ -421,7 +421,7 @@ Refs inside a component or an instance's `overrides` are judged as rendered and 
 
 ## Custom fonts
 
-**Name the family and it loads.** Set `fontFamily` in a typography token (or on a node) and the renderer resolves it from Google Fonts automatically — at token-write time and again as a render-time backstop. Binaries are cached under `~/.framesmith/fonts/`, so after the first resolve, rendering is offline and deterministic. A family that can't be resolved degrades to the system fallback stack **with a warning in the tool result** — if a screenshot reports a font warning, act on it; the render is not showing the face you asked for.
+**Name the family and it loads.** Set `fontFamily` in a typography token (or on a node) and the renderer resolves it from Google Fonts automatically — at token-write time and again as a render-time backstop. Binaries are cached under `~/.framesmith/fonts/`, so after the first resolve, rendering is offline and deterministic. A failed request is tried once more, and a family is cached only with every weight it has of 400, 500, 600 and 700. A family that can't be resolved degrades to the system fallback stack **with a warning in the tool result** — if a screenshot reports a font warning, act on it; the render is not showing the face you asked for, and the next render tries again.
 
 ```js
 // This is the whole happy path — no set_fonts call needed:

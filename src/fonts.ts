@@ -167,9 +167,17 @@ interface RegistryFace {
   style?: 'normal' | 'italic';
 }
 
+interface RegistryFamily {
+  family: string;
+  faces: RegistryFace[];
+  fetchedAt: string;
+  /** Resolved by name: these are all the preferred weights the family has. */
+  complete?: boolean;
+}
+
 interface FontRegistry {
   version: 1;
-  families: Record<string, { family: string; faces: RegistryFace[]; fetchedAt: string }>;
+  families: Record<string, RegistryFamily>;
 }
 
 function registryPath(): string {
@@ -269,8 +277,33 @@ async function fetchText(url: string, opts: ResolveOptions): Promise<string> {
     headers: { 'User-Agent': BROWSER_UA },
     signal: AbortSignal.timeout(opts.timeoutMs ?? 8000),
   });
-  if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).host}`);
+  if (!res.ok) throw new HttpError(res.status, new URL(url).host);
   return res.text();
+}
+
+class HttpError extends Error {
+  constructor(public readonly status: number, host: string) {
+    super(`HTTP ${status} from ${host}`);
+  }
+}
+
+/** The family's stylesheet: the preferred weights, or its default face when
+ * Google answers 400 (the family lacks one of them). Any other failure says
+ * nothing about the weights, so the same request is tried once more. */
+async function fetchFamilyCss(family: string, opts: ResolveOptions): Promise<string> {
+  const base = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}`;
+  const weighted = `${base}:wght@${PREFERRED_WEIGHTS}&display=swap`;
+  const lacksWeights = (err: unknown) => err instanceof HttpError && err.status === 400;
+
+  try {
+    return await fetchText(weighted, opts).catch((err) => {
+      if (lacksWeights(err)) throw err;
+      return fetchText(weighted, opts);
+    });
+  } catch (err) {
+    if (!lacksWeights(err)) throw err;
+    return fetchText(`${base}&display=swap`, opts);
+  }
 }
 
 async function fetchBinary(url: string, opts: ResolveOptions): Promise<Buffer> {
@@ -285,7 +318,7 @@ async function fetchBinary(url: string, opts: ResolveOptions): Promise<Buffer> {
 
 /** Download + cache the binaries for extracted faces; returns registry faces.
  * Shared by name resolution and css2-stylesheet-URL registration. */
-async function cacheFaces(family: string, extracted: ExtractedFace[], opts: ResolveOptions): Promise<RegistryFace[]> {
+async function cacheFaces(family: string, extracted: ExtractedFace[], opts: ResolveOptions, complete = false): Promise<RegistryFace[]> {
   const cached: RegistryFace[] = [];
   for (const face of extracted) {
     const buf = await fetchBinary(face.url, opts);
@@ -303,7 +336,7 @@ async function cacheFaces(family: string, extracted: ExtractedFace[], opts: Reso
     });
   }
   const registry = readRegistry();
-  registry.families[family.toLowerCase()] = { family, faces: cached, fetchedAt: new Date().toISOString() };
+  registry.families[family.toLowerCase()] = { family, faces: cached, fetchedAt: new Date().toISOString(), ...(complete ? { complete } : {}) };
   writeRegistry(registry);
   return cached;
 }
@@ -324,34 +357,38 @@ export async function resolveFamily(family: string, opts: ResolveOptions = {}): 
   if (!isResolvableName(family)) throw new FontResolveError(family, 'invalid family name');
   if (SYSTEM_FAMILIES.has(family.toLowerCase())) throw new FontResolveError(family, 'system family — nothing to load');
 
-  const cached = readRegistry().families[family.toLowerCase()];
-  if (cached?.faces.length && cached.faces.every((f) => existsSync(join(fontsDir(), f.file)))) {
-    return { family: cached.family, faces: registryFacesToFontFaces(cached.faces), fromCache: true };
-  }
-
-  const encoded = encodeURIComponent(family).replace(/%20/g, '+');
-  let css: string;
-  try {
-    css = await fetchText(`https://fonts.googleapis.com/css2?family=${encoded}:wght@${PREFERRED_WEIGHTS}&display=swap`, opts);
-  } catch {
-    // Families without the preferred weights 400-return the whole request —
-    // retry for whatever the family's default face is before giving up.
-    try {
-      css = await fetchText(`https://fonts.googleapis.com/css2?family=${encoded}&display=swap`, opts);
-    } catch (err) {
-      throw new FontResolveError(family, err instanceof Error ? err.message : String(err));
-    }
-  }
-
-  const extracted = extractFontFaces(css);
-  if (!extracted.length) throw new FontResolveError(family, 'no usable @font-face declarations in the stylesheet');
+  const key = family.toLowerCase();
+  const entry = readRegistry().families[key];
+  const cached = entry?.faces.length && entry.faces.every((f) => existsSync(join(fontsDir(), f.file)))
+    ? { family: entry.family, faces: registryFacesToFontFaces(entry.faces), fromCache: true }
+    : undefined;
+  if (cached && (rechecked.has(key) || !mayLackWeights(entry))) return cached;
 
   try {
-    const faces = await cacheFaces(family, extracted, opts);
+    if (cached) rechecked.add(key);
+    const extracted = extractFontFaces(await fetchFamilyCss(family, opts));
+    if (!extracted.length) throw new Error('no usable @font-face declarations in the stylesheet');
+
+    const faces = await cacheFaces(family, extracted, opts, true);
     return { family, faces: registryFacesToFontFaces(faces), fromCache: false };
   } catch (err) {
+    if (cached) return cached;
     throw new FontResolveError(family, err instanceof Error ? err.message : String(err));
   }
+}
+
+/** One-weight entries already asked for again in this process: offline, a
+ * render must not wait for the network every time. */
+const rechecked = new Set<string>();
+
+/** A cached entry with a single fixed weight that no by-name resolve has
+ * confirmed. Up to 2.6 one failed request cached a family's regular weight as
+ * all it had. An entry whose files belong to another family is a label given
+ * through set_fonts, and stays as registered. */
+function mayLackWeights(entry: RegistryFamily): boolean {
+  const weights = new Set(entry.faces.map((f) => String(f.weight ?? '400')));
+  const ownFiles = `/s/${entry.family.toLowerCase().replace(/ /g, '')}/`;
+  return !entry.complete && weights.size === 1 && ![...weights][0].includes(' ') && entry.faces.every((f) => f.url.includes(ownFiles));
 }
 
 /** Register the faces a stylesheet URL (e.g. fonts.googleapis.com/css2?...)
