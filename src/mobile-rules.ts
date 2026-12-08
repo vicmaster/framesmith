@@ -11,7 +11,7 @@ import type { LayoutRect } from './screenshot.js';
 import { renderedPaddingPx } from './renderer.js';
 import { usableSafeArea, type DeviceProfile, type SurfaceDeclaration } from './surfaces.js';
 import {
-  OVERLAY_TYPES, buttonHeight, chromeHeight, chromeReservation, effectivePosition, listRowMinHeight, navBarHeight, pinsBottom, pinsTop,
+  OVERLAY_TYPES, buttonHeight, chromeHeight, chromeReservation, effectivePosition, inDrawnDevice, listRowMinHeight, navBarHeight, pageWidth, pinsBottom, pinsByDefault, pinsTop,
   rootInsets, tabItems, unpinsFixed,
 } from './primitives.js';
 
@@ -513,12 +513,14 @@ export function checkSafeAreaDetailed(ctx: MobileContext, layout: LayoutRect[]):
   const overlaps = (a: LayoutRect, top: number, b: LayoutRect) =>
     a.y < top + b.height && a.y + a.height > top && a.x < b.x + b.width && a.x + a.width > b.x;
   const scroll = docBottom - ctx.height;
-  (function bars(n: SceneNode) {
+  const width = pageWidth(ctx.root);
+  (function bars(n: SceneNode, drawn: boolean) {
     if (selfInset(n, ctx)) return;
     const r = rects.get(n.id);
     // A fixed node under a blurred or animated ancestor pins to that ancestor,
-    // not the screen, so it is not a bar at the scroll's ends.
-    if (r && n !== ctx.root && effectivePosition(n) === 'fixed' && n.type !== 'home-indicator' && n.type !== 'status-bar' && !fixedUnpinned(n, ctx)) {
+    // not the screen, so it is not a bar at the scroll's ends. Nor is the tab
+    // bar of a drawn phone.
+    if (r && !(drawn && pinsByDefault(n)) && n !== ctx.root && effectivePosition(n) === 'fixed' && n.type !== 'home-indicator' && n.type !== 'status-bar' && !fixedUnpinned(n, ctx)) {
       const bottomBar = pinsBottom(n);
       if (bottomBar || pinsTop(n)) {
         const top = bottomBar ? r.y + scroll : r.y;
@@ -531,8 +533,9 @@ export function checkSafeAreaDetailed(ctx: MobileContext, layout: LayoutRect[]):
         }
       }
     }
-    n.children?.forEach(bars);
-  })(ctx.root);
+    const below = inDrawnDevice(n, drawn, width);
+    n.children?.forEach((c) => bars(c, below));
+  })(ctx.root, false);
   return issues;
 }
 

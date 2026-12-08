@@ -11,7 +11,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/unit/test-fonts-by-name.ts
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   SYSTEM_FAMILIES,
@@ -159,6 +159,97 @@ const fontsDir = join(process.env.FRAMESMITH_HOME!, 'fonts');
   let sysThrew: unknown;
   try { await resolveFamily('system-ui', { fetchImpl }); } catch (err) { sysThrew = err; }
   expect('system family refuses to resolve', sysThrew instanceof FontResolveError);
+}
+
+// ── 4b. a failed request is not a missing weight ─────────────────────────────
+{
+  const registryPath = join(fontsDir, 'registry.json');
+  const entry = (family: string): { faces: { weight?: string }[] } | undefined =>
+    JSON.parse(readFileSync(registryPath, 'utf-8')).families[family.toLowerCase()];
+  const slug = (family: string) => family.toLowerCase().replace(/ /g, '');
+  const face = (family: string, weight: number) => `/* latin */
+@font-face { font-family: '${family}'; font-style: normal; font-weight: ${weight}; src: url(https://fonts.gstatic.com/s/${slug(family)}/v1/${weight}.woff2) format('woff2'); unicode-range: U+0000-00FF; }`;
+  /** A family with all four weights; `weighted` answers each weighted request
+   * in turn ('ok' once the list runs out). */
+  type Answer = 'ok' | 'network' | 400 | 503;
+  const serve = (family: string, weighted: Answer[], plain: Answer = 'ok') => {
+    const calls: string[] = [];
+    const left = [...weighted];
+    const fetchImpl = (async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('fonts.gstatic.com')) return makeResponse(Buffer.from(url));
+      calls.push(url);
+      const asksWeights = url.includes(':wght@');
+      const answer = asksWeights ? left.shift() ?? 'ok' : plain;
+      if (answer === 'network') throw new TypeError('fetch failed');
+      if (answer !== 'ok') return makeResponse('', false, answer);
+      return makeResponse((asksWeights ? [400, 500, 600, 700] : [400]).map((w) => face(family, w)).join('\n'));
+    }) as typeof fetch;
+    return { fetchImpl, calls };
+  };
+  const attempt = async (family: string, fetchImpl: typeof fetch) => {
+    try { return await resolveFamily(family, { fetchImpl }); } catch (err) { return err as Error; }
+  };
+  const weights = (r: Awaited<ReturnType<typeof attempt>>) => (r instanceof Error ? r.message : r.faces.map((f) => f.weight).join(','));
+  const ALL = '400,500,600,700';
+
+  for (const failure of ['network', 503] as const) {
+    const once = serve(`Blip ${failure}`, [failure]);
+    const r = await attempt(`Blip ${failure}`, once.fetchImpl);
+    expect(`one failed request (${failure}) still loads every weight`, weights(r) === ALL, weights(r));
+
+    const down = serve(`Down ${failure}`, [failure, failure]);
+    const d = await attempt(`Down ${failure}`, down.fetchImpl);
+    expect(`two failed requests (${failure}) are an error, not one weight`, d instanceof FontResolveError, weights(d));
+    expect(`nothing is cached after them (${failure})`, entry(`Down ${failure}`) === undefined);
+    const later = await attempt(`Down ${failure}`, down.fetchImpl);
+    expect(`the next resolve loads every weight (${failure})`, weights(later) === ALL, weights(later));
+  }
+
+  const single = serve('One Weight', [400]);
+  const s = await attempt('One Weight', single.fetchImpl);
+  expect('a family without those weights (400) keeps its default face', weights(s) === '400', weights(s));
+  const after = single.calls.length;
+  const again = await attempt('One Weight', single.fetchImpl);
+  expect('and is cached: no more requests', single.calls.length === after && !(again instanceof Error) && again.fromCache);
+  const blipThen400 = serve('One Weight Blip', ['network', 400]);
+  const b = await attempt('One Weight Blip', blipThen400.fetchImpl);
+  expect('a failed request, then 400: the default face', weights(b) === '400', weights(b));
+
+  // Caches written before this fix: one weight, not known to be all there is.
+  const writeOld = (family: string, w: string, from = family) => {
+    const registry = JSON.parse(readFileSync(registryPath, 'utf-8'));
+    const file = `${slug(family)}-old.woff2`;
+    writeFileSync(join(fontsDir, file), FAKE_WOFF2);
+    registry.families[family.toLowerCase()] = { family, fetchedAt: '2026-01-01T00:00:00.000Z', faces: [{ family, url: `https://fonts.gstatic.com/s/${slug(from)}/v1/400.woff2`, file, weight: w, style: 'normal' }] };
+    writeFileSync(registryPath, JSON.stringify(registry));
+  };
+  writeOld('Old Partial', '400');
+  const heal = serve('Old Partial', []);
+  const healed = await attempt('Old Partial', heal.fetchImpl);
+  expect('an old one-weight entry is asked for again and healed', weights(healed) === ALL && entry('Old Partial')?.faces.length === 4, weights(healed));
+
+  writeOld('Old Offline', '400');
+  const off = serve('Old Offline', ['network', 'network', 'network', 'network']);
+  const offline = await attempt('Old Offline', off.fetchImpl);
+  expect('offline, the old entry still serves', weights(offline) === '400', weights(offline));
+  const asked = off.calls.length;
+  await attempt('Old Offline', off.fetchImpl);
+  expect('and is asked for once per run, not on every render', asked > 0 && off.calls.length === asked, `${asked} then ${off.calls.length}`);
+
+  writeOld('Old Single', '400');
+  const os = serve('Old Single', [400]);
+  const osr = await attempt('Old Single', os.fetchImpl);
+  expect('an old entry of a one-weight family stays one weight', weights(osr) === '400', weights(osr));
+
+  writeOld('Old Variable', '100 900');
+  const ov = serve('Old Variable', []);
+  await attempt('Old Variable', ov.fetchImpl);
+  expect('twin: a variable face covers every weight, so no request', ov.calls.length === 0, ov.calls.join(' '));
+  writeOld('brandlabel', '400', 'Inter');
+  const ol = serve('brandlabel', []);
+  await attempt('brandlabel', ol.fetchImpl);
+  expect('twin: a label set_fonts gave another family is left alone', ol.calls.length === 0, ol.calls.join(' '));
 }
 
 // ── 5. collect + body-font helpers ───────────────────────────────────────────

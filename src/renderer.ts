@@ -6,7 +6,7 @@ import { expandTree, hasInstances } from './expand.js';
 import { getCanvasTokens } from './workspaces.js';
 import {
   BUTTON_FONT, BUTTON_PADDING, CHROME_EDGE, FAB_RAISE, FAB_SIZE, FLOATING_INSET, NAV_ACTION, NAV_BAR_HEIGHT, NAV_BAR_LARGE_HEIGHT, TAB_BAND,
-  buttonHeight, chromeHeight, chromeReservation, effectivePosition, listRowMinHeight, navBarHeight, rootInsets,
+  buttonHeight, chromeHeight, chromeReservation, effectivePosition, inDrawnDevice, listRowMinHeight, navBarHeight, pageWidth, pinsByDefault, raiseReach, rootInsets, unpinsFixed,
   LINK_MIN_HEIGHT, LINK_ICON, LINK_EXTERNAL, NAV_ITEM_HEIGHT, TABS_HEIGHT, TREE_ROW_HEIGHT, TREE_INDENT, MENU_ROW_HEIGHT, PROPERTY_ROW_HEIGHT, PROPERTY_LABEL_WIDTH,
   tabsItems, textInputHeight, textInputRows, overlayControlSize,
   OVERLAY_TYPES, OVERLAY_Z, TOOLTIP_MAX_WIDTH, MENU_MIN_WIDTH, drawerWidth, modalActions, modalWidth, popoverWidth,
@@ -104,6 +104,8 @@ interface RenderCtx {
   rootChild?: boolean;
   /** Rendering a direct child of a sheet, whose panel scrolls: it never shrinks. */
   sheetChild?: boolean;
+  /** Rendering inside a phone drawn on the page (primitives.ts `inDrawnDevice`). */
+  drawn?: boolean;
   /** Phase 31 slice E — overlays met while rendering, lifted into the overlay
    * layer after the content (shared by every derived context). */
   overlays: SceneNode[];
@@ -121,7 +123,7 @@ export function renderToHtml(root: SceneNode, width = 1440, height = 900, canvas
   }
   const registered = registeredFamilies(canvas);
   const columnWidth = Math.min(typeof root.width === 'number' ? root.width : width, width);
-  const designWidth = typeof root.width === 'number' && root.width > 0 ? root.width : DESIGN_WIDTH;
+  const designWidth = pageWidth(root);
   const overlays: SceneNode[] = [];
   const reservation = chromeReservation(root);
   const safe = root.type === 'document' ? usableSafeArea(root.safeArea) : {};
@@ -391,7 +393,8 @@ function renderDonutSvg(node: SceneNode): string {
     parts.push(`<text x="${round2(cx)}" y="${round2(vy)}" font-size="${valueSize}" font-weight="700" fill="${valueColor}" text-anchor="middle" style="font-variant-numeric: tabular-nums">${escapeHtml(node.centerValue)}</text>`);
     if (hasLabel) {
       const labelSize = Math.max(10, Math.round(rInner * 0.18));
-      parts.push(`<text x="${round2(cx)}" y="${round2(cy + valueSize * 0.55 + labelSize * 0.6)}" font-size="${labelSize}" fill="${CHART_LABEL_COLOR}" text-anchor="middle">${escapeHtml(node.centerLabel!)}</text>`);
+      const labelColor = escapeAttr(node.secondaryColor ?? node.color ?? CHART_LABEL_COLOR);
+      parts.push(`<text x="${round2(cx)}" y="${round2(cy + valueSize * 0.55 + labelSize * 0.6)}" font-size="${labelSize}" fill="${labelColor}" text-anchor="middle">${escapeHtml(node.centerLabel!)}</text>`);
     }
   }
   return `<svg width="100%" height="100%" viewBox="0 0 ${boxW} ${boxH}" xmlns="http://www.w3.org/2000/svg" style="display: block">${parts.join('')}</svg>`;
@@ -681,7 +684,9 @@ function renderChildren(node: SceneNode, rc: RenderCtx): string {
   if (!node.children?.length) return '';
   const rootChild = node.type === 'document' && node.layout !== 'horizontal' && node.layout !== 'grid';
   const sheetChild = node.type === 'sheet';
-  const childRc = rootChild === !!rc.rootChild && sheetChild === !!rc.sheetChild ? rc : { ...rc, rootChild, sheetChild };
+  const drawn = inDrawnDevice(node, !!rc.drawn, rc.designWidth);
+  const same = rootChild === !!rc.rootChild && sheetChild === !!rc.sheetChild && drawn === !!rc.drawn;
+  const childRc = same ? rc : { ...rc, rootChild, sheetChild, drawn };
   return node.children.map((child) => renderNode(child, childRc)).join('\n');
 }
 
@@ -757,6 +762,7 @@ function buildStyles(node: SceneNode, rc: RenderCtx): string {
     }
   }
   if (node.type === 'document') s.push(...safeAreaPadding(node, rc));
+  if (inDrawnDevice(node, !!rc.drawn, rc.designWidth)) s.push(...heldChromeStyles(node, rc));
 
   s.push(...positionStyles(node, rc));
 
@@ -2035,13 +2041,43 @@ function safeAreaPadding(node: SceneNode, rc: RenderCtx): string[] {
   return out;
 }
 
+/** In a drawn phone, a frame with a height (or a position) holds the chrome
+ * inside it: the chrome pins to its edges, and its content starts and ends
+ * clear of it. An auto-height wrapper is passed through. */
+function heldChromeStyles(node: SceneNode, rc: RenderCtx): string[] {
+  if (!holdsChrome(node)) return [];
+
+  const reach = { top: 0, bottom: 0 };
+  let found = false;
+  (function walk(n: SceneNode) {
+    for (const c of n.children ?? []) {
+      if (pinsByDefault(c)) {
+        found = true;
+        raiseReach(reach, c, rc.insets);
+      } else if (inDrawnDevice(c, true, rc.designWidth) && !holdsChrome(c)) walk(c);
+    }
+  })(node);
+  if (!found) return [];
+
+  const sides = paddingSides(node.padding);
+  return [
+    ...(['top', 'bottom'] as const).filter((edge) => reach[edge] > 0).map((edge) => `padding-${edge}: max(${sides[edge]}, ${reach[edge]}px)`),
+    ...(effectivePosition(node) ? [] : ['position: relative']),
+    'isolation: isolate',
+  ];
+}
+
+const holdsChrome = (n: SceneNode): boolean => n.height !== undefined || effectivePosition(n) !== undefined || unpinsFixed(n);
+
 /** Position and offsets. `fixed` pins to the viewport, with horizontal
  * offsets measured from the root's edges (centred column in a wider window)
  * and a width capped at the root's; `fixed` / `sticky` with no vertical
- * offset stick to the top, and pinned chrome to its own edge. */
+ * offset stick to the top, and pinned chrome to its own edge. Chrome in a
+ * drawn phone pins to the frame that holds it. */
 function positionStyles(node: SceneNode, rc: RenderCtx): string[] {
   const s: string[] = [];
-  const position = effectivePosition(node);
+  const held = !!rc.drawn && pinsByDefault(node);
+  const position = held ? 'absolute' : effectivePosition(node);
   if (position) s.push(`position: ${position}`);
   if (position === 'fixed') {
     const edge = `max(0px, (100% - ${rc.bodyWidth}px) / 2)`;
@@ -2054,7 +2090,7 @@ function positionStyles(node: SceneNode, rc: RenderCtx): string[] {
     if (node.right !== undefined || span) s.push(`right: calc(${edge} + ${rc.bodyWidth - rc.columnWidth + (node.right ?? 0)}px)`);
     if (node.maxWidth === undefined) s.push(`max-width: ${rc.columnWidth}px`);
   } else {
-    if (node.x !== undefined) s.push(`left: ${node.x}px`);
+    if (node.x !== undefined || held) s.push(`left: ${node.x ?? 0}px`);
     if (node.right !== undefined) s.push(`right: ${node.right}px`);
   }
   if (node.y !== undefined) s.push(`top: ${node.y}px`);
@@ -2064,7 +2100,7 @@ function positionStyles(node: SceneNode, rc: RenderCtx): string[] {
     if (chromeEdge && position) s.push(`${chromeEdge}: 0`);
     else if (position === 'fixed' || position === 'sticky') s.push('top: 0');
   }
-  if (position === 'fixed') s.push('z-index: 10');
+  if (position === 'fixed' || held) s.push('z-index: 10');
   else if (position === 'sticky') s.push('z-index: 5');
   return s;
 }
