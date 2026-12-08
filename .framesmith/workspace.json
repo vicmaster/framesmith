@@ -393,6 +393,327 @@
       "dir": "viewer-redesign",
       "id": "3tm2S1pJhP",
       "name": "Viewer redesign"
+    },
+    {
+      "designSystem": {
+        "colors": {
+          "accent": "#FF4B1F",
+          "accent-tint": "#2E1610",
+          "bg-elevated": "#1B1817",
+          "bg-primary": "#080706",
+          "bg-surface": "#121010",
+          "border": "#2A2624",
+          "border-strong": "#6E6660",
+          "chart-1": "#D25033",
+          "chart-2": "#9D7B00",
+          "chart-3": "#2B9934",
+          "chart-4": "#009297",
+          "chart-5": "#2680E2",
+          "chart-6": "#CE4A74",
+          "danger": "#FF8A75",
+          "danger-tint": "#FFF2F0",
+          "focus-ring": "#D73300",
+          "neutral-100": "#F5ECEA",
+          "neutral-200": "#DCD4D1",
+          "neutral-300": "#C4BCB9",
+          "neutral-400": "#ACA4A2",
+          "neutral-50": "#FDF5F2",
+          "neutral-500": "#958D8B",
+          "neutral-600": "#7F7775",
+          "neutral-700": "#69615F",
+          "neutral-800": "#544D4B",
+          "neutral-900": "#403937",
+          "neutral-tint": "#1D1A18",
+          "primary-100": "#FFE9E3",
+          "primary-200": "#FFC7B9",
+          "primary-300": "#FFA28B",
+          "primary-400": "#FF7758",
+          "primary-50": "#FFF4F1",
+          "primary-500": "#F94516",
+          "primary-600": "#D73300",
+          "primary-700": "#B22800",
+          "primary-800": "#8F1E00",
+          "primary-900": "#6D1500",
+          "success": "#007F38",
+          "success-tint": "#DAF8DF",
+          "text-primary": "#F2EEEA",
+          "text-secondary": "#ADA59F",
+          "warning": "#956300",
+          "warning-tint": "#FFEFDB",
+          "bone": "#F2EEEA",
+          "ember": "#FF4B1F",
+          "line": "#2A2624",
+          "night": "#080706",
+          "panel": "#121010",
+          "raised": "#1D1A18",
+          "smoke": "#ADA59F"
+        },
+        "dark": {
+          "colors": {
+            "accent": "#FF4B1F",
+            "accent-tint": "#2E1610",
+            "bg-elevated": "#1B1817",
+            "bg-primary": "#080706",
+            "bg-surface": "#121010",
+            "border": "#2A2624",
+            "border-strong": "#6E6660",
+            "chart-1": "#E76346",
+            "chart-2": "#B38D00",
+            "chart-3": "#42AC47",
+            "chart-4": "#00A6AC",
+            "chart-5": "#3C93F7",
+            "chart-6": "#E35D86",
+            "danger": "#FF8A75",
+            "danger-tint": "#46221E",
+            "focus-ring": "#F94516",
+            "neutral-tint": "#1D1A18",
+            "success": "#59BE73",
+            "success-tint": "#17351F",
+            "text-primary": "#F2EEEA",
+            "text-secondary": "#ADA59F",
+            "warning": "#D5A052",
+            "warning-tint": "#3E2909",
+            "bone": "#F2EEEA",
+            "ember": "#FF4B1F",
+            "line": "#2A2624",
+            "night": "#080706",
+            "panel": "#121010",
+            "raised": "#1D1A18",
+            "smoke": "#ADA59F"
+          },
+          "elevation": {
+            "flat": [
+              {
+                "blur": 2,
+                "color": "rgba(0, 0, 0, 0.2)",
+                "spread": 0,
+                "x": 0,
+                "y": 1
+              }
+            ],
+            "floating": [
+              {
+                "blur": 6,
+                "color": "rgba(0, 0, 0, 0.24)",
+                "spread": -2,
+                "x": 0,
+                "y": 4
+              },
+              {
+                "blur": 16,
+                "color": "rgba(0, 0, 0, 0.44)",
+                "spread": -4,
+                "x": 0,
+                "y": 12
+              }
+            ],
+            "overlay": [
+              {
+                "blur": 10,
+                "color": "rgba(0, 0, 0, 0.24)",
+                "spread": -4,
+                "x": 0,
+                "y": 8
+              },
+              {
+                "blur": 25,
+                "color": "rgba(0, 0, 0, 0.56)",
+                "spread": -5,
+                "x": 0,
+                "y": 20
+              }
+            ],
+            "raised": [
+              {
+                "blur": 2,
+                "color": "rgba(0, 0, 0, 0.24)",
+                "spread": 0,
+                "x": 0,
+                "y": 1
+              },
+              {
+                "blur": 4,
+                "color": "rgba(0, 0, 0, 0.32)",
+                "spread": -1,
+                "x": 0,
+                "y": 2
+              }
+            ]
+          }
+        },
+        "elevation": {
+          "flat": [
+            {
+              "blur": 2,
+              "color": "rgba(16, 24, 40, 0.05)",
+              "spread": 0,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "floating": [
+            {
+              "blur": 6,
+              "color": "rgba(16, 24, 40, 0.06)",
+              "spread": -2,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "blur": 16,
+              "color": "rgba(16, 24, 40, 0.11)",
+              "spread": -4,
+              "x": 0,
+              "y": 12
+            }
+          ],
+          "overlay": [
+            {
+              "blur": 10,
+              "color": "rgba(16, 24, 40, 0.06)",
+              "spread": -4,
+              "x": 0,
+              "y": 8
+            },
+            {
+              "blur": 25,
+              "color": "rgba(16, 24, 40, 0.14)",
+              "spread": -5,
+              "x": 0,
+              "y": 20
+            }
+          ],
+          "raised": [
+            {
+              "blur": 2,
+              "color": "rgba(16, 24, 40, 0.06)",
+              "spread": 0,
+              "x": 0,
+              "y": 1
+            },
+            {
+              "blur": 4,
+              "color": "rgba(16, 24, 40, 0.08)",
+              "spread": -1,
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        "motion": {
+          "base": {
+            "duration": 180,
+            "easing": "cubic-bezier(0.2, 0, 0, 1)"
+          },
+          "fast": {
+            "duration": 120,
+            "easing": "cubic-bezier(0.2, 0, 0, 1)"
+          },
+          "slow": {
+            "duration": 260,
+            "easing": "cubic-bezier(0.2, 0, 0, 1)"
+          }
+        },
+        "radius": {
+          "radius-lg": 20,
+          "radius-md": 12,
+          "radius-sm": 8,
+          "radius-card": 20,
+          "radius-panel": 14
+        },
+        "spacing": {
+          "space-2xl": 48,
+          "space-2xs": 4,
+          "space-3xl": 64,
+          "space-3xs": 2,
+          "space-4xl": 96,
+          "space-5xl": 128,
+          "space-lg": 24,
+          "space-md": 16,
+          "space-sm": 12,
+          "space-xl": 32,
+          "space-xs": 8
+        },
+        "state": {
+          "disabledContainer": 0.12,
+          "disabledContent": 0.38,
+          "focus": 0.1,
+          "hover": 0.08,
+          "pressed": 0.1
+        },
+        "typography": {
+          "body": {
+            "fontFamily": "Geist",
+            "fontSize": 17,
+            "fontWeight": 400,
+            "lineHeight": 1.5
+          },
+          "caption": {
+            "fontFamily": "Geist",
+            "fontSize": 13,
+            "fontWeight": 400,
+            "lineHeight": 1.4
+          },
+          "display": {
+            "fontFamily": "Geist",
+            "fontSize": 96,
+            "fontWeight": 400,
+            "lineHeight": 0.95
+          },
+          "heading": {
+            "fontFamily": "Geist",
+            "fontSize": 28,
+            "fontWeight": 400,
+            "lineHeight": 1.15
+          },
+          "label": {
+            "fontFamily": "Geist",
+            "fontSize": 14,
+            "fontWeight": 400,
+            "lineHeight": 1.4
+          },
+          "text-2xl": {
+            "fontSize": 35,
+            "letterSpacing": -0.5,
+            "lineHeight": 1.2
+          },
+          "text-3xl": {
+            "fontSize": 44,
+            "letterSpacing": -1,
+            "lineHeight": 1.2
+          },
+          "text-base": {
+            "fontSize": 18,
+            "lineHeight": 1.5
+          },
+          "text-lg": {
+            "fontSize": 23,
+            "lineHeight": 1.35
+          },
+          "text-sm": {
+            "fontSize": 14,
+            "lineHeight": 1.5
+          },
+          "text-xl": {
+            "fontSize": 28,
+            "letterSpacing": -0.5,
+            "lineHeight": 1.2
+          },
+          "text-xs": {
+            "fontSize": 12,
+            "lineHeight": 1.5
+          },
+          "title": {
+            "fontFamily": "Geist",
+            "fontSize": 56,
+            "fontWeight": 400,
+            "lineHeight": 1
+          }
+        }
+      },
+      "dir": "showcase",
+      "id": "sbMHOouaOK",
+      "name": "Showcase"
     }
   ],
   "schemaVersion": 1,
