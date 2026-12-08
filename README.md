@@ -90,7 +90,7 @@ Designs are authored through MCP tool calls from your AI assistant — in the vi
 
 ## Installation
 
-No clone or build needed — register framesmith with your MCP client via `npx` (requires Node 20+).
+No clone or build needed — register framesmith with your MCP client via `npx` (requires Node 22.12+).
 
 ### Claude Code
 

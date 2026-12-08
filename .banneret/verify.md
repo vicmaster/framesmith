@@ -25,7 +25,7 @@ Cleanup) and `FRAMESMITH_CHROME_PATH` (the Chrome every render uses).
 
 ## Setup
 
-Runtime: macOS 15, Node >= 22 (proven on Node 25.6.1, npm 11.9.0), Google Chrome stable at the
+Runtime: macOS 15, Node >= 22.12 (proven on Node 25.6.1, npm 11.9.0), Google Chrome stable at the
 path below (proven on Chrome 158). Network is needed for `npm ci` and for the font cache a render
 fills from Google Fonts. `PUPPETEER_SKIP_DOWNLOAD=1` skips Puppeteer's managed Chrome download
 (CI does the same, `.github/workflows/ci.yml`); renders use the installed Chrome instead.
@@ -44,7 +44,7 @@ cd "$COPY" && PUPPETEER_SKIP_DOWNLOAD=1 npm ci --no-audit --no-fund && npm run b
 
 ## Doctor
 
-Read-only for the copy: checks Node >= 22, the built entry points, the MCP SDK client, an
+Read-only for the copy: checks Node >= 22.12, the built entry points, the MCP SDK client, an
 executable Chrome at `FRAMESMITH_CHROME_PATH`, and that `framesmith help` answers (run against a
 throwaway `FRAMESMITH_HOME` that must stay empty). Exit 0 means the copy is worth driving.
 

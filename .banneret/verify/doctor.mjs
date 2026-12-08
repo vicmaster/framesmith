@@ -1,5 +1,5 @@
 // Doctor: says the copy is worth driving, without changing anything a journey reads.
-// Checks Node >= 22, the built entry points, a launchable Chrome path, and that the built
+// Checks Node >= 22.12, the built entry points, a launchable Chrome path, and that the built
 // CLI answers `help` (run against a throwaway FRAMESMITH_HOME that must stay empty).
 // Exit 0 = ready, 1 = not ready.
 
@@ -12,8 +12,8 @@ import { ROOT, SERVER, VIEWER } from './lib.mjs';
 let ok = true;
 const check = (label, pass, detail = '') => { ok &&= !!pass; console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}${detail ? `  (${detail})` : ''}`); };
 
-const major = Number(process.versions.node.split('.')[0]);
-check('Node >= 22', major >= 22, process.version);
+const [major, minor] = process.versions.node.split('.').map(Number);
+check('Node >= 22.12', major > 22 || (major === 22 && minor >= 12), process.version);
 check('dist/index.js and dist/viewer-standalone.js are built', existsSync(SERVER) && existsSync(VIEWER), ROOT);
 check('MCP SDK client is installed', existsSync(join(ROOT, 'node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js')));
 

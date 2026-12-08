@@ -30,7 +30,7 @@ jobs:
       matrix:
         # The lower bound is what package.json's `engines` field claims, so the
         # claim stays honest; the upper is what development actually runs on.
-        node: ['22', '24']
+        node: ['22.12', '24']
     env:
       # This job never launches a browser, and Chrome is ~150MB of the install.
       PUPPETEER_SKIP_DOWNLOAD: 'true'
