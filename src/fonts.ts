@@ -267,8 +267,8 @@ export interface ResolvedFamily {
 const BROWSER_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
-// Weights presets/structures actually use; families lacking one of them make
-// css2 400 the whole request, so fall back to the family's default face.
+// Weights presets/structures actually use. css2 answers with the ones a family
+// has, and with HTTP 400 when it has none of them.
 const PREFERRED_WEIGHTS = '400;500;600;700';
 
 async function fetchText(url: string, opts: ResolveOptions): Promise<string> {
@@ -288,7 +288,7 @@ class HttpError extends Error {
 }
 
 /** The family's stylesheet: the preferred weights, or its default face when
- * Google answers 400 (the family lacks one of them). Any other failure says
+ * Google answers 400 (the family has none of them). Any other failure says
  * nothing about the weights, so the same request is tried once more. */
 async function fetchFamilyCss(family: string, opts: ResolveOptions): Promise<string> {
   const base = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}`;
