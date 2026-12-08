@@ -483,10 +483,10 @@ server.tool(
 // workspace → project → canvas (rightmost wins).
 
 const designVariablesSchema = z.object({
-  colors: z.record(z.string()).optional(),
-  spacing: z.record(z.number()).optional(),
-  radius: z.record(z.number()).optional(),
-  typography: z.record(z.object({
+  colors: z.record(z.string(), z.string()).optional(),
+  spacing: z.record(z.string(), z.number()).optional(),
+  radius: z.record(z.string(), z.number()).optional(),
+  typography: z.record(z.string(), z.object({
     fontSize: z.number(),
     fontWeight: z.union([z.string(), z.number()]).optional(),
     fontFamily: z.string().optional(),
@@ -699,7 +699,7 @@ Returns { count, matches: [{ id, type, name?, path }] } in document order — \`
 Use it before targeted edits ("which node holds $1.52M?" → find_nodes({ text: "$1.52M" })) instead of guessing ids from read_nodes trees — editing a guessed id is how the wrong node gets restyled. Pairs with replace_matching_properties (same predicate, write-side) and batch_design U() (per-id edits).`,
   {
     canvasId: z.string().describe('Canvas ID'),
-    match: z.record(z.any()).optional().describe('Property/value predicate — a node matches when EVERY entry equals its current value (e.g. { "fontSize": 30 } or { "fill": "$surface" }).'),
+    match: z.record(z.string(), z.any()).optional().describe('Property/value predicate — a node matches when EVERY entry equals its current value (e.g. { "fontSize": 30 } or { "fill": "$surface" }).'),
     text: z.string().optional().describe('Case-insensitive substring match on text content (e.g. "$1.52M").'),
     name: z.string().optional().describe('Exact match on the node name (e.g. "YearTable").'),
     scope: z.string().optional().describe('Node ID — limit the search to this subtree (inclusive). Default: the whole document.'),
@@ -732,8 +732,8 @@ A picture shown by read_nodes as "<inline …>" cannot be matched or written. Ma
 ALWAYS preview with dryRun: true first when the match value could be common (width: 150 can match far more nodes than intended): it returns the matched nodes ({ id, type, name }) and count without writing. The non-dry result returns the same match list plus ok — mirrors batch_design's shape.`,
   {
     canvasId: z.string().describe('Canvas ID'),
-    match: z.record(z.any()).describe('Property/value predicate — a node matches when EVERY entry equals its current value (e.g. { "width": 110 } or { "fill": "$secondary-container" }). Must be non-empty.'),
-    set: z.record(z.any()).describe('Properties to write on every matched node (e.g. { "width": "100%" }). id/type are ignored. Must be non-empty.'),
+    match: z.record(z.string(), z.any()).describe('Property/value predicate — a node matches when EVERY entry equals its current value (e.g. { "width": 110 } or { "fill": "$secondary-container" }). Must be non-empty.'),
+    set: z.record(z.string(), z.any()).describe('Properties to write on every matched node (e.g. { "width": "100%" }). id/type are ignored. Must be non-empty.'),
     scope: z.string().optional().describe('Node ID — limit the match to this subtree (inclusive). Default: the whole document.'),
     type: z.string().optional().describe('Only match nodes of this type (frame, text, rectangle, ellipse, image, icon, path, component, instance, toggle, checkbox, radio, select).'),
     dryRun: z.boolean().optional().describe('Preview: return the matched nodes + count WITHOUT writing. Use it before any wide match.'),
@@ -993,28 +993,28 @@ server.tool(
   {
     canvasId: z.string().describe('Canvas ID'),
     variables: z.object({
-      colors: z.record(z.string()).optional(),
-      spacing: z.record(z.number()).optional(),
-      radius: z.record(z.number()).optional(),
-      typography: z.record(z.object({
+      colors: z.record(z.string(), z.string()).optional(),
+      spacing: z.record(z.string(), z.number()).optional(),
+      radius: z.record(z.string(), z.number()).optional(),
+      typography: z.record(z.string(), z.object({
         fontSize: z.union([z.number(), z.string()]).describe('px number, or a CSS length expression (e.g. a clamp() from generate_scale fluid mode)'),
         fontWeight: z.union([z.string(), z.number()]).optional(),
         fontFamily: z.string().optional(),
         lineHeight: z.union([z.number(), z.string()]).optional(),
         letterSpacing: z.number().optional().describe('px — applied through $refs like the rest of the token spec'),
       })).optional(),
-      elevation: z.record(z.array(z.object({
+      elevation: z.record(z.string(), z.array(z.object({
         x: z.number(), y: z.number(), blur: z.number(), spread: z.number().optional(),
         color: z.string(), inset: z.boolean().optional(),
       }))).optional().describe('Elevation (shadow) tokens, keyed by name (e.g. flat/raised/floating/overlay) — reference from a node as shadow: "$elevation.<name>". Each value is a layered box-shadow array (the same shape as a node\'s "shadows" property).'),
       dark: z.object({
-        colors: z.record(z.string()).optional(),
-        elevation: z.record(z.array(z.object({
+        colors: z.record(z.string(), z.string()).optional(),
+        elevation: z.record(z.string(), z.array(z.object({
           x: z.number(), y: z.number(), blur: z.number(), spread: z.number().optional(),
           color: z.string(), inset: z.boolean().optional(),
         }))).optional().describe('Dark-theme elevation override, SPARSE by token name — light-tuned shadows read wrong on dark surfaces, so re-state depth here rather than inheriting it.'),
       }).optional().describe('Dark-theme override layer, SPARSE by token name — anything not overridden inherits the light value. Read by theme: "dark" renders and the dual-theme contrast check.'),
-      motion: z.record(z.object({
+      motion: z.record(z.string(), z.object({
         duration: z.number().describe('ms'),
         easing: z.string().describe('Named easing (ease, ease-out, …) or cubic-bezier(…)'),
       })).optional().describe('Motion tokens — reference from nodes as transition: "$motion.<name>". Declaring them also quiets the ad-hoc-timing consistency nudge.'),
@@ -1792,7 +1792,7 @@ Note: a bare Tailwind snippet has no Tailwind runtime — the class intent mappe
       designMd: z.string().optional().describe('DESIGN.md content — required when source is "designMd"'),
     }).optional().describe('Snap concrete values back to $token refs'),
     tailwind: z.object({
-      theme: z.record(z.string()).optional().describe('Flat { name: value } map from the project\'s @theme — widens which class names map to $tokens (e.g. { surface: "#1e1e1e" })'),
+      theme: z.record(z.string(), z.string()).optional().describe('Flat { name: value } map from the project\'s @theme — widens which class names map to $tokens (e.g. { surface: "#1e1e1e" })'),
     }).optional().describe('Tailwind-specific import options'),
     verbose: z.boolean().optional().describe('Return the full per-node snapped / literals / scaleMatches lists. Default false: each comes grouped per token (literals per value) with a count and the first five node ids.'),
   },
@@ -1829,7 +1829,7 @@ LOSSY BY DESIGN — read the returned report (snapped/literals/scaleMatches/layo
     selector: z.string().optional().describe('Import only the first element matching this CSS selector (default: body)'),
     waitFor: z.union([z.string(), z.number()]).optional().describe('CSS selector to await, or delay in ms (max 15s) — for JS-rendered pages'),
     auth: z.object({
-      headers: z.record(z.string()).optional().describe('Extra HTTP headers (e.g. Authorization)'),
+      headers: z.record(z.string(), z.string()).optional().describe('Extra HTTP headers (e.g. Authorization)'),
       cookies: z.array(z.object({
         name: z.string(), value: z.string(),
         domain: z.string().optional(), path: z.string().optional(),
@@ -1845,7 +1845,7 @@ LOSSY BY DESIGN — read the returned report (snapped/literals/scaleMatches/layo
       designMd: z.string().optional(),
     }).optional().describe('Snap concrete values back to $token refs (default source: workspace)'),
     tailwind: z.object({
-      theme: z.record(z.string()).optional(),
+      theme: z.record(z.string(), z.string()).optional(),
     }).optional().describe('Tailwind @theme map for class-intent mapping'),
     verbose: z.boolean().optional().describe('Return the full per-node snapped / literals / scaleMatches lists (default: grouped per token or value, with counts and the first five node ids).'),
   },
@@ -1886,7 +1886,7 @@ The design-of-record becomes a living contract: run this after deploys, or wire 
     selector: z.string().optional().describe('Compare against one component instead of the whole page'),
     waitFor: z.union([z.string(), z.number()]).optional().describe('CSS selector to await, or delay in ms — for JS-rendered pages'),
     auth: z.object({
-      headers: z.record(z.string()).optional(),
+      headers: z.record(z.string(), z.string()).optional(),
       cookies: z.array(z.object({ name: z.string(), value: z.string(), domain: z.string().optional(), path: z.string().optional() })).optional(),
     }).optional().describe('Credentials for gated pages — throwaway context, never persisted'),
   },
@@ -1945,7 +1945,7 @@ Run this when PICKING UP a canvas that describes a shipped view — designing on
     selector: z.string().optional().describe('Compare against one component instead of the whole page'),
     waitFor: z.union([z.string(), z.number()]).optional().describe('CSS selector to await, or delay in ms — for JS-rendered pages'),
     auth: z.object({
-      headers: z.record(z.string()).optional(),
+      headers: z.record(z.string(), z.string()).optional(),
       cookies: z.array(z.object({ name: z.string(), value: z.string(), domain: z.string().optional(), path: z.string().optional() })).optional(),
     }).optional().describe('Credentials for gated pages — throwaway context, never persisted'),
   },
