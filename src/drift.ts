@@ -126,6 +126,7 @@ function detectTable(node: SceneNode): { columnCount: number; headers: string[];
   // an identity dot, a name and a count. A table with a text header row never
   // matches, since its header row leads with text.
   if (!named0 && rows.every((r) => isLeadingMark(r.children![0]))) return null;
+  if (!named0 && isTextList(rows)) return null;
   const named = named0;
   // Modal cell count across candidate rows; require it to dominate unless the
   // frame is an import-named Table (trusted shape).
@@ -142,6 +143,27 @@ function detectTable(node: SceneNode): { columnCount: number; headers: string[];
   // only claim table when the first row reads as a header (unless import-named).
   if (!named && headers.length < 2) return null;
   return { columnCount: modalCount, headers: headers.map((h) => h.trim()), rowCount: rows.length };
+}
+
+/** A menu, a set of terms: every row is two plain texts, the first row looks
+ * like the rest (so it is no header), and no text is a figure. */
+function isTextList(rows: SceneNode[]): boolean {
+  const cells = rows.map((r) => r.children!);
+  if (!cells.every((c) => c.length === 2 && c.every((t) => t.type === 'text'))) return false;
+  if (cells.flat().some((t) => isDataLike(String(t.content ?? '')))) return false;
+
+  const [first, ...rest] = rows.map(rowLook);
+  return rest.includes(first);
+}
+
+/** What sets a header row apart: its fill, and each text's style and case. */
+function rowLook(row: SceneNode): string {
+  const texts = row.children!.map((t) => {
+    const content = String(t.content ?? '');
+    const capitals = t.textTransform === 'uppercase' || (/\p{Lu}/u.test(content) && content === content.toUpperCase());
+    return [t.fontSize, t.fontWeight, t.fontFamily, t.color, t.letterSpacing, t.opacity, capitals];
+  });
+  return JSON.stringify([row.fill, texts]);
 }
 
 /** An icon, a dot (an ellipse, or a childless frame or rectangle whose known

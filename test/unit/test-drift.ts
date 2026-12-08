@@ -38,6 +38,30 @@ function table(headers: string[], rows: string[][], name?: string): SceneNode {
 check('data-like: money/percent/date', isDataLike('$1.52M') && isDataLike('+4.2%') && isDataLike('12,400') && isDataLike('Q3 2026'));
 check('structural: words survive', !isDataLike('STATUS') && !isDataLike('Rename') && !isDataLike('Revenue 2026'));
 
+// ── a list of two texts per row is not a table ──────────────────────────────
+{
+  const detected = (f: SceneNode) => extractInventory(doc([f])).tables.length === 1;
+  const textRow = (cells: string[], styles: Partial<SceneNode>[] = [{ fontSize: 22 }, { fontSize: 17 }], extra: Partial<SceneNode> = {}) =>
+    frame(cells.map((c, i) => ({ ...text(c), ...styles[i % styles.length] })), { layout: 'horizontal', justifyContent: 'space-between', ...extra } as never);
+  const dishes = [['Leek tart', 'Aged cheddar, thyme'], ['Braised lamb', 'White beans, mint'], ['Plum cake', 'Brown butter cream']];
+  const list = (rows: SceneNode[], extra: Partial<SceneNode> = {}) => frame(rows, { layout: 'vertical', gap: 0, ...extra } as never);
+
+  const menu = list(dishes.map((d) => textRow(d, undefined, { borderTop: '1px solid #DDD' } as never)));
+  check('a three-dish menu is not a table', !detected(menu));
+  check('its texts are compared as copy', extractInventory(doc([menu])).texts.length === 6);
+  check('nor is a longer one', !detected(list([...dishes, ...dishes].map((d) => textRow(d)))));
+
+  check('twin: a header in capitals makes it a table', detected(list([textRow(['DISH', 'WITH']), ...dishes.map((d) => textRow(d))])));
+  for (const [what, look] of Object.entries({ size: { fontSize: 12 }, weight: { fontWeight: 600 }, colour: { color: '#777777' }, 'letter spacing': { letterSpacing: 1 }, case: { textTransform: 'uppercase' } } as Record<string, Partial<SceneNode>>)) {
+    check(`twin: a header row set apart by ${what} makes it a table`, detected(list([textRow(['Dish', 'With'], [look]), ...dishes.map((d) => textRow(d, [{}]))])));
+  }
+  check('twin: a header row on its own fill makes it a table', detected(list([textRow(['Dish', 'With'], [{}], { fill: '#EEEEEE' }), ...dishes.map((d) => textRow(d, [{}]))])));
+  check('twin: figures make it a table', detected(list([textRow(['Norway', '1,204']), textRow(['Chile', '980']), textRow(['Japan', '1,377'])])));
+  check('twin: three columns are a table', detected(list([['Ana', 'Design', 'Lima'], ['Bo', 'Sales', 'Oslo'], ['Cy', 'Support', 'Kyoto']].map((r) => textRow(r)))));
+  check('twin: a chip in the row is a table', detected(list([['Ana', 'Admin'], ['Bo', 'Editor'], ['Cy', 'Viewer']].map(([n, r]) => frame([text(n), frame([text(r)], { fill: '#EEEEEE' })], { layout: 'horizontal' })))));
+  check('twin: naming the frame Table claims it', detected(list(dishes.map((d) => textRow(d)), { name: 'Table' })));
+}
+
 // ── inventory basics ────────────────────────────────────────────────────────
 {
   const inv = extractInventory(doc([
