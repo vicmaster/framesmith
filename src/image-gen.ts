@@ -107,7 +107,7 @@ export function buildImagePrompt({ prompt, slot, background, accent, style }: { 
     `Shape: ${shape}. The edges may be cropped, so keep the subject near the middle.`,
     ...(colors.length ? [`It sits in a screen design with these colours: ${colors.join(', ')}. Choose tones that go well with them.`] : []),
     ...(style ? [`Style: ${style}`] : []),
-    'No text, no lettering, no logos, no watermark, no border.',
+    'No text, no lettering, no logos, no border. Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.',
   ].join('\n');
 }
 

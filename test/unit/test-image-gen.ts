@@ -112,6 +112,7 @@ const add = (canvas: Canvas, parent: SceneNode, node: Partial<SceneNode> & { typ
   const ask = (over: object = {}) => buildImagePrompt({ prompt: ' A cup ', slot: { width: 368, height: 200 }, background: '#F8FAFC', accent: 'rgb(1, 2, 3)', style: 'soft light', ...over });
   const full = ask();
   check('prompt, shape, colours, style and limits', full.startsWith('A cup\n') && full.includes('wide, about 1.8 to 1') && full.includes('background #F8FAFC, accent rgb(1, 2, 3)') && full.includes('Style: soft light') && /No text.*no logos/.test(full), full);
+  check('no AI gloss and no clutter, whatever the style', [full, ask({ style: undefined, background: undefined, accent: undefined })].every((p) => p.endsWith('Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.')), full);
   check('a tall and a square slot', ask({ slot: { width: 100, height: 250 } }).includes('tall, about 1 to 2.5') && ask({ slot: { width: 100, height: 105 } }).includes('Shape: square.'));
   check('where wide and tall begin', [[112, 100, 'wide, about 1.1 to 1'], [109, 100, 'square'], [91, 100, 'square'], [88, 100, 'tall, about 1 to 1.1']].every(([width, height, says]) => ask({ slot: { width, height } }).includes(`Shape: ${says}.`)));
   for (const accent of ['#0F766E', 'RGB(1, 2, 3)', 'hsl(1 2% 3%)', 'oklch(0.7 0.1 200)', 'color(display-p3 1 0 0)']) check(`a colour written ${accent}`, ask({ accent }).includes(`accent ${accent}`));

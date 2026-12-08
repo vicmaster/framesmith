@@ -2551,7 +2551,7 @@ server.tool(
   'generate_image',
   `Fill ONE image slot with a generated picture that suits the design. The slot is an image node, or a frame that is empty or holds only an icon (the scaffolds' media slots): the picture fills the frame, cropped to cover, with its corner radius. Pass the frame's id again to try another picture.
 
-Describe the subject in prompt (what is shown, setting, light). framesmith adds the slot's shape, the design's colours, the style, and "no text, no logos". For a set that looks like one family, pass a style ("soft daylight, muted tones, shallow depth of field") in the first call: it is remembered for the canvas, and later calls without one reuse it (calls running at the same time each need it). An empty style forgets it.
+Describe the subject in prompt (what is shown, setting, light). framesmith adds the slot's shape, the design's colours, the style, "no text, no logos", and a line against generic AI gloss and clutter. For a set that looks like one family, pass a style ("soft daylight, muted tones, shallow depth of field") in the first call: it is remembered for the canvas, and later calls without one reuse it (calls running at the same time each need it). An empty style forgets it.
 
 A picture usually takes 30 to 40 seconds, and several can be made at once. Some clients cut long calls short (Codex after 60 s unless tool_timeout_sec is raised). It is saved compressed, about 30 to 200 KB. Returns { nodeId (the image node), width, height, bytes, provider, model, prompt (as sent), style?, replaced? }, not the picture: look at it with screenshot.
 
