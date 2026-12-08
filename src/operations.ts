@@ -1,3 +1,4 @@
+import { holdsMarker, MARKER_REFUSED } from './assets.js';
 import type { Canvas, SceneNode } from './types.js';
 import { insertNode, updateNode, deleteNode, copyNode, moveNode, replaceNode, findNode } from './scene-graph.js';
 
@@ -107,6 +108,10 @@ export function splitOperations(operationsStr: string): string[] {
 
 export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?: Canvas): OperationResult[] {
   const lines = splitOperations(operationsStr);
+  // Before anything runs: a script that deletes a node and puts it back from what
+  // read_nodes showed would lose the picture.
+  if (lines.some(putsBackMarker)) return [{ ok: false, error: MARKER_REFUSED }];
+
   const bindings = new Map<string, string>();
   bindings.set('document', root.id);
 
@@ -123,6 +128,14 @@ export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?:
   }
 
   return results;
+}
+
+function putsBackMarker(line: string): boolean {
+  try {
+    return holdsMarker(parseJsonArg(line));
+  } catch {
+    return false; // it fails when it runs, with its own message
+  }
 }
 
 function resolveId(ref: string, bindings: Map<string, string>): string {

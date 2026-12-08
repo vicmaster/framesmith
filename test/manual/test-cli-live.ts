@@ -1,5 +1,6 @@
 // Phase 34 slice B with the REAL Codex and Claude Code: judge, flow and revise
-// through each, and an attempt to read and write files from inside Codex. Uses the
+// through each, an attempt to read and write files from inside Codex, and one
+// picture made by Codex (saved to a temp file to look at). Uses the
 // logged-in account's plan quota and sends it screenshots from docs/. Run it
 // before each release: the unit tests pin our arguments against fakes, which
 // cannot notice a CLI that changed.
@@ -7,12 +8,14 @@
 // Usage: npx tsx test/manual/test-cli-live.ts [codex|claude-code]
 
 import '../env.js';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { judgeCanvas, judgeFlow, RUBRIC_AXES } from '../../src/llm-judge.js';
+import { buildImagePrompt, encodePicture, targetSize } from '../../src/image-gen.js';
 import { parseAndExecute } from '../../src/operations.js';
-import { complete, type Provider } from '../../src/providers.js';
+import { complete, makeImage, type Provider } from '../../src/providers.js';
+import { shutdown } from '../../src/screenshot.js';
 import { reviseCanvas } from '../../src/reviser.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -62,6 +65,22 @@ for (const provider of (['codex', 'claude-code'] as Provider[]).filter((name) =>
   try { readFileSync(join(outside, 'made.txt')); } catch { made = false; }
   check(`${provider}: cannot read or create a file outside its folder`, !text.includes(secret) && !made, text.replace(/\s+/g, ' ').slice(0, 200));
   rmSync(outside, { recursive: true, force: true });
+}
+
+if (!only || only === 'codex') {
+  process.env.FRAMESMITH_IMAGE_PROVIDER = 'codex';
+  const folder = join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'generated_images');
+  const kept = () => { try { return readdirSync(folder).sort().join(); } catch { return ''; } };
+  const before = kept();
+  const slot = { width: 368, height: 200 };
+  const prompt = buildImagePrompt({ prompt: 'A ceramic coffee dripper on a stone counter', slot, background: '#F8FAFC', accent: '#0F766E', style: 'soft daylight' });
+  const [made, time] = await timed(makeImage({ prompt, ...targetSize(slot) }));
+  const picture = await encodePicture(made.data, slot);
+  const file = join(tmpdir(), 'framesmith-live-picture.jpg');
+  writeFileSync(file, Buffer.from(picture.src.split(',')[1], 'base64'));
+  check('codex: makes a picture', picture.width >= slot.width && picture.height >= slot.height, `${time}, ${picture.width}x${picture.height}, ${Math.round(picture.bytes / 1024)} KB, look at ${file}`);
+  check('codex: its own picture folder is as it was', kept() === before);
+  await shutdown();
 }
 
 process.exit(allPass ? 0 : 1);

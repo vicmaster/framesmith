@@ -552,6 +552,23 @@ export interface Provenance {
   at: string;
 }
 
+/** Phase 34 slice C — how a generated picture was made, on
+ * `Canvas.metadata.images` by image node id. */
+export interface GeneratedImage {
+  provider: string;
+  model: string;
+  /** What was sent: the agent's prompt plus the slot's shape, colours and style. */
+  prompt: string;
+  style?: string;
+  width: number;
+  height: number;
+  bytes: number;
+  /** Of the `src` as saved, so a picture put there later is not taken for ours. */
+  hash: string;
+  /** ISO-8601 timestamp. */
+  at: string;
+}
+
 /** Phase 13 — rubric critique verdict stamped on `Canvas.metadata.critique`.
  * Distinct from `provenance` (what *produced* the canvas); this is *how good* it
  * is. The full rubric lives here; the build log keeps only a compact summary. */
@@ -628,6 +645,10 @@ export interface Canvas {
     provenance?: Provenance;
     /** Phase 13 — latest rubric critique verdict (LLM judge). */
     critique?: CritiqueVerdict;
+    /** Phase 34 slice C — generated pictures by image node id, and the style
+     * the last one was made in. */
+    images?: Record<string, GeneratedImage>;
+    imageStyle?: string;
     /** Phase 21 — point-and-tell comments from the viewer. */
     feedback?: FeedbackEntry[];
     /** Phase 24 slice A — marks this canvas as a STATE VARIANT (empty /

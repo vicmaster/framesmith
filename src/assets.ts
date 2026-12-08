@@ -98,3 +98,32 @@ export function rehydrateAssets(rootDir: string, canvas: Canvas): Canvas {
     }
   });
 }
+
+// Phase 34 slice C — what an agent sees instead of a long inline image. A picture
+// is tens of thousands of characters that say nothing to it.
+
+/** Shorter ones (a hand-written SVG) stay readable and editable. */
+const READABLE_SRC = 500;
+const MARKER = /^<inline [^<>]*>$/;
+/** The properties that hold a picture: an image node's, and a list row's avatar. */
+const isPictureKey = (key: string) => key === 'src' || key === 'image';
+
+/** An inline image as a short marker; any other source as it is. */
+export function describeSrc(src: string): string {
+  if (src.length <= READABLE_SRC || !src.startsWith('data:')) return src;
+  const [, mime, base64, payload] = DATA_URI_RE.exec(src) ?? [undefined, 'image', undefined, src];
+  const bytes = base64 ? Buffer.byteLength(payload, 'base64') : payload.length;
+  return `<inline ${mime.replace(/[<>]/g, '')}, ${Math.max(1, Math.round(bytes / 1024))} KB>`;
+}
+
+/** JSON.stringify replacer: inline images as markers wherever they sit. */
+export const inlineImagesAsMarkers = (key: string, value: unknown): unknown =>
+  (isPictureKey(key) && typeof value === 'string' ? describeSrc(value) : value);
+
+export const MARKER_REFUSED = '"<inline …>" is only how read_nodes shows a picture, not the picture itself. Nothing was changed. Leave that property out to keep the picture: U() changes the others, M() moves the node and C() copies it.';
+
+/** Whether any picture in some properties, at any depth, is a marker. */
+export function holdsMarker(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  return Object.entries(value).some(([key, inner]) => (isPictureKey(key) && typeof inner === 'string' && MARKER.test(inner.trim())) || holdsMarker(inner));
+}

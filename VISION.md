@@ -358,7 +358,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-13-SPEC.md`](docs/specs/PHASE-
 
 ### Phase 14 — Ecosystem (v1.4)
 - [x] Web-based canvas viewer (read-only UI to browse designs)
-- [ ] Image generation integration (placeholder images via AI) — planned as Phase 34 slice C
+- [x] Image generation integration (placeholder images via AI) — Phase 34 slice C, `generate_image`
 - [ ] HTTP transport for remote access
 - [ ] VS Code extension (preview pane)
 - [ ] Import from Figma (partial)
@@ -617,7 +617,7 @@ The vision critique needs an API key, so people who already pay for an AI plan a
 - [x] Slice A — one provider layer: the judge, flow judge and reviser share a single call, so a new provider is one entry again; API-key requests byte-identical; cancelling a critique stops the model call; `canvas_revise` tries each pass on a copy, so an unjudged edit never reaches the canvas
 - [x] Follow-up — `canvas_revise`, `canvas_evaluate` mode `llm` and `set_fonts` saved the copy they had read before a long wait, so a viewer comment or a git pull during it was overwritten and a canvas deleted during it came back. Every save after a wait now reads the canvas again first, and a guard test fails on a tool that does not
 - [x] Slice B — critique through a CLI: Codex and Claude Code built in, any other through a custom command, run isolated and time-limited; nothing runs on a plan until the user has chosen it, and `ai_provider` shows and saves that choice
-- [ ] Slice C — image generation: `generate_image` fills an image slot to suit the design, compressed before it is saved, and `ai_provider` lets the user choose who makes the images (closes the Phase 14 item)
+- [x] Slice C — image generation: `generate_image` fills an image slot to suit the design, compressed before it is saved; `ai_provider` lets the user choose who makes the images, and nothing is spent before that; agents read a short marker instead of picture data; an image's corner radius now clips the picture (closes the Phase 14 item)
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-34-SPEC.md`](docs/specs/PHASE-34-SPEC.md). Deliberately out of scope: MCP sampling (deprecated), a built-in Gemini provider, built-in CLIs on Windows, and image editing._
 

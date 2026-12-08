@@ -791,6 +791,7 @@ function buildStyles(node: SceneNode, rc: RenderCtx): string {
   }
   if (node.opacity !== undefined) s.push(`opacity: ${node.opacity}`);
   if (node.overflow) s.push(`overflow: ${node.overflow}`);
+  else if (node.type === 'image' && node.cornerRadius !== undefined) s.push('overflow: hidden'); // the <img> inside has square corners
   if (node.textOverflow === 'ellipsis') {
     // min-width 0 lets flex rows shrink the text below content size so the
     // ellipsis actually engages; max-width caps it in stretch-less columns.

@@ -128,11 +128,11 @@ for (const [value, problem] of [
   ['[""]', 'not an executable'], ['nowhere', 'not an executable'], [plain, 'not an executable'], [box, 'not an executable'], [`${custom} --flag`, 'not an executable'],
 ] as const) {
   setup({ FRAMESMITH_LLM_COMMAND: value });
-  const said = providers.command.problem() ?? 'no problem';
+  const said = providers.command.problem('critique') ?? 'no problem';
   check(`command ${JSON.stringify(value.replace(box, ''))}: ${problem}`, said.includes(problem), said);
 }
 setup();
-check('command: a path with spaces is one executable', providers.command.problem() === undefined, providers.command.problem());
+check('command: a path with spaces is one executable', providers.command.problem('critique') === undefined, providers.command.problem('critique'));
 
 // ---- Finding the built-in ones (FR-B3) ----
 const linked = join(box, 'linked');
@@ -151,19 +151,19 @@ for (const [what, PATH, found] of [
   ['nowhere', join(box, 'empty'), false], ['with an empty PATH', '', false],
 ] as const) {
   setup({ PATH });
-  check(`codex ${what}: ${found ? 'found' : 'not found'}`, (providers.codex.problem() === undefined) === found, providers.codex.problem());
+  check(`codex ${what}: ${found ? 'found' : 'not found'}`, (providers.codex.problem('critique') === undefined) === found, providers.codex.problem('critique'));
 }
 {
   const dir = join(box, 'odd');
   mkdirSync(join(dir, 'codex'), { recursive: true });
   writeFileSync(join(dir, 'claude'), '');
   setup({ PATH: dir });
-  check('a folder named codex is not codex', !!providers.codex.problem());
-  check('a file that cannot run is not claude', !!providers['claude-code'].problem());
+  check('a folder named codex is not codex', !!providers.codex.problem('critique'));
+  check('a file that cannot run is not claude', !!providers['claude-code'].problem('critique'));
   const home = process.cwd();
   process.chdir(bin);
   setup({ PATH: '.::' });
-  check('a relative PATH folder is not searched', !!providers.codex.problem());
+  check('a relative PATH folder is not searched', !!providers.codex.problem('critique'));
   process.chdir(home);
 }
 
@@ -323,7 +323,7 @@ for (const provider of CLIS) {
   const file = join(box, 'one-call.mts');
   writeFileSync(file, `
     import { completeWithCommand } from ${JSON.stringify(resolve('src/cli-provider.ts'))};
-    await completeWithCommand({ system: '', user: '', images: [], maxTokens: 1, json: false });
+    await completeWithCommand({ system: '', user: '', images: [], maxTokens: 1, json: false }, 'FRAMESMITH_LLM_COMMAND');
     process.stdout.write('answered');`);
   const host = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), file], { stdio: ['ignore', 'pipe', 'inherit'] });
   const ended = new Promise<number>((done) => host.on('close', () => done(Date.now())));
@@ -339,7 +339,7 @@ for (const how of ['exit', 'SIGTERM'] as const) {
     import { completeWithCommand } from ${JSON.stringify(resolve('src/cli-provider.ts'))};
     process.on('SIGTERM', () => process.exit(0));
     process.stdin.on('data', () => process.exit(0));
-    completeWithCommand({ system: '', user: '', images: [], maxTokens: 1, json: false });`;
+    completeWithCommand({ system: '', user: '', images: [], maxTokens: 1, json: false }, 'FRAMESMITH_LLM_COMMAND');`;
   const file = join(box, 'host.mts');
   writeFileSync(file, script);
   const host = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), file], { stdio: ['pipe', 'ignore', 'inherit'] });
