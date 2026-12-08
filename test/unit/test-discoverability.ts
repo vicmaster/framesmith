@@ -353,17 +353,23 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 {
   const { providers, PROVIDER_NAMES } = await import('../../src/providers.js');
   expect('LLM providers found', PROVIDER_NAMES.length >= 5, PROVIDER_NAMES.join(', '));
-  const variables = PROVIDER_NAMES.flatMap((name) => providers[name].env ?? []);
+  const variables = PROVIDER_NAMES.flatMap((name) => [...(providers[name].key ? [providers[name].key] : []), ...Object.values(providers[name].chosenBy ?? {})]);
   const instructions = /const INSTRUCTIONS = `([\s\S]*?)`;/.exec(indexSrc)?.[1] ?? '';
   const gotchas = /const GOTCHAS = \[([\s\S]*?)\n\];/.exec(indexSrc)?.[1] ?? '';
   for (const [file, text, quoted] of [['ai_provider docstring', indexSrc, (n: string) => `"${n}"`], ['GUIDELINES', guidelines, (n: string) => `\`${n}\``], ['README', readme, (n: string) => `\`${n}\``]] as const) {
-    const unnamed = PROVIDER_NAMES.filter((name) => !text.includes(quoted(name)) && !(file === 'GUIDELINES' && providers[name].envIs === 'key'));
+    const unnamed = PROVIDER_NAMES.filter((name) => !text.includes(quoted(name)) && !(file === 'GUIDELINES' && !!providers[name].key));
     expect(`every provider name in ${file}`, unnamed.length === 0, unnamed.join(', '));
     const missing = variables.filter((variable) => !text.includes(variable));
     expect(`every provider variable in ${file}`, missing.length === 0, missing.join(', '));
   }
   expect('INSTRUCTIONS point at ai_provider', instructions.includes('ai_provider'));
   expect('GOTCHAS say to ask the user before choosing', /ASK THE USER[^\n]*ai_provider/.test(gotchas));
+  const { IMAGE_PROVIDER_NAMES } = await import('../../src/providers.js');
+  const docstring = /'generate_image',\s*`([\s\S]*?)`,/.exec(indexSrc)?.[1] ?? '';
+  expect('generate_image names everyone who can make images', docstring !== '' && IMAGE_PROVIDER_NAMES.every((name) => docstring.includes(`"${name}"`)), IMAGE_PROVIDER_NAMES.join(', '));
+  expect('generate_image says it costs the user, to ask, and that pictures are stand-ins', /SPENDS THE USER/.test(docstring) && /ASK THE USER/.test(docstring) && /stand-in/.test(docstring));
+  expect('INSTRUCTIONS, GOTCHAS and GUIDELINES point at generate_image', [instructions, gotchas, guidelines].every((text) => text.includes('generate_image')));
+  expect('the marker is explained where agents meet it', [gotchas, guidelines, readme].every((text) => text.includes('<inline image/jpeg')));
   for (const [file, text] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
     expect(`${file} no longer ties the critique to an API key`, !/when an (LLM )?API key is|without a key|keyless/i.test(text));
   }

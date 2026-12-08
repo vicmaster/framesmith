@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runReviseLoop } from '../../src/critique.js';
 import { judgeCanvas, type LLMJudgeResult } from '../../src/llm-judge.js';
-import { complete, decidedByEnv, ignoredSetting, LLMJudgeUnavailableError, PROVIDER_NAMES, providers, providerStatus, resolveProvider, saveChoice, type Provider } from '../../src/providers.js';
+import { complete, decidedByEnv, ignoredSetting, LLMJudgeUnavailableError, makeImage, PROVIDER_NAMES, providers, providersFor, providerStatus, refusal, resolveProvider, saveChoices, type Job, type Provider } from '../../src/providers.js';
 import { createCanvas, getCanvas } from '../../src/scene-graph.js';
 import { fakeRuns, installFake, nodeOnlyPath } from '../fake-cli.js';
 
@@ -36,6 +36,7 @@ for (const name of ['codex', 'claude']) installFake(paths.both, name);
 const critic = installFake(join(box, 'tools'), 'critic');
 
 interface State {
+  job?: Job;
   call?: Provider;
   named?: string;
   command?: string;
@@ -43,10 +44,19 @@ interface State {
   anthropic?: string;
   openai?: string;
   installed: keyof typeof paths;
+  /** Set the other job up, with a command of its own. */
+  other?: boolean;
 }
 let savedNow: string | undefined;
 function enter(state: State) {
-  const env = { FRAMESMITH_LLM_PROVIDER: state.named, FRAMESMITH_LLM_COMMAND: state.command, ANTHROPIC_API_KEY: state.anthropic, OPENAI_API_KEY: state.openai };
+  const mine = state.job === 'images' ? 'IMAGE' : 'LLM';
+  const other = state.job === 'images' ? 'LLM' : 'IMAGE';
+  // The other job is set up differently each time it matters, so a leak shows.
+  const env = {
+    [`FRAMESMITH_${mine}_PROVIDER`]: state.named, [`FRAMESMITH_${mine}_COMMAND`]: state.command,
+    [`FRAMESMITH_${other}_PROVIDER`]: state.other ? 'command' : undefined, [`FRAMESMITH_${other}_COMMAND`]: state.other ? critic : undefined,
+    ANTHROPIC_API_KEY: state.anthropic, OPENAI_API_KEY: state.openai,
+  };
   for (const [name, value] of Object.entries(env)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
   process.env.PATH = paths[state.installed] === node ? node : `${paths[state.installed]}:${node}`;
   if (state.saved === savedNow && savedNow !== undefined) return;
@@ -54,64 +64,77 @@ function enter(state: State) {
   if (state.saved !== undefined) { mkdirSync(home); writeFileSync(file, state.saved); }
   savedNow = state.saved;
 }
-const outcome = (call?: Provider) => {
-  try { return resolveProvider(call); } catch (err) { return err instanceof LLMJudgeUnavailableError ? null : `threw ${err}`; }
+const outcome = (job: Job, call?: Provider) => {
+  try { return resolveProvider(job, call); } catch (err) { return err instanceof LLMJudgeUnavailableError ? null : `threw ${err}`; }
 };
 
-// ---- Every combination against the rules (FR-B8) ----
+// ---- Every combination against the rules (FR-B8, C0) ----
 const choice = (critique: unknown) => JSON.stringify({ critique });
-const SAVED = [undefined, '{}', choice(null), choice('none'), ...PROVIDER_NAMES.map(choice), choice('gemini'), choice({ name: 'codex' }), choice(''), '{"critique":', '[]', 'null', ''];
-const UNUSABLE = [choice('gemini'), choice({ name: 'codex' }), choice(''), '{"critique":', '[]', 'null', ''];
+const BROKEN = ['{"critique":', '[]', 'null', ''];
+const VALUES = [null, 'none', ...PROVIDER_NAMES, 'gemini', { name: 'codex' }, ''] as const;
 
 /** The rules again, as a list of steps: the first that applies decides. */
-function expected({ call, named, command, saved, anthropic, openai, installed }: State): Provider | null {
+function expected(job: Job, { call, named, command, anthropic, openai, installed }: State, saved: unknown, broken: boolean): Provider | null {
   const isProgram = (p: Provider) => p === 'codex' || p === 'claude-code' || p === 'command';
+  const able: Provider[] = job === 'images' ? ['openai', 'codex', 'command'] : [...PROVIDER_NAMES];
   const runs: Record<Provider, boolean> = {
     anthropic: !!anthropic, openai: !!openai,
     codex: installed !== 'neither', 'claude-code': installed === 'both', command: command === critic,
   };
-  const savedName = saved !== undefined && !UNUSABLE.includes(saved) ? (JSON.parse(saved).critique as Provider | 'none' | null | undefined) : undefined;
-  if (call && !isProgram(call)) return call;
-  if (call) return (named === call || savedName === call || (call === 'command' && !!command?.trim())) && runs[call] ? call : null;
-  const byName = PROVIDER_NAMES.find((p) => p === named);
-  if (byName) return !isProgram(byName) || runs[byName] ? byName : null;
+  const picked = able.find((p) => p === saved);
+  const unusable = broken || (saved !== undefined && saved !== null && saved !== 'none' && !picked);
+  const byName = able.find((p) => p === named);
+  const asksFirst = (p: Provider) => job === 'images' || isProgram(p);
+
+  if (call && !asksFirst(call)) return call;
+  if (call) return able.includes(call) && (byName === call || picked === call || (call === 'command' && !!command?.trim())) && runs[call] ? call : null;
+  if (job === 'images' && named?.trim() && !byName) return null;
+  if (byName) return !asksFirst(byName) || runs[byName] ? byName : null;
   if (command?.trim()) return runs.command ? 'command' : null;
-  if (saved !== undefined && UNUSABLE.includes(saved)) return null;
-  if (savedName === 'none') return null;
-  if (savedName) return runs[savedName] ? savedName : null;
+  if (unusable || saved === 'none') return null;
+  if (picked) return runs[picked] ? picked : null;
+  if (job === 'images') return null;
   return anthropic ? 'anthropic' : openai ? 'openai' : null;
 }
-{
+for (const job of ['critique', 'images'] as const) {
   const wrong: string[] = [];
   const seen: Record<string, number> = {};
   let total = 0;
-  for (const saved of SAVED)
+  const otherJob = job === 'images' ? 'critique' : 'images';
+  // The other job's saved choice sits in the same file and must not matter.
+  const files = [
+    { text: undefined, saved: undefined, broken: false }, { text: '{}', saved: undefined, broken: false },
+    ...VALUES.map((saved) => ({ text: JSON.stringify({ [otherJob]: 'command', [job]: saved }), saved, broken: false })),
+    { text: JSON.stringify({ [otherJob]: 'codex' }), saved: undefined, broken: false },
+    ...BROKEN.map((text) => ({ text, saved: undefined, broken: true })),
+  ];
+  for (const { text, saved, broken } of files)
     for (const call of [undefined, ...PROVIDER_NAMES])
       for (const named of [undefined, '', 'claude', 'Codex', 'toString', ...PROVIDER_NAMES])
         for (const command of [undefined, '', ' ', critic, './broken'])
-          for (const anthropic of [undefined, '', 'k'])
-            for (const openai of [undefined, 'k'])
-              for (const installed of ['neither', 'codex', 'both'] as const) {
-                const state = { call, named, command, saved, anthropic, openai, installed };
+          for (const [anthropic, openai] of [[undefined, undefined], ['', 'k'], ['k', undefined], ['k', 'k']])
+            for (const installed of ['neither', 'codex', 'both'] as const)
+              for (const other of [false, true]) {
+                const state = { job, call, named, command, saved: text, anthropic, openai, installed, other };
                 enter(state);
-                const want = expected(state);
-                const got = outcome(call);
+                const want = expected(job, state, saved, broken);
+                const got = outcome(job, call);
                 total++;
                 seen[String(got)] = (seen[String(got)] ?? 0) + 1;
                 if (got !== want) wrong.push(`${JSON.stringify(state)}: ${got}, not ${want}`);
                 if (!call) {
-                  const status = providerStatus();
+                  const status = providerStatus(job);
                   if ((status.problem ? null : status.active) !== want) wrong.push(`status ${JSON.stringify(state)}: ${JSON.stringify(status)}`);
                 }
               }
-  check(`${total} combinations follow the rules`, wrong.length === 0, `${wrong.length} wrong, first: ${wrong[0]}`);
-  check('every outcome was reached', [...PROVIDER_NAMES, 'null'].every((name) => seen[name] > 100), JSON.stringify(seen));
-  check('deciding never runs a program or writes a file', fakeRuns(log).length === 0);
+  check(`${job}: ${total} combinations follow the rules`, wrong.length === 0, `${wrong.length} wrong, first: ${wrong[0]}`);
+  check(`${job}: every outcome was reached, and no other`, Object.keys(seen).sort().join() === [...providersFor(job), 'null'].sort().join() && Object.values(seen).every((n) => n > 100), JSON.stringify(seen));
+  check(`${job}: deciding never runs a program or writes a file`, fakeRuns(log).length === 0);
 }
 
 // ---- What the agent is told (FR-B6, B8) ----
-const said = (call?: Provider) => {
-  try { return `resolved ${resolveProvider(call)}`; } catch (err) { return (err as Error).message; }
+const said = (call?: Provider, job: Job = 'critique') => {
+  try { return `resolved ${resolveProvider(job, call)}`; } catch (err) { return (err as Error).message; }
 };
 {
   enter({ installed: 'both' });
@@ -163,59 +186,105 @@ const said = (call?: Provider) => {
   check('an ignored setting is part of the message', said().includes('FRAMESMITH_LLM_PROVIDER is "Codex"') && said().includes('ignored'), said());
   for (const [named, silent] of [['Codex', false], ['claude', false], ['', true], ['  ', true], ['codex', true], [undefined, true]] as const) {
     enter({ installed: 'both', named, anthropic: 'k' });
-    check(`FRAMESMITH_LLM_PROVIDER ${JSON.stringify(named)}: ${silent ? 'nothing to say' : 'reported as ignored'}`, (ignoredSetting() === undefined) === silent && ('ignored' in providerStatus()) !== silent);
+    check(`FRAMESMITH_LLM_PROVIDER ${JSON.stringify(named)}: ${silent ? 'nothing to say' : 'reported as ignored'}`, (ignoredSetting() === undefined) === silent && ('ignored' in providerStatus('critique')) !== silent);
   }
+}
+
+// ---- The same for images (FR-C0) ----
+{
+  const images = (value: unknown) => JSON.stringify({ images: value });
+  enter({ job: 'images', installed: 'both', openai: 'k', anthropic: 'k' });
+  const ask = said(undefined, 'images');
+  check('images, a key set: it is offered, not used', ask.includes('"codex" (Codex) and "openai" (their OpenAI API key)') && ask.includes('ASK THE USER') && ask.includes('ai_provider({ images: "codex" })'), ask);
+  check('images: those that cannot make any are not offered', !ask.includes('anthropic') && !ask.includes('claude'), ask);
+  check('images: it says what they cost and what is sent', ask.includes('plan quota or API credit') && ask.includes('the prompt, not the design') && !ask.includes('screenshot'), ask);
+  enter({ job: 'images', installed: 'neither', anthropic: 'k' });
+  check('images, nothing can make them: what to set up', ['Codex', 'OPENAI_API_KEY', 'FRAMESMITH_IMAGE_COMMAND'].every((part) => said(undefined, 'images').includes(part)) && !said(undefined, 'images').includes('ANTHROPIC'), said(undefined, 'images'));
+  enter({ job: 'images', installed: 'both', saved: choice('codex') });
+  check('images: a choice for the critique is not one for images', said('codex', 'images').includes('"codex" is not a provider the user has chosen for images') && said('codex', 'images').includes('ASK THE USER'), said('codex', 'images'));
+  enter({ job: 'images', installed: 'both', openai: 'k', saved: images('codex') });
+  check('images: naming a key they did not choose', said('openai', 'images').includes('Images are made by codex (saved with ai_provider)') && said('openai', 'images').includes('ai_provider({ images: "openai" })'), said('openai', 'images'));
+  enter({ job: 'images', installed: 'both', named: 'claude-code', saved: images('codex') });
+  check('images: a setting that cannot make them stops, and says so', said(undefined, 'images').includes('FRAMESMITH_IMAGE_PROVIDER is "claude-code", which is not a provider that makes images (openai, codex, command)'), said(undefined, 'images'));
+  enter({ job: 'images', installed: 'both', saved: images('claude-code') });
+  check('images: a saved one that cannot make them', said(undefined, 'images').includes('"claude-code", which cannot make images. Ask the user') && !said(undefined, 'images').includes('Update'), said(undefined, 'images'));
+  enter({ job: 'images', installed: 'both', saved: images('gemini') });
+  check('images: a saved one from a newer version', said(undefined, 'images').includes('Update framesmith, or choose again'), said(undefined, 'images'));
+  enter({ job: 'images', installed: 'both', saved: images('none') });
+  check('images: after a no, nothing is offered', said(undefined, 'images').includes('turned image generation off') && said('codex', 'images').includes('turned image generation off'), said(undefined, 'images'));
+  enter({ job: 'images', installed: 'neither', saved: images('codex'), openai: 'k' });
+  check('images: a chosen one that is gone is reported, not replaced', said(undefined, 'images').startsWith('Images are set to codex (saved with ai_provider), but codex was not found'), said(undefined, 'images'));
+
+  enter({ installed: 'both', saved: JSON.stringify({ critique: 'claude-code', images: 'codex' }) });
+  check('critique on claude-code with images on codex', said() === 'resolved claude-code' && said(undefined, 'images') === 'resolved codex');
+  check('who can make images', providersFor('images').join() === 'openai,codex,command' && refusal('images', 'claude-code') === 'it cannot make images' && refusal('images', 'anthropic') === 'it cannot make images' && refusal('images', 'codex') === undefined && refusal('images', 'openai') === 'OPENAI_API_KEY is not set');
+
+  const original = providers.codex.draw;
+  let drawn = 0;
+  providers.codex.draw = async () => { drawn++; return { data: Buffer.from('x'), model: 'm' }; };
+  const made = await makeImage({ prompt: 'p', width: 1, height: 1 });
+  check('makeImage goes to the choice', drawn === 1 && made.provider === 'codex' && made.model === 'm');
+  const gone = await makeImage({ prompt: 'p', width: 1, height: 1, signal: AbortSignal.abort(new Error('gone')) }).catch((err: Error) => err.message);
+  check('makeImage: a cancelled call reaches nobody', gone === 'gone' && drawn === 1);
+  const abort = new AbortController();
+  providers.codex.draw = async () => { abort.abort(new Error('late')); return { data: Buffer.from('x'), model: 'm' }; };
+  check('makeImage: a picture that arrives after the cancel is dropped', (await makeImage({ prompt: 'p', width: 1, height: 1, signal: abort.signal }).catch((err: Error) => err.message)) === 'late');
+  providers.codex.draw = original;
 }
 
 // ---- What ai_provider reports (FR-B7) ----
 {
   enter({ installed: 'both', openai: 'k', saved: choice('codex') });
-  check('status: active, why, and the others', JSON.stringify(providerStatus()) === JSON.stringify({ active: 'codex', why: 'saved with ai_provider', alsoAvailable: ['openai', 'claude-code'] }), JSON.stringify(providerStatus()));
+  check('status: active, why, and the others', JSON.stringify(providerStatus('critique')) === JSON.stringify({ active: 'codex', why: 'saved with ai_provider', alsoAvailable: ['openai', 'claude-code'] }), JSON.stringify(providerStatus('critique')));
   enter({ installed: 'codex', openai: 'k' });
-  check('status: a key', JSON.stringify(providerStatus()) === JSON.stringify({ active: 'openai', why: 'OPENAI_API_KEY is set', alsoAvailable: ['codex'] }), JSON.stringify(providerStatus()));
+  check('status: a key', JSON.stringify(providerStatus('critique')) === JSON.stringify({ active: 'openai', why: 'OPENAI_API_KEY is set', alsoAvailable: ['codex'] }), JSON.stringify(providerStatus('critique')));
   enter({ installed: 'neither', saved: choice('codex') });
-  const gone = providerStatus();
+  const gone = providerStatus('critique');
   check('status: a chosen program that is gone', gone.active === 'codex' && !!gone.problem && gone.alsoAvailable.length === 0, JSON.stringify(gone));
   enter({ installed: 'codex', command: critic, saved: choice('codex') });
-  check('status: the command is the choice while it is set', providerStatus().active === 'command' && decidedByEnv() === 'FRAMESMITH_LLM_COMMAND is set', JSON.stringify(providerStatus()));
+  check('status: the command is the choice while it is set', providerStatus('critique').active === 'command' && decidedByEnv('critique') === 'FRAMESMITH_LLM_COMMAND is set', JSON.stringify(providerStatus('critique')));
   enter({ installed: 'codex', named: 'codex', command: critic });
-  check('status: the named one outranks the command', decidedByEnv() === 'FRAMESMITH_LLM_PROVIDER is "codex"');
+  check('status: the named one outranks the command', decidedByEnv('critique') === 'FRAMESMITH_LLM_PROVIDER is "codex"');
   enter({ installed: 'codex', saved: choice('codex') });
-  check('a saved choice is not the environment\'s', decidedByEnv() === undefined);
+  check('a saved choice is not the environment\'s', decidedByEnv('critique') === undefined);
 }
 
 // ---- The saved file (FR-B7) ----
 {
   const now = () => { savedNow = 'changed'; return readFileSync(file, 'utf-8'); };
   enter({ installed: 'both' });
-  saveChoice('codex');
+  saveChoices({ critique: 'codex' });
   check('save: makes the folder and the file', now() === '{\n  "critique": "codex"\n}\n' && said() === 'resolved codex', now());
-  saveChoice('claude-code');
+  saveChoices({ critique: 'claude-code' });
   check('save: another answer replaces it', said() === 'resolved claude-code');
   check('save: no temp file is left', readdirSync(home).join() === 'providers.json', readdirSync(home).join());
   writeFileSync(file, '{"critique":"claude-code","images":"codex"}');
   check('read: a change made by another server counts at once', said() === 'resolved claude-code');
-  saveChoice('none');
+  saveChoices({ critique: 'none' });
   check('save: keys it does not know are kept', JSON.stringify(JSON.parse(now())) === '{"critique":"none","images":"codex"}', now());
-  saveChoice(null);
+  saveChoices({ critique: 'codex', images: null });
+  check('save: both at once', JSON.stringify(JSON.parse(now())) === '{"critique":"codex"}', now());
+  saveChoices({ images: 'codex' });
+  check('save: one leaves the other', JSON.stringify(JSON.parse(now())) === '{"critique":"codex","images":"codex"}', now());
+  saveChoices({ critique: null });
   check('clear: only the choice goes', JSON.stringify(JSON.parse(now())) === '{"images":"codex"}' && said().includes('ASK THE USER'), now());
   rmSync(file);
   mkdirSync(join(file, 'in-the-way'), { recursive: true });
   let failure = '';
-  try { saveChoice('codex'); } catch (err) { failure = (err as Error).message; }
+  try { saveChoices({ critique: 'codex' }); } catch (err) { failure = (err as Error).message; }
   check('save: one that fails says so and leaves no temp file', !!failure && readdirSync(home).join() === 'providers.json', `${failure} ${readdirSync(home).join()}`);
   rmSync(file, { recursive: true });
   for (const broken of ['{"critique":', '[]', 'null']) {
     writeFileSync(file, broken);
-    saveChoice('codex');
+    saveChoices({ critique: 'codex' });
     check(`save: replaces ${broken}`, JSON.stringify(JSON.parse(now())) === '{"critique":"codex"}' && said() === 'resolved codex');
   }
 }
 
 // ---- A choice that changes during a loop, with a key set (FR-B8) ----
-for (const [what, change] of [['cleared', () => saveChoice(null)], ['changed', () => saveChoice('claude-code')], ['turned off', () => saveChoice('none')], ['kept', () => {}]] as const) {
+for (const [what, change] of [['cleared', () => saveChoices({ critique: null })], ['changed', () => saveChoices({ critique: 'claude-code' })], ['turned off', () => saveChoices({ critique: 'none' })], ['kept', () => {}]] as const) {
   enter({ installed: 'both', anthropic: 'k' });
-  saveChoice('codex');
+  saveChoices({ critique: 'codex' });
   savedNow = 'changed';
   const asked: string[] = [];
   const originals = PROVIDER_NAMES.map((name) => [name, providers[name].complete] as const);
@@ -227,7 +296,7 @@ for (const [what, change] of [['cleared', () => saveChoice(null)], ['changed', (
     };
   }
   const canvas = createCanvas('loop');
-  const judge = resolveProvider();
+  const judge = resolveProvider('critique');
   const result = await runReviseLoop({ maxIter: 2 }, {
     read: () => getCanvas(canvas.id),
     render: async () => 'YWJj',

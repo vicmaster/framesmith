@@ -4,8 +4,8 @@
 // as FAKE_CLI_MODE says. Output and exit codes follow what codex 0.160.1 and
 // claude 2.1.337 did when run for real, logged in and logged out.
 const { spawn } = require('node:child_process');
-const { appendFileSync, readdirSync, readFileSync, writeFileSync } = require('node:fs');
-const { basename } = require('node:path');
+const { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } = require('node:fs');
+const { basename, join } = require('node:path');
 
 const name = basename(process.argv[1]);
 const args = process.argv.slice(2);
@@ -42,6 +42,35 @@ function raw() {
   process.exitCode = code;
 }
 
+// Image jobs. FAKE_CLI_PICTURE is the file to "generate" (none when unset) and
+// FAKE_CLI_THREAD the run's id. Codex names the wrong path on purpose: the reply
+// must not be trusted.
+function draw(input) {
+  const picture = process.env.FAKE_CLI_PICTURE;
+  if (name !== 'codex') {
+    if (mode === 'error') say(answer, true);
+    else if (picture) writeFileSync(JSON.parse(input).out, readFileSync(picture));
+    return;
+  }
+  const thread = process.env.FAKE_CLI_THREAD || '01a255a1-b890-78d3-b369-e1a8fcb049b3';
+  const line = (event) => process.stdout.write(`${JSON.stringify(event)}\n`);
+  line({ type: 'thread.started', thread_id: thread });
+  line({ type: 'turn.started' });
+  if (picture) {
+    const folder = join(process.env.CODEX_HOME, 'generated_images', thread);
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, `exec-${process.pid}.png`), readFileSync(picture));
+  }
+  if (mode === 'error') {
+    line({ type: 'error', message: 'Reconnecting... 5/5 (unexpected status)' });
+    line({ type: 'turn.failed', error: { message: answer } });
+    process.exitCode = 1;
+    return;
+  }
+  line({ type: 'item.completed', item: { id: 'item_0', type: 'agent_message', text: answer || 'DONE. Saved to /tmp/not-here.png' } });
+  line({ type: 'turn.completed', usage: {} });
+}
+
 if (mode === 'deaf') {
   log({ name });
   process.exit(3);
@@ -58,7 +87,13 @@ process.stdin.setEncoding('utf-8').on('data', (d) => { input += d; }).on('end', 
     path: process.env.PATH,
   });
 
-  if (mode === 'answer') say(answer);
+  // While the file FAKE_CLI_GATE exists, the answer waits: time for a test to act.
+  const gate = process.env.FAKE_CLI_GATE;
+  if (gate) while (existsSync(gate)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+
+  const drawing = args.includes('--json') || (name !== 'codex' && name !== 'claude' && 'out' in JSON.parse(input));
+  if (drawing && (mode === 'answer' || mode === 'error')) draw(input);
+  else if (mode === 'answer') say(answer);
   else if (mode === 'error') say(answer, true);
   else if (mode === 'raw') raw();
   else if (mode === 'crash') process.kill(process.pid, 'SIGTERM');

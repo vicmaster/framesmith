@@ -77,7 +77,7 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
 
 // ---- 6. which API key is used: unchanged since before Phase 34 -------------
 // The whole order, with programs and saved choices, is in test-providers.ts.
-const pick = () => { try { return resolveProvider(); } catch { return null; } };
+const pick = () => { try { return resolveProvider('critique'); } catch { return null; } };
 {
   const saved = { f: process.env.FRAMESMITH_LLM_PROVIDER, a: process.env.ANTHROPIC_API_KEY, o: process.env.OPENAI_API_KEY };
   delete process.env.FRAMESMITH_LLM_PROVIDER; delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENAI_API_KEY;

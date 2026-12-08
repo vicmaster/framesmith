@@ -1,21 +1,20 @@
-// Phase 34 slice B — critique through a program on the user's machine: Codex,
-// Claude Code, or a command of their own. This file finds the program, runs it
-// alone in a temp folder, stops it, and reads its answer. Which provider is used,
+// Phase 34 — critique (slice B) and images (slice C) through a program on the
+// user's machine: Codex, Claude Code, or a command of their own. This file finds
+// the program, runs it alone in a temp folder, stops it, and reads its answer. Which provider is used,
 // and whether the user agreed to it, is decided in `providers.ts`.
 
 import { spawn } from 'node:child_process';
 import { accessSync, constants, realpathSync, rmSync, statSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, mkdtemp, readdir, readFile, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import { basename, delimiter, isAbsolute, join } from 'node:path';
 import { stripVTControlCharacters } from 'node:util';
-import type { Completion, CompletionRequest } from './providers.js';
-
-export const COMMAND_ENV = 'FRAMESMITH_LLM_COMMAND';
+import type { Completion, CompletionRequest, ImageRequest, MadeImage } from './providers.js';
 
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 2 ** 31 - 1; // a longer setTimeout fires at once
 const MAX_OUTPUT_BYTES = 10_000_000;
+const MAX_PICTURE_BYTES = 50_000_000;
 const MAX_REASON = 300;
 const WINDOWS = process.platform === 'win32';
 
@@ -52,31 +51,31 @@ export function programProblem(name: string): string | undefined {
 
 type Command = { program: string; args: string[] };
 
-/** FRAMESMITH_LLM_COMMAND: one executable, or a JSON array of it and its arguments. */
-function parseCommand(): Command | { problem: string } {
-  const value = process.env[COMMAND_ENV]?.trim();
-  if (!value) return { problem: `${COMMAND_ENV} is not set` };
+/** The command in `variable`: one executable, or a JSON array of it and its arguments. */
+function parseCommand(variable: string): Command | { problem: string } {
+  const value = process.env[variable]?.trim();
+  if (!value) return { problem: `${variable} is not set` };
 
   let parts: unknown = [value];
   if (value.startsWith('[')) {
     try { parts = JSON.parse(value); } catch { parts = undefined; }
   }
   if (!Array.isArray(parts) || !parts.length || !parts.every((part) => typeof part === 'string')) {
-    return { problem: `${COMMAND_ENV} starts with "[" but is not a JSON array of strings` };
+    return { problem: `${variable} starts with "[" but is not a JSON array of strings` };
   }
 
   const [name, ...args] = parts as string[];
   if (!isAbsolute(name) && /[\\/]/.test(name)) {
-    return { problem: `${COMMAND_ENV} needs an absolute path or a name on PATH, not "${name}"` };
+    return { problem: `${variable} needs an absolute path or a name on PATH, not "${name}"` };
   }
   const program = isAbsolute(name) ? name : name && findProgram(name);
-  if (!program || !isExecutable(program)) return { problem: `${COMMAND_ENV}: "${name}" is not an executable file` };
+  if (!program || !isExecutable(program)) return { problem: `${variable}: "${name}" is not an executable file` };
 
   return { program, args };
 }
 
-export function commandProblem(): string | undefined {
-  const command = parseCommand();
+export function commandProblem(variable: string): string | undefined {
+  const command = parseCommand(variable);
   return 'problem' in command ? command.problem : undefined;
 }
 
@@ -191,6 +190,14 @@ function failed(label: string, output: Output, reason?: string): Error {
   return new Error(`${label} failed: ${(said || output.failure || 'no reason given').slice(0, MAX_REASON)}`);
 }
 
+/** A picture a program wrote, or undefined when there is none. */
+async function readPicture(label: string, path: string): Promise<Buffer | undefined> {
+  const file = await lstat(path).catch(() => undefined);
+  if (!file?.isFile() || !file.size) return undefined;
+  if (file.size > MAX_PICTURE_BYTES) throw new Error(`${label} made a picture over ${MAX_PICTURE_BYTES / 1e6} MB.`);
+  return readFile(path).catch((err: NodeJS.ErrnoException) => { throw new Error(`${label} made a picture that cannot be read (${err.code}).`); });
+}
+
 function answered(label: string, text: string): string {
   if (!text.trim()) throw new Error(`${label} returned no answer.`);
   return text;
@@ -204,6 +211,20 @@ function withScreenList({ user, images }: CompletionRequest): string {
   const list = images.map(({ name }, i) => `${i + 1}. ${name ?? ''}`).join('\n');
   return `The attached images are these screens, in order:\n${list}\n\n${user}`;
 }
+
+/** The events a program prints, one JSON object per line. */
+function jsonLines<T extends object>(stdout: string): T[] {
+  return stdout.split('\n').flatMap((line) => {
+    try {
+      const event = JSON.parse(line) as T | null;
+      return event && typeof event === 'object' ? [event] : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+const asText = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 // ---- The built-in CLIs ----
 
@@ -220,7 +241,15 @@ function builtIn(name: string): string {
   return program;
 }
 
-const CODEX_OFF = ['shell_tool', 'unified_exec', 'apps', 'plugins', 'browser_use', 'computer_use', 'multi_agent', 'image_generation'];
+const CODEX_OFF = ['shell_tool', 'unified_exec', 'apps', 'plugins', 'browser_use', 'computer_use', 'multi_agent'];
+
+/** What every Codex run starts with: nothing saved, none of the user's setup, and
+ * every tool off that the job does not need. */
+const codexArgs = (off: string[]) => [
+  'exec', '--ephemeral', '--ignore-user-config', '--skip-git-repo-check', '-s', 'read-only',
+  ...off.flatMap((feature) => ['--disable', feature]),
+  '-c', 'web_search="disabled"',
+];
 
 export function completeWithCodex(req: CompletionRequest, keyVariables: string[]): Promise<Completion> {
   const label = 'Codex';
@@ -231,9 +260,7 @@ export function completeWithCodex(req: CompletionRequest, keyVariables: string[]
     const output = await run({
       label, program: builtIn('codex'), cwd, env: ownAccountEnv(keyVariables), signal: req.signal,
       args: [
-        'exec', '--ephemeral', '--ignore-user-config', '--skip-git-repo-check', '-s', 'read-only',
-        ...CODEX_OFF.flatMap((feature) => ['--disable', feature]),
-        '-c', 'web_search="disabled"',
+        ...codexArgs([...CODEX_OFF, 'image_generation']),
         ...(model ? ['-m', model] : []),
         ...files.flatMap((file) => ['-i', file]),
         '-o', answer,
@@ -249,19 +276,68 @@ export function completeWithCodex(req: CompletionRequest, keyVariables: string[]
   });
 }
 
-interface ClaudeEvent { type?: unknown; subtype?: unknown; model?: unknown; is_error?: unknown; result?: unknown; errors?: unknown }
-const asText = (value: unknown): string => (typeof value === 'string' ? value : '');
+interface CodexEvent { type?: unknown; thread_id?: unknown; message?: unknown; error?: { message?: unknown } | null; item?: { type?: unknown; text?: unknown } | null }
 
-function claudeEvents(stdout: string): ClaudeEvent[] {
-  return stdout.split('\n').flatMap((line) => {
-    try {
-      const event = JSON.parse(line) as ClaudeEvent | null;
-      return event && typeof event === 'object' ? [event] : [];
-    } catch {
-      return [];
+const THREAD_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** Take the picture of one Codex run out of the folder Codex keeps them in. Only
+ * plain files written since the run began are read or removed: the folder is the
+ * user's. */
+async function takeCodexPicture(label: string, thread: string, since: number): Promise<Buffer | undefined> {
+  if (!THREAD_ID.test(thread)) return undefined;
+  const folder = join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'generated_images', thread);
+  if (!(await lstat(folder).catch(() => undefined))?.isDirectory()) return undefined;
+
+  const made: { path: string; at: number; empty: boolean }[] = [];
+  for (const name of await readdir(folder).catch(() => [])) {
+    const path = join(folder, name);
+    const file = await lstat(path).catch(() => undefined);
+    if (file?.isFile() && file.mtimeMs >= since) made.push({ path, at: file.mtimeMs, empty: !file.size });
+  }
+  const newest = made.filter(({ empty }) => !empty).sort((a, b) => b.at - a.at)[0];
+
+  try {
+    return newest && await readPicture(label, newest.path);
+  } finally {
+    for (const { path } of made) await unlink(path).catch(() => { /* left for the user */ });
+    await rmdir(folder).catch(() => { /* not empty: something else is in it */ });
+  }
+}
+
+export function drawWithCodex(req: ImageRequest, keyVariables: string[]): Promise<MadeImage> {
+  const label = 'Codex';
+  const model = process.env.FRAMESMITH_LLM_CODEX_MODEL;
+
+  return inTempFolder([], async (_folder, cwd) => {
+    const since = Date.now() - 1000; // a file's time may be rounded down
+    const output = await run({
+      label, program: builtIn('codex'), cwd, env: ownAccountEnv(keyVariables), signal: req.signal,
+      args: [...codexArgs(CODEX_OFF), ...(model ? ['-m', model] : []), '--json', '-'],
+      input: `Use your image generation tool once to make exactly one picture, then reply DONE. Do nothing else.\n\nThe picture: ${req.prompt}`,
+    });
+    const events = jsonLines<CodexEvent>(output.stdout);
+    const started = events.find((event) => event.type === 'thread.started');
+    const data = await takeCodexPicture(label, asText(started?.thread_id), since);
+
+    // In this mode the reason for a failure is an event, not a line on stderr.
+    const failure = events.filter((event) => event.type === 'turn.failed').at(-1);
+    const lastError = events.filter((event) => event.type === 'error').at(-1);
+    if (output.failure || failure) throw failed(label, output, asText(failure?.error?.message) || asText(lastError?.message));
+    if (!data) {
+      const reply = events.filter((event) => event.item?.type === 'agent_message').at(-1);
+      throw noPicture(label, asText(reply?.item?.text));
     }
+    return { data, model: model || 'default' };
   });
 }
+
+function noPicture(label: string, said: string): Error {
+  const reason = said.replace(/\s+/g, ' ').trim().slice(0, MAX_REASON);
+  return new Error(`${label} made no picture${reason ? `: ${reason}` : '.'}`);
+}
+
+interface ClaudeEvent { type?: unknown; subtype?: unknown; model?: unknown; is_error?: unknown; result?: unknown; errors?: unknown }
+
 
 export function completeWithClaudeCode(req: CompletionRequest, keyVariables: string[]): Promise<Completion> {
   const label = 'Claude Code';
@@ -285,7 +361,7 @@ export function completeWithClaudeCode(req: CompletionRequest, keyVariables: str
       ],
       input: `${JSON.stringify({ type: 'user', message: { role: 'user', content } })}\n`,
     });
-    const events = claudeEvents(output.stdout);
+    const events = jsonLines<ClaudeEvent>(output.stdout);
     const result = events.filter((event) => event.type === 'result').at(-1);
     // It reports its failures in the result, with nothing on stderr.
     if (result?.is_error) {
@@ -301,8 +377,8 @@ export function completeWithClaudeCode(req: CompletionRequest, keyVariables: str
 
 // ---- The user's own command ----
 
-export function completeWithCommand(req: CompletionRequest): Promise<Completion> {
-  const command = parseCommand();
+export function completeWithCommand(req: CompletionRequest, variable: string): Promise<Completion> {
+  const command = parseCommand(variable);
   if ('problem' in command) return Promise.reject(new Error(`${command.problem}.`));
 
   const label = basename(command.program);
@@ -315,5 +391,24 @@ export function completeWithCommand(req: CompletionRequest): Promise<Completion>
     if (output.failure) throw failed(label, output);
 
     return { text: answered(label, output.stdout), model: label };
+  });
+}
+
+export function drawWithCommand(req: ImageRequest, variable: string): Promise<MadeImage> {
+  const command = parseCommand(variable);
+  if ('problem' in command) return Promise.reject(new Error(`${command.problem}.`));
+
+  const label = basename(command.program);
+  return inTempFolder([], async (_folder, cwd) => {
+    const out = join(cwd, 'picture.png');
+    const output = await run({
+      ...command, label, cwd, env: process.env, signal: req.signal,
+      input: JSON.stringify({ prompt: req.prompt, width: req.width, height: req.height, out }),
+    });
+    if (output.failure) throw failed(label, output);
+
+    const data = await readPicture(label, out);
+    if (!data) throw noPicture(label, `nothing was written to the "out" path it was given`);
+    return { data, model: label };
   });
 }

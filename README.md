@@ -57,7 +57,7 @@ Left to itself, an AI agent tends to produce UI that *looks* AI-generated — ge
 |------|--------------|
 | **Rendering** | Scene graph → HTML/CSS → Puppeteer PNG · responsive breakpoints · real CSS grid (`layout: "grid"` + spans) for bento/editorial compositions · gradients, shadows, blur, glassmorphism · SVG paths · animations · data-driven charts (line/bar/donut/sparkline, multi-series, bar emphasis + in-SVG gradients) |
 | **Pattern library** | 11 vetted page archetypes + 6 mobile realisations + 6 desktop-app realisations + 16 component scaffolds, all scoring > 95 with zero cliché tells, typography built from type-role tokens (not literal pixel sizes), and stress-hardened to survive hostile-length content; taxonomy axes + a diversification signal so successive screens vary |
-| **Quality & taste** | `canvas_evaluate` (8 categories incl. cliché tells, state coverage + usability floors) with a `READY`/`NOT READY` directive · `canvas_autofix` (mechanical fixes) · optional vision-model rubric critique + `canvas_revise`, on an API key or the Codex / Claude Code plan you already have · `canvas_add_variant` clones a screen into a linked empty/loading/error state · `canvas_stress` content-perturbation testing (long text, i18n, big numbers, empty/many rows) · `project_evaluate` rolls up a project's screens for cross-screen consistency (radius/accent drift, token adoption, hand-copied chrome, state coverage) plus an optional multi-screen flow critique — advisory, never a gate |
+| **Quality & taste** | `canvas_evaluate` (8 categories incl. cliché tells, state coverage + usability floors) with a `READY`/`NOT READY` directive · `canvas_autofix` (mechanical fixes) · optional vision-model rubric critique + `canvas_revise`, on an API key or the Codex / Claude Code plan you already have · `generate_image` fills image slots to suit the design · `canvas_add_variant` clones a screen into a linked empty/loading/error state · `canvas_stress` content-perturbation testing (long text, i18n, big numbers, empty/many rows) · `project_evaluate` rolls up a project's screens for cross-screen consistency (radius/accent drift, token adoption, hand-copied chrome, state coverage) plus an optional multi-screen flow critique — advisory, never a gate |
 | **Design systems** | `generate_design_system`: one seed + one personality (`technical` / `editorial` / `soft` / `data-dense`) → the complete design language — colors, curated font pairing, typography roles, radius/density stances, `$elevation` depth tokens (dark-aware), `$motion` defaults · layered `$token`s (workspace ▸ project ▸ canvas) · style presets · `DESIGN.md` import · `generate_scale` derives a modular type + spacing scale from a named ratio (optional fluid `clamp()` sizes) · `generate_color_system` turns one seed color into OKLCH ramps + AA-checked semantic tokens, a categorical chart palette, and a tint layer for chips/tiles/badges, dark theme included · dual-theme rendering + evaluation (`theme: "dark"` on screenshot/export, both-theme contrast in `canvas_evaluate` with APCA advisory) · token-detachment lint re-attaches literals that drift from a token |
 | **Primitives** | Lucide + Material Symbols icons · Google Fonts by name · real form controls · components with instance overrides — `create_component` promotes existing work, `copy_nodes` carries subtrees (and their component defs) across canvases |
 | **Import from code** | `canvas_import_html` / `canvas_import_url` — token-mapped, structure-reconstructed · `canvas_sync_from_url` pixel drift · `canvas_check_drift` structural drift · `framesmith verify` / `check-drift` CLI for CI/pre-commit gates, no MCP client needed |
@@ -314,7 +314,7 @@ R("nodeId", { type: "text", content: "Replaced" })
 
 **Returns** `{ ok, nodeIds, results }`. `nodeIds` maps each bound variable to the node ID it created — e.g. `{ "header": "n_a1b2" }` — so you can target those nodes in later calls (bindings only live within a single call). `results` lists each op's outcome in order; an op that succeeded but will not fully take effect carries a `warning` (a `shadow` beside an active `shadows`, a chart `highlight` entry outside the series data). If the call wrote a `fontFamily` nothing can serve yet (not cached, registered, or system/generic), a `Font warnings` content item names it — a cache-only check with no network call, so it's a heads-up, not exhaustive.
 
-**Node types:** `frame`, `text`, `rectangle`, `ellipse`, `image`, `icon`, `path`, `component`, `instance`, `toggle`, `checkbox`, `radio`, `select`, `chart`, `skeleton` (loading-placeholder block — token-derived neutral fill; pulses subtly in the live viewer, always static in screenshots/exports so diffs stay deterministic; `pulse: false` opts a block out), the mobile primitives `status-bar`, `home-indicator`, `nav-bar`, `tab-bar`, `button`, `list-row`, `sheet` (see [Mobile primitives](#mobile-primitives)), and the desktop-app primitives `link`, `text-input`, `nav-item`, `tabs`, `tree-row`, `menu-row`, `property-row`, `divider` (see [Desktop-app primitives](#desktop-app-primitives)), and the overlays `tooltip`, `popover`, `menu`, `modal`, `toast`, `drawer` (see [Overlays](#overlays))
+**Node types:** `frame`, `text`, `rectangle`, `ellipse`, `image` (`src`, `objectFit`; a `cornerRadius` clips the picture), `icon`, `path`, `component`, `instance`, `toggle`, `checkbox`, `radio`, `select`, `chart`, `skeleton` (loading-placeholder block — token-derived neutral fill; pulses subtly in the live viewer, always static in screenshots/exports so diffs stay deterministic; `pulse: false` opts a block out), the mobile primitives `status-bar`, `home-indicator`, `nav-bar`, `tab-bar`, `button`, `list-row`, `sheet` (see [Mobile primitives](#mobile-primitives)), and the desktop-app primitives `link`, `text-input`, `nav-item`, `tabs`, `tree-row`, `menu-row`, `property-row`, `divider` (see [Desktop-app primitives](#desktop-app-primitives)), and the overlays `tooltip`, `popover`, `menu`, `modal`, `toast`, `drawer` (see [Overlays](#overlays))
 
 **Properties:** `fill`, `gradient`, `stroke`, `strokeWidth`, `strokeStyle`, `borderTop`, `borderRight`, `borderBottom`, `borderLeft`, `cornerRadius`, `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `layout` (`"horizontal"` | `"vertical"` | `"grid"`), `gap`, `rowGap`, `gridColumns`, `gridColumn`, `gridRow`, `padding`, `alignItems`, `justifyContent`, `fontSize`, `fontFamily`, `fontWeight`, `color`, `content`, `textAlign`, `lineHeight`, `letterSpacing` (px), `textDecoration`, `textTransform`, `textOverflow` (`"ellipsis"` — designed single-line truncation; `canvas_stress` reports clips behind it as info), `tabularNums`, `fontVariationSettings`, `src`, `objectFit`, `opacity`, `shadow` (CSS string, or `"$elevation.<name>"` referencing an elevation token), `shadows`, `blur`, `backdropBlur`, `backdropFilter`, `overflow`, `wrap`, `position` (`"absolute"` | `"relative"` | `"fixed"` | `"sticky"`), `x`, `y`, `bottom`, `right`, `icon`, `iconSize`, `iconColor`, `iconStyle`, `checked`, `disabled`, `value`, `d`, `viewBox`, `strokeLinecap`, `strokeLinejoin`, `strokeDasharray`, `animation`, `transition` (object, or `"$motion.<name>"` referencing a motion token), `kind`, `series`, `segments`, `innerRatio`, `centerValue`, `centerLabel`, `sparkKind`, `xDomain`, `yDomain`, `curve`, `gridlines`, `xLabels`, `yLabels`, `componentId`, `overrides`, `safeArea` (`{ top, bottom }`, document root only — insets the renderer adds to the root's top and bottom padding; `canvas_create` with `type: "mobile"` writes the device's), `name` (a readable label — `find_nodes` and component overrides match on it), `pulse` (skeleton only), `responsive` (`"stack"` | `"wrap"`)
 
@@ -686,7 +686,7 @@ List available layout structures — named scaffolds you stamp onto a canvas and
 
 Two kinds:
 
-- **`page`** — whole-page scaffolds stamped once at the canvas root: `marquee-hero`, `bento-grid`, `stat-led`, `editorial-longform`, `split-workbench`, `catalogue`, `dashboard`, `auth`, `pricing`, `settings`, `onboarding`. Each is tagged on four independent axes — `heroTreatment`, `density`, `rhythm`, `alignment` — so you can deliberately vary page shape instead of defaulting to the same layout. Every page scaffold is regression-tested to score **> 95 with zero cliché tells** under the neutral default theme and all four presets (the pattern library's taste bar) and to pass `canvas_stress` CLEAN under long-text and i18n content, so it's a non-slop starting point you adapt, not boilerplate.
+- **`page`** — whole-page scaffolds stamped once at the canvas root: `marquee-hero`, `bento-grid`, `stat-led`, `editorial-longform`, `split-workbench`, `catalogue` (with empty media slots for [`generate_image`](#generate_image)), `dashboard`, `auth`, `pricing`, `settings`, `onboarding`. Each is tagged on four independent axes — `heroTreatment`, `density`, `rhythm`, `alignment` — so you can deliberately vary page shape instead of defaulting to the same layout. Every page scaffold is regression-tested to score **> 95 with zero cliché tells** under the neutral default theme and all four presets (the pattern library's taste bar) and to pass `canvas_stress` CLEAN under long-text and i18n content, so it's a non-slop starting point you adapt, not boilerplate.
 - **`component`** — reusable fragments stamped under **any** node via `targetId`, repeatably: `data-table` (header + 3 rows with avatar/name/email, role chip, status dot, right-aligned numeric cell, actions, and a pagination footer), `form-field`, `toolbar`, `stat-card` (the original name for the KPI-card anatomy below, kept as an alias), `toggle-row`, plus the state scaffolds `empty-state` (icon + title + hint + CTA — an empty screen is a first-run experience, not a void), `skeleton-table` (real header + skeleton rows matching `data-table` geometry, so the loaded table lands without layout shift), `skeleton-card`, and `skeleton-stat-card` (so a loading dashboard skeletons every data surface — the coverage check warns when a loading variant leaves a live region beside skeletoned ones). The dashboard micro-patterns: `kpi-card` (tinted icon tile + uppercase metric label + big tabular value + live sparkline + tinted delta pill — the dashboard structure stamps these), `status-chip` (the tint pair: `$success-tint` fill + `$success` ink), `segmented-control`, `breadcrumb`, and `initials-avatar`. A high-fidelity table costs one stamp instead of ~90 hand-placed nodes; a reference-grade KPI card costs one.
 
 **Mobile realisations.** Each structure realises an anatomy for one canvas type. Six page anatomies have a mobile realisation for a `type: "mobile"` canvas, built from the mobile primitives (status bar, nav bar, list rows, buttons, a pinned tab bar or home indicator) and gated like the web set: > 95 with zero cliché tells and zero mobile-ruleset findings in fast mode (the default theme, the four presets' colours over a phone type scale, and every personality's generated phone system), zero mobile-ruleset findings in detailed mode (as stamped and with every list tripled), and a CLEAN full `canvas_stress` run unthemed and under every personality: `dashboard-mobile`, `settings-mobile`, `auth-mobile`, `onboarding-mobile`, and two mobile-first anatomies, `feed-mobile` (a list of rows) and `detail-mobile` (an item with a pinned primary action). Of the components, `form-field`, `stat-card`, `empty-state`, `skeleton-card`, `skeleton-stat-card`, `kpi-card`, `status-chip` and `initials-avatar` stamp on every type; the rest are web-only. The other web pages (`marquee-hero`, `bento-grid`, `stat-led`, `editorial-longform`, `split-workbench`, `catalogue`, `pricing`) have no mobile realisation.
@@ -1159,25 +1159,73 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 }
 ```
 
+### `generate_image`
+
+Fills one image slot with a generated picture that suits the design.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `canvasId` | string | Canvas ID |
+| `nodeId` | string | The slot: an `image` node, or a frame that is empty or holds only an icon or an image |
+| `prompt` | string | What the picture shows |
+| `style` | string? | The look to keep across the canvas. The last one passed is remembered and reused by calls without one; `""` forgets it |
+| `replace` | boolean? | Allow replacing a picture framesmith did not make |
+| `provider` | string? | Who makes this one picture; only one you have chosen (default: [your choice](#choosing-who-makes-the-images)) |
+
+```js
+generate_image({ canvasId, nodeId: "cat-1-media", prompt: "A ceramic pour-over dripper on a stone counter", style: "soft morning light, muted tones" })
+generate_image({ canvasId, nodeId: "cat-2-media", prompt: "A glass carafe of filter coffee" }) // same style
+```
+
+- The slot's shape, the canvas's background and accent colours, the style, and "no text, no logos" are added to the prompt.
+- In a frame, the picture replaces the placeholder icon and fills the frame, cropped to cover, with its corner radius. The slot needs a width and a height of its own, at least 16 px each.
+- It is saved as a JPEG sized for the slot at 2x, at most 1600 px on its longest side: 30 to 50 KB for a catalogue card, about 180 KB for a full-width banner.
+- Call it again on the same slot for another picture; the old one is not kept. A picture framesmith did not make, or that changed since, is protected: the call returns an error and spends nothing, unless it has `replace: true`.
+- If the slot is deleted or filled while the picture is being made, nothing is saved and the error says so. Other edits made meanwhile are kept.
+- Returns `{ nodeId, provider, model, prompt, style?, width, height, bytes, replaced? }`, where `nodeId` is the image node and `prompt` is what was sent. The same facts are kept in the canvas's JSON under `metadata.images`, by image node, so you can always see which pictures are generated and by whom (in the viewer: **More**, **View JSON**).
+
+**Generated pictures are stand-ins.** Replace them with real ones before a design claims to show your product, place or people.
+
+A picture's data says nothing to an agent, so `read_nodes` shows an inline one longer than 500 characters as a marker (`<inline image/jpeg, 52 KB>`). `batch_design` and `replace_matching_properties` refuse that marker, before changing anything, so it can't overwrite the picture.
+
 ### `ai_provider`
 
-Shows or sets who does the vision critique. With no arguments it only reports, as `{ critique: { … } }`:
+Shows or sets who does the vision critique and who makes the images. With no arguments it only reports, as `{ critique: { … }, images: { … } }`:
 
 | Field | Meaning |
 |-------|---------|
 | `active` | The provider in use, or `null` |
 | `why` | What made it the one: a setting, your saved choice, or an API key |
-| `problem` | Why the critique can't run, when it can't |
+| `problem` | Why the job can't be done, when it can't |
 | `alsoAvailable` | The others that would work on this machine |
-| `ignored` | A `FRAMESMITH_LLM_PROVIDER` value that is not a provider |
+| `ignored` | Critique only: a `FRAMESMITH_LLM_PROVIDER` value that is not a provider |
 
 When you save a choice but an environment variable outranks it, a `note` says so.
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `critique` | string? \| null | A provider name from the table below, `"none"` to turn the critique off and stop being asked, or `null` to forget the choice |
+| `critique` | string? \| null | Who does the critique: a name from [its table](#choosing-who-does-the-critique) (`"codex"`, `"claude-code"`, …), `"none"` to turn it off and stop being asked, or `null` to forget the choice |
+| `images` | string? \| null | Who makes the images: `"codex"`, `"openai"`, `"command"`, `"none"` or `null` |
 
-A provider that can't run on this machine is refused. The choice is saved for you in `~/.framesmith/providers.json`, never in a repo.
+A provider that can't do the job on this machine is refused, and then nothing is saved for either job. Choices are saved for you in `~/.framesmith/providers.json`, never in a repo.
+
+#### Choosing who makes the images
+
+| Provider | Uses | What you need |
+|----------|------|---------------|
+| `codex` | Your Codex login | [Codex CLI](https://github.com/openai/codex) installed and logged in |
+| `openai` | Your OpenAI API key | `OPENAI_API_KEY` |
+| `command` | Any program you write | `FRAMESMITH_IMAGE_COMMAND` |
+
+This is separate from the critique, so each can go to a different AI. Claude Code can't make images, so a common setup when designing in Claude Code is: *"Use Codex for the framesmith critique and images."* Your agent calls `ai_provider({ critique: "codex", images: "codex" })`.
+
+**Nothing is made until you have chosen, even with an API key set.** Each picture uses plan quota or API credit. The service gets the prompt with your colours and style, not your design. Until then `generate_image` returns an error that tells your agent what is available and to ask you; your answer is remembered, a no included. Setting `FRAMESMITH_IMAGE_PROVIDER` or `FRAMESMITH_IMAGE_COMMAND` in the MCP server's env is choosing, too.
+
+- Codex took 30 to 40 seconds a picture when we measured it, and six for a catalogue took 66 seconds, five of them at once. If you design in Codex, raise `tool_timeout_sec` first: it stops any tool call after 60 seconds by default.
+- Codex runs alone and limited, as for [the critique](#choosing-who-does-the-critique), with image generation on. framesmith takes the picture out of Codex's own `generated_images` folder; a call you cancel may leave one there.
+- `openai` uses `gpt-image-2`; set `FRAMESMITH_IMAGE_OPENAI_MODEL` for another.
+- `FRAMESMITH_IMAGE_COMMAND` is an absolute path, a name on `PATH`, or a JSON array with arguments (`["/usr/local/bin/my-painter", "--draft"]`). The program gets `{ "prompt": "…", "width": 736, "height": 400, "out": "/tmp/…/picture.png" }` on stdin and writes a PNG, JPEG or WebP to `out`. The size is a wish: another one is scaled down if needed, never stretched, and cropped only by the slot. To report a failure, exit with a code other than 0; the last line of stderr is shown.
+- The order is the `provider` argument, `FRAMESMITH_IMAGE_PROVIDER` or `FRAMESMITH_IMAGE_COMMAND`, then your saved choice. The argument can only name one you have chosen, in either way. A `FRAMESMITH_IMAGE_PROVIDER` that can't make images stops with an error.
 
 #### Choosing who does the critique
 
@@ -1505,12 +1553,15 @@ The runner gives each test its own temp folder (`TMPDIR`) and removes it when th
 | `FRAMESMITH_VIEWER_URL` | Point the MCP server at an external viewer (skips starting an embedded one). Use a loopback URL (`localhost` or `127.0.0.1`): the viewer refuses any other host name, so a proxy or tunnel that rewrites the host gets a 403. |
 | `FRAMESMITH_VIEWER_PORT` | Override the standalone viewer's port. |
 | `FRAMESMITH_CHROME_PATH` | Chrome binary for screenshots/exports (falls back to `PUPPETEER_EXECUTABLE_PATH`, then the Puppeteer-managed Chrome). Set it in the MCP server's env config — clients often launch servers with a minimal env. |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](#choosing-who-does-the-critique). |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](#choosing-who-does-the-critique). `OPENAI_API_KEY` can also make images, once [you choose it](#choosing-who-makes-the-images). |
 | `FRAMESMITH_LLM_PROVIDER` | Who does the critique: `anthropic`, `openai`, `codex`, `claude-code` or `command`. Outranks the choice saved with `ai_provider`. Any other value is ignored, and the result says so (`llmNote`, `flowNote`, or `note` in `canvas_revise`). |
 | `FRAMESMITH_LLM_COMMAND` | Your own program for the critique: a path, or a JSON array with arguments. |
 | `FRAMESMITH_LLM_ANTHROPIC_MODEL`, `FRAMESMITH_LLM_OPENAI_MODEL` | Models for the API keys (defaults `claude-sonnet-4-6`, `gpt-4.1`). |
 | `FRAMESMITH_LLM_CODEX_MODEL`, `FRAMESMITH_LLM_CLAUDE_CODE_MODEL` | Models for Codex and Claude Code (default: their own). |
-| `FRAMESMITH_CLI_TIMEOUT_MS` | How long Codex, Claude Code or your command may take per answer (default 120000). |
+| `FRAMESMITH_IMAGE_PROVIDER` | Who makes images: `codex`, `openai` or `command`. Outranks the choice saved with `ai_provider`. |
+| `FRAMESMITH_IMAGE_COMMAND` | Your own program for images: a path, or a JSON array with arguments. |
+| `FRAMESMITH_IMAGE_OPENAI_MODEL` | Model for `openai` images (default `gpt-image-2`). |
+| `FRAMESMITH_CLI_TIMEOUT_MS` | How long Codex, Claude Code or your command may take per answer or picture (default 120000). |
 
 ### Conventions
 
