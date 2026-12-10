@@ -84,6 +84,14 @@ try {
 
   const cleared = json(await call('design_direction', { projectId, clear: true }));
   check('clear removes the record', cleared.direction === null && json(await call('design_direction', { projectId })).direction === null);
+
+  // canvas_bind's reply carries the directions it moved into the repo.
+  await call('design_direction', { projectId, candidates, seed: '0000000000000009' });
+  const repo = mkdtempSync(join(tmpdir(), 'framesmith-design-direction-repo-'));
+  const bound = json(await call('canvas_bind', { workspaceId: ws.id ?? ws.workspace?.id, dir: repo }));
+  check('canvas_bind reports the directions it moved', bound.directions?.moved === 1, JSON.stringify(bound).slice(0, 300));
+  const newId = bound.idMap?.projects?.[projectId];
+  check('...and the direction reads back under the new project id', json(await call('design_direction', { projectId: newId })).direction?.seed === '0000000000000009');
 } finally {
   await client.close();
 }
