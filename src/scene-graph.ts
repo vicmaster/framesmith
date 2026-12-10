@@ -216,6 +216,22 @@ export function setCanvasGenre(canvasId: string, genre: string | null): { previo
   return { previous };
 }
 
+/** Record (or clear, with null or []) the figures the user supplied for this
+ * canvas. Replaces the list wholesale. Metadata only, so the versionHash never
+ * moves. Returns the prior list, or undefined when the canvas doesn't exist. */
+export function setCanvasFacts(canvasId: string, facts: string[] | null): { previous: string[] } | undefined {
+  ensureFresh(canvasId);
+  const canvas = store.get(canvasId);
+  if (!canvas) return undefined;
+  const previous = Array.isArray(canvas.metadata?.facts) ? canvas.metadata!.facts! : [];
+  const next = facts && facts.length ? facts : undefined;
+  if (!next && !previous.length) return { previous };
+  const { facts: _old, ...rest } = canvas.metadata ?? {};
+  canvas.metadata = next ? { ...rest, facts: next } : rest;
+  touchCanvas(canvasId);
+  return { previous };
+}
+
 /** Phase 30 slice B — declare (or clear, with null) what medium a canvas is
  * on. Writes only metadata.surface: never the artboard size or the root's
  * safeArea, since either would reflow what the agent placed. Returns the prior
@@ -471,6 +487,26 @@ function findNodeRecursive(parent: SceneNode, id: string): FindResult | null {
   return null;
 }
 
+const CONTAINER_TYPES: SceneNode['type'][] = ['frame', 'document', 'component'];
+
+/** Give every node nested under `node` through inline `children` an id (a
+ * nested node with no `type` becomes a frame, as a top-level insert does).
+ * `fresh` replaces any id the caller wrote: an inserted subtree is new, and an
+ * id copied from read_nodes would collide with the node it came from. Without
+ * `fresh` (an update that sets children) existing ids are kept, so moved nodes
+ * stay addressable. Before this, nested nodes had no id and no tool could
+ * reach them. */
+function stampChildIds(node: SceneNode, fresh: boolean): void {
+  if (!Array.isArray(node.children)) return;
+  for (const child of node.children) {
+    if (!child || typeof child !== 'object') continue;
+    if (fresh || typeof child.id !== 'string' || !child.id) child.id = nanoid(10);
+    if (!child.type) child.type = 'frame';
+    if (CONTAINER_TYPES.includes(child.type) && !child.children) child.children = [];
+    stampChildIds(child, fresh);
+  }
+}
+
 export function insertNode(root: SceneNode, parentId: string, data: Partial<SceneNode> & { type: SceneNode['type'] }): SceneNode {
   const result = findNode(root, parentId);
   if (!result) throw new Error(`Parent node "${parentId}" not found`);
@@ -481,9 +517,10 @@ export function insertNode(root: SceneNode, parentId: string, data: Partial<Scen
     ...data,
     id: nanoid(10),
   };
-  if (['frame', 'document', 'component'].includes(node.type) && !node.children) {
+  if (CONTAINER_TYPES.includes(node.type) && !node.children) {
     node.children = [];
   }
+  stampChildIds(node, true);
   parent.children.push(node);
   return node;
 }
@@ -579,6 +616,7 @@ export function updateNode(root: SceneNode, nodeId: string, updates: Partial<Sce
 
   const { id: _id, type: _type, ...safeUpdates } = updates;
   Object.assign(result.node, safeUpdates);
+  if (safeUpdates.children) stampChildIds(result.node, false);
   return result.node;
 }
 
@@ -681,9 +719,10 @@ export function replaceNode(root: SceneNode, nodeId: string, newData: Partial<Sc
     id: nanoid(10),
     type: newData.type ?? result.node.type,
   };
-  if (['frame', 'document', 'component'].includes(newNode.type) && !newNode.children) {
+  if (CONTAINER_TYPES.includes(newNode.type) && !newNode.children) {
     newNode.children = [];
   }
+  stampChildIds(newNode, true);
   result.parent.children![result.index] = newNode;
   return newNode;
 }

@@ -661,6 +661,10 @@ export interface Canvas {
      * rules, generator defaults and presentation, never the render — the
      * insets a phone needs live on the root as `safeArea`. */
     surface?: { type: 'web' | 'mobile' | 'desktop-app'; device?: string };
+    /** Figures the user supplied (canvas_set_facts): a price, a plan limit, a
+     * trial length from the brief. honest-content does not flag text whose
+     * figures are all listed. */
+    facts?: string[];
     [key: string]: unknown;
   };
 }

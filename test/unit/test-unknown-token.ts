@@ -29,6 +29,15 @@ const SYSTEM: DesignVariables = {
   state: { hover: 0.08 },
 };
 
+/** Strip the ids batch_design now gives inline children, reproducing a canvas
+ * saved before that fix (2026-12-10): the evaluator must still handle one. */
+function legacyNoIds(root: SceneNode, nodeId: string): void {
+  const strip = (n: SceneNode) => { for (const c of n.children ?? []) { delete (c as Partial<SceneNode>).id; strip(c); } };
+  const find = (n: SceneNode): SceneNode | undefined => n.id === nodeId ? n : (n.children ?? []).map(find).find(Boolean);
+  const target = find(root);
+  if (target) strip(target);
+}
+
 function canvasWith(children: SceneNode[], variables: DesignVariables = SYSTEM): Canvas {
   const canvas = createCanvas('unknown token');
   canvas.variables = structuredClone(variables);
@@ -161,19 +170,30 @@ b=I("${page.nodeId}", {type: "instance", name: "card-b", componentId: "${card.no
   check('a typo in a component no instance uses warns and names it', fs.length === 1 && /Unused card/.test(fs[0].message) && !fs[0].fix, fs.map((f) => f.message).join(' | '));
 }
 
-// ── Nodes with no id (inline children of a batch_design insert) ─────────────
+// ── Nodes with no id (a canvas saved before inline children got ids) ─────────
 {
-  const canvas = canvasWith([]);
-  parseAndExecute(canvas.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "text", content: "x", color: "$nope"}, {type: "icon", icon: "no-such-icon-xyz"}]})', canvas);
-  const box = canvas.root.children![0].id;
+  // batch_design now gives inline children ids, but canvases written before
+  // that fix (2026-12-10) can still hold id-less nodes; build that shape directly.
+  const legacyChildren = [{ type: 'text', content: 'x', color: '$nope' }, { type: 'icon', icon: 'no-such-icon-xyz' }] as unknown as SceneNode[];
+  const canvas = canvasWith([{ id: 'box', type: 'frame', name: 'box', children: legacyChildren }]);
+  const box = 'box';
   let crashed = '';
   let ev: Awaited<ReturnType<typeof evaluateCanvas>> | undefined;
   try { ev = await evaluateCanvas(canvas, { mode: 'fast', categories: ['structure'] }); } catch (e) { crashed = (e as Error).message; }
-  check('an id-less inline child does not crash evaluate', !crashed, crashed);
+  check('an id-less child does not crash evaluate', !crashed, crashed);
   const token = ev?.issues.find((i) => i.rule === 'unknown-token');
   check('...its unknown token is reported on its nearest ancestor with an id, with no fix', token?.nodeId === box && !token.fix, token?.nodeId);
   const icon = ev?.issues.find((i) => /Unknown icon/.test(i.message));
   check('...and so is its unknown icon, with no fix (an op would rewrite the parent)', icon?.nodeId === box && !icon.fix, icon?.nodeId);
+}
+{
+  // Inline children inserted now carry ids, so the finding lands on the child.
+  const canvas = canvasWith([]);
+  parseAndExecute(canvas.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "text", content: "x", color: "$nope"}]})', canvas);
+  const child = canvas.root.children![0].children![0];
+  const ev = await evaluateCanvas(canvas, { mode: 'fast', categories: ['structure'] });
+  const token = ev.issues.find((i) => i.rule === 'unknown-token');
+  check('an inline child inserted today has an id, and its unknown token is reported on it', !!child.id && token?.nodeId === child.id, token?.nodeId);
 }
 
 // ── Verify round 1: an override written inside a component, and a one-letter step ──
@@ -217,6 +237,7 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
 {
   const canvas = canvasWith([]);
   const [card] = parseAndExecute(canvas.root, 'card=I("document", {type: "component", name: "Card", children: [{type: "text", content: "x", color: "$nope-anon"}]})', canvas);
+  legacyNoIds(canvas.root, card.nodeId!);
   parseAndExecute(canvas.root, `a=I("document", {type: "instance", name: "a", componentId: "${card.nodeId}"})`, canvas);
   const fs = await evaluateCanvas(canvas, { mode: 'fast', categories: ['structure'] });
   const ids = fs.issues.filter((i) => i.rule === 'unknown-token').map((i) => `${i.nodeId}|${i.innerNodeId ?? ''}`);
@@ -225,6 +246,7 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
   // Every rule keeps the instance for such a node (contrast too).
   const contrast = canvasWith([]);
   const [cc] = parseAndExecute(contrast.root, 'card=I("document", {type: "component", name: "Faint", fill: "#FFFFFF", children: [{type: "text", content: "faint words here", color: "#EEEEEE", fontSize: 12}]})', contrast);
+  legacyNoIds(contrast.root, cc.nodeId!);
   const [ci] = parseAndExecute(contrast.root, `a=I("document", {type: "instance", name: "a", componentId: "${cc.nodeId}"})`, contrast);
   const cev = await evaluateCanvas(contrast, { mode: 'fast', categories: ['color'] });
   const onInst = cev.issues.filter((i) => i.category === 'color' && i.severity === 'error' && i.nodeId === ci.nodeId);
@@ -286,7 +308,8 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
   const fs = await findings(canvasWith([frame('a', { gap: '$space-mdd', rowGap: '$space-mdd' }), frame('b', { gap: '$space-mdd' })]));
   check('one typo on two props of one node, and on another node, is three findings', fs.length === 3, String(fs.length));
   const anon = canvasWith([]);
-  parseAndExecute(anon.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "frame", gap: "$space-mdd"}, {type: "frame", gap: "$space-mdd"}]})', anon);
+  const [anonBox] = parseAndExecute(anon.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "frame", gap: "$space-mdd"}, {type: "frame", gap: "$space-mdd"}]})', anon);
+  legacyNoIds(anon.root, anonBox.nodeId!);
   check('two id-less children with one typo are two findings', (await findings(anon)).length === 2);
 }
 {
@@ -383,7 +406,8 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
 {
   // An id-less icon with one resolving spelling: reported on the ancestor, never fixed.
   const canvas = canvasWith([]);
-  parseAndExecute(canvas.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "icon", icon: "material:chevron-right"}]})', canvas);
+  const [iconBox] = parseAndExecute(canvas.root, 'box=I("document", {type: "frame", name: "box", children: [{type: "icon", icon: "material:chevron-right"}]})', canvas);
+  legacyNoIds(canvas.root, iconBox.nodeId!);
   const ev = await evaluateCanvas(canvas, { mode: 'fast', categories: ['structure'] });
   const icon = ev.issues.find((i) => /Unknown icon/.test(i.message));
   check('an id-less misspelt icon gets no fix (it would rewrite its ancestor)', !!icon && !icon.fix, icon?.fix?.op);

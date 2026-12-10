@@ -898,6 +898,17 @@ Durably declare what a canvas *is* — writes the evaluation genre to `metadata.
 
 Returns `{ canvasId, genre, canonical, previous, relaxes, presetRelaxes?, note?, versionHashUnchanged }` — `canonical` is the genre with its alias folded (`"dashboard"` → `"data"`, `"checkout"` → `"commerce"`, what evaluate reports); `relaxes` lists the cliché tells the stamp relaxes; `presetRelaxes` (`{ preset, relaxed }`) appears when the canvas's preset relaxes tells on its own (the material preset), which a genre clear doesn't remove; an unknown genre is stored but relaxes nothing, and the `note` says so immediately. Other provenance facts (structure, `importedFrom`) are preserved, and the stamp never moves the canvas's `versionHash` (the hash covers design content only) — recorded approvals stay valid.
 
+### `canvas_set_facts`
+
+Record the figures the **user** supplied for a canvas (prices, plan limits, a trial length from their brief), so the `honest-content` cliché tell stops flagging them as fabricated. A short text is cleared only when every figure in it (a money figure, a percentage, a multiplier, a large count) appears in a listed fact, compared without case or spaces: the fact `"$29/mo"` clears `"$29"`, but `"$29 · 10,000 studios"` still flags when `10,000` isn't listed. Only figures are cleared; a logo wall, a testimonial attribution or an "as seen in" claim still flags. List only what the user gave you. A figure you invented belongs in a labeled placeholder, not here.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `canvasId` | string | Canvas to record the facts on |
+| `facts` | string[] \| null | Figures the user supplied (up to 100, each up to 80 characters); replaces the stored list; `null` or `[]` clears it |
+
+Returns `{ canvasId, facts, previous, versionHashUnchanged }`. The list lives in `metadata.facts`, so the `versionHash` never moves.
+
 ### `canvas_set_type`
 
 Declare what medium an existing canvas is on. Writes `metadata.surface` only: it never resizes the artboard and never writes the root's `safeArea`, because either would reflow what is already placed. For a new phone screen, `canvas_create({ type: "mobile" })` does all of it at once.
@@ -921,6 +932,8 @@ Open point-and-tell comments block too: when the canvas has any, the result carr
 A `FRAGILE` stress run blocks too. Once `canvas_stress` has recorded a verdict for the canvas, the result carries **`stress`**: `{ verdict, warnings, type, current }`, where `type` is the canvas type the run used and `current` says whether that run was on the canvas's present `versionHash` and type. A `FRAGILE` verdict keeps the directive `NOT READY` even with zero evaluate issues, until a full `CLEAN` run (all five perturbations) replaces it; a subset run can record `FRAGILE` but never clear it. When a `FRAGILE` run's `current` is false the directive tells you to re-run stress, naming whether an edit or a type change made it stale; the verdict still blocks. A stale `CLEAN` run only reads `current: false`. The verdict lives in server memory, so a restart forgets it. `canvas_evaluate` never runs stress itself.
 
 Whenever the `cliche` category runs, the result also carries a **`genre`** field auditing the genre decision: `{ active, source, relaxed, notRelaxed, byPreset? }` — the genre in effect (canonical: a `"dashboard"` stamp reports `"data"`, a `"checkout"` one `"commerce"`), whether it came from the `genre` param or the canvas's provenance stamp, the tells relaxed, `notRelaxed` (`[{ tell, relaxedBy }]`) — tells still flagging that a *different* genre would relax — and `byPreset` (`{ preset, relaxed }`), present when the applied preset relaxed tells on its own (the material preset relaxes accent-hue and pure-black-white whatever the genre). A score pinned by tells listed in `notRelaxed` usually means the wrong genre was declared.
+
+When the canvas lists supplied facts (`canvas_set_facts`) and the `cliche` category runs, the result carries a **`facts`** field: `{ listed, exempted: [{ nodeId, text }] }` — the list, and each text `honest-content` would have flagged that the list cleared, so a reviewer can check them against the brief.
 
 Every result also carries a **`surface`** field: `{ type, device, source, rulesOn, rulesOff, conflicts }` — the canvas type (`"web"`, `"mobile"` or `"desktop-app"`), its profile (a phone or a window; `null` on web), whether the type was `"declared"` (by `canvas_create` or `canvas_set_type`) or is the `"default"` web of an undeclared canvas, and the rule ids the composed type, genre and preset rulesets turned on (`rulesOn`) and off (`rulesOff`). A rule both enabled and disabled stays on: it is listed in `rulesOn` and in `conflicts`. `canvas_autofix` returns the same field. Every finding from a rule carries its id in a **`rule`** field. On a web canvas `rulesOn` is `["desktop-app-artboard", "mobile-artboard"]`, the two base rules; a desktop-app canvas runs the desktop-app rules and turns `type-scale-ratio` off (see the `desktop-app-*` rows); a mobile canvas runs the whole mobile ruleset:
 

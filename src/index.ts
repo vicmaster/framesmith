@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { createCanvas, getCanvas, listCanvases, findNode, touchCanvas, loadPersistedCanvases, archiveCanvas, unarchiveCanvas, moveCanvas, deleteCanvas, countCanvasesInProject, ensureFresh, ensureAllFresh, discoverCanvases, collectMatchingNodes, replaceMatchingProperties, findNodesDetailed, setCanvasGenre, setCanvasType, addVariant } from './scene-graph.js';
+import { createCanvas, getCanvas, listCanvases, findNode, touchCanvas, loadPersistedCanvases, archiveCanvas, unarchiveCanvas, moveCanvas, deleteCanvas, countCanvasesInProject, ensureFresh, ensureAllFresh, discoverCanvases, collectMatchingNodes, replaceMatchingProperties, findNodesDetailed, setCanvasGenre, setCanvasFacts, setCanvasType, addVariant } from './scene-graph.js';
 import { deviceProfile, windowProfile, resolveSurface, surfaceFor, usableSafeArea, type SurfaceType } from './surfaces.js';
 import { canvasVersionHash, checkVersionHash } from './version.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
@@ -145,7 +145,7 @@ const GOTCHAS = [
   'Tokens: a $ref no token defines ("$space-mdd"), of the wrong kind for its prop ("$body" on fill, "$accent" on gap), on a prop that takes none (fontFamily: "$display"), or defined only in the dark layer is an unknown-token warning that blocks presenting — canvas_autofix renames an unambiguous misspelling on the node itself; fix the rest by hand (inside a component: fix the component or the override). Copy never resolves: content: "$49" is a price. $danger and the five -tint tokens always resolve: undefined, they derive from the inks and the surface, light or dark by the surface.',
   'Binding (canvas_bind, or init on first run) re-keys the workspace + every project ID to repo-* form (canvas IDs are kept) — retarget from canvas_bind\'s idMap or the IDs init returns, never cache pre-bind workspace/project IDs.',
   'Point-and-tell feedback: the user clicks elements in the viewer (Comment mode) to leave node-anchored or whole-page comments, stored on the canvas at metadata.feedback. get_feedback returns them (with a node snapshot; orphaned: true = the node is gone but the concern likely still applies); open feedback blocks presenting, same as open inspector comments — address each item, then resolve_feedback with a one-line note of what changed (shown as your reply in the viewer\'s Feedback tab). canvas_list rows and canvas_evaluate results carry an openFeedback count (and the evaluate directive stays blocking) while comments are open.',
-  'Cliché tells (canvas_evaluate "cliche" category): avoid default purple/indigo accents, gradient/glow overuse, fake window chrome, fabricated metrics, slop copy (filler verbs / scroll cues / "Jane Doe" / hype labels), an eyebrow above every section (keep to ~1 per 3 sections), mixed radius systems (one radius scale), pure black/white (use off-black/off-white), and competing accents (one accent hue + neutrals; the $success/$warning/$danger status vocabulary is exempt when referenced as tokens). The tells KNOW dashboard vocabulary (Phase 28): violets referenced via \$chart-*/\$*-tint tokens, token-referenced gradients, thin rounded sparkline bars, and uppercase KPI labels beside big tabular figures are all sanctioned — the literal versions still flag.',
+  'Cliché tells (canvas_evaluate "cliche" category): avoid default purple/indigo accents, gradient/glow overuse, fake window chrome, fabricated metrics (figures the user supplied are not fabricated: list them with canvas_set_facts, never ones you invented), slop copy (filler verbs / scroll cues / "Jane Doe" / hype labels), an eyebrow above every section (keep to ~1 per 3 sections), mixed radius systems (one radius scale), pure black/white (use off-black/off-white), and competing accents (one accent hue + neutrals; the $success/$warning/$danger status vocabulary is exempt when referenced as tokens). The tells KNOW dashboard vocabulary (Phase 28): violets referenced via \$chart-*/\$*-tint tokens, token-referenced gradients, thin rounded sparkline bars, and uppercase KPI labels beside big tabular figures are all sanctioned — the literal versions still flag.',
   'Genre calibration: declare the genre the screen actually IS — stamp it durably with canvas_set_genre (no token churn; null clears), or pass genre: "data" (alias "dashboard") per call on canvas_evaluate/canvas_autofix. "data" stops a screen whose figures are the user\'s own data (dashboards, activity, finance, fitness, logistics) from having its realistic figures flagged as fabricated; "commerce" (alias "checkout") does the same for the money on a TRANSACTIONAL screen — cart, checkout, order confirmation, billing history, where the line prices and the total are the design; "material" allows purple + white surfaces. Genre follows what the screen is FOR, not what it contains: read screens with the user\'s own figures → "data"; a screen you complete a purchase on → "commerce"; the Material style → "material" (an editor or admin console is a type, not a genre: declare it with canvas_create / canvas_set_type type "desktop-app"). Genre and preset are separate fields: apply_preset never changes the genre, and the material PRESET relaxes accent-hue and pure-black-white on its own, whatever the genre (even under an explicit genre param, which replaces only the genre). The evaluate result\'s genre field audits the choice ({ active, source, relaxed, notRelaxed, byPreset? }) — a score pinned by tells in notRelaxed means the genre is probably wrong. Matching an existing app\'s type scale? Declare the sizes as typography tokens — pinned sizes skip the adjacent-ratio check. Never use genre to dodge flags on a marketing page — a PRICING page is marketing, not "commerce".',
   'Every state, every string: a data screen is not done at one static frame with ideal data. Tables demand designed "empty" + "loading" state variants, forms demand "error" (the coverage category warns until they exist — each is one canvas_add_variant + one scaffold stamp: empty-state / skeleton-table / skeleton-card / skeleton-stat-card); skeleton blocks pulse only in the live viewer, never in screenshots. Skeleton EVERY data surface on a loading variant, not just the table — coverage flags a "half-designed" loading state when a region still shows live values beside skeletoned ones. Then canvas_stress before presenting: it renders hostile-but-realistic content (long-text / i18n / big-numbers / empty / many) and reports clips and overflows by node id — fix with fluid widths / minWidth or minHeight floors / wrapping, or textOverflow: "ellipsis" on a label that must stay single-line (that downgrades its clip to info instead of warning), and re-run until CLEAN. canvas_evaluate remembers the last stress verdict: after a FRAGILE run the directive stays NOT READY until a full CLEAN run (all five perturbations) replaces it — a subset run can record FRAGILE but never clear it.',
   'Derive, don\'t hand-pick: generate_design_system (seed + REQUIRED personality: technical/editorial/soft/data-dense) writes the whole design language in one call — including $display/$heading/$title/$body/$label typography roles, $elevation.* shadow tokens (reference as shadow: "$elevation.raised"; the dark layer re-states depth), and $motion defaults. For targeted regeneration only: generate_scale gives a modular type + space scale from a ratio (craft defaults baked in; fluid clamp() optional); generate_color_system gives OKLCH ramps + a matched neutral + status colors + the semantic tokens the structures use, AA by construction, WITH a dark theme (sparse dark.colors layer) AND the color range — chart-1…chart-6 for series/segments/legend dots, plus the accent/success/warning/danger/neutral -tint layer for chips/tiles/badges (pair tint as fill with its base color as ink; AA by construction, dark included). Render dark via theme: "dark" on screenshot/screenshot_responsive/export; canvas_evaluate contrast-checks both themes automatically (dark failures point at the dark layer — never write a literal fix; APCA Lc is info-only, WCAG 2.2 gates). Literals that equal a token get re-attached by autofix; timing belongs in $motion tokens.',
@@ -590,6 +590,8 @@ server.tool(
   - Copy: varName=C("sourceId", "parentId", { fill: "#0000FF" })
   - Move: M("nodeId", "newParentId", index)
   - Replace: varName=R("nodeId", { type: "text", content: "Hello" })
+
+An inserted or replacing node may carry its subtree inline as children: [{ type: "text", content: "…" }, …]; every nested node gets an id (one without a type becomes a frame), so find_nodes / U / D reach it. A \\n in text content is a line break.
 
 Use "document" to reference the root node. Bind results to reuse IDs: header=I("document", {...})
 Concatenate bindings: U(header+"/childId", {...})
@@ -1357,7 +1359,7 @@ server.tool(
   'set_fonts',
   `Register custom fonts on a canvas. Three ways, combinable:
   - families: ["Inter"] — EASIEST: resolve by name from Google Fonts (weights 400-700, cached locally). Merged into the existing declarations.
-  - fonts: [{ family, url }] with a binary URL (.woff2/.woff/.ttf/.otf, https:// or data:) — replaces existing declarations wholesale. Pass [] to clear.
+  - fonts: [{ family, url }] with a binary URL (.woff2/.woff/.ttf/.otf, https:// or data:) — replaces existing declarations wholesale. Pass [] to clear. Every render waits for these web fonts (up to 10 s) before capturing or measuring.
   - fonts: [{ family, url }] with a Google Fonts CSS URL (fonts.googleapis.com/css2?...) — the faces are extracted from the stylesheet and registered under YOUR family label (the label wins: { family: "mono", url: <JetBrains Mono css2 URL> } makes fontFamily: "mono" render JetBrains Mono; the result's "aliased" field shows the mapping).
 Fonts named in typography tokens load automatically at render time — you only need set_fonts for families outside the token system or from non-Google sources. Shorthand generics need no registration at all: fontFamily "mono" / "sans" render as CSS monospace / sans-serif.`,
   {
@@ -2139,6 +2141,29 @@ Stamping a genre does NOT move the canvas's versionHash (the hash covers design 
         ...(unknown ? { note: `"${genre}" is not a known relax-genre — it will relax no cliche tells (known: ${knownGenres().join(', ')}). The stamp is stored anyway.` } : {}),
         versionHashUnchanged: true,
       }, null, 2) }],
+    };
+  }
+);
+
+// --- canvas_set_facts ---
+server.tool(
+  'canvas_set_facts',
+  `Record the figures the USER supplied for this canvas (prices, plan limits, a trial length, a count from their brief), so the honest-content cliché tell stops flagging them as fabricated. Without it, a real "$29" from the brief is flagged like an invented one, and because every cliché tell blocks presenting, it blocks readiness.
+
+How it is read: honest-content skips a short text only when EVERY figure in it (a money figure, a percentage, a multiplier, a large count) appears in one of the listed facts, compared without case or spaces. "$29" is cleared by the fact "$29" or "$29/mo"; "$29 and 10,000 studios" still flags when "10,000" is not listed. Only figures are cleared: a logo wall, a testimonial attribution or an "as seen in" claim still flags.
+
+List only what the user actually gave you. NEVER list a figure you made up to clear the flag: that makes the evaluator blind to the thing it exists to catch, exactly like declaring the wrong genre. Use a labeled placeholder ("$XX — to confirm") for a figure nobody has given you.
+
+The list replaces the stored one. Pass null or [] to clear. canvas_evaluate reports what it did as facts: { listed, exempted: [{ nodeId, text }] }, so a reviewer can check each cleared text against the brief. Metadata only: the versionHash never moves.`,
+  {
+    canvasId: z.string().describe('Canvas ID'),
+    facts: z.array(z.string().trim().min(1).max(80)).max(100).nullable().describe('Figures the user supplied, e.g. ["$29/mo", "$79/mo", "50 members", "300 members", "30-day trial"]; null or [] clears'),
+  },
+  async ({ canvasId, facts }) => {
+    const result = setCanvasFacts(canvasId, facts);
+    if (!result) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ canvasId, facts: facts ?? [], previous: result.previous, versionHashUnchanged: true }, null, 2) }],
     };
   }
 );

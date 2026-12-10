@@ -49,6 +49,23 @@ async function launchBrowser(): Promise<Browser> {
   }
 }
 
+/** Longest a render waits for its web fonts before capturing anyway. A face
+ * that never arrives must not hang a tool call; it renders in the fallback. */
+export const FONT_WAIT_MS = 10_000;
+
+/** Load rendered HTML into a page and wait for its fonts. setContent resolves
+ * at domcontentloaded, before a web font from a URL has downloaded, so a
+ * capture taken then shows the fallback face (fonts resolved by name are
+ * inlined as data: URIs and were never affected). */
+export async function loadContent(page: Page, html: string): Promise<void> {
+  await page.setContent(html, { waitUntil: 'domcontentloaded' });
+  // Reading offsetHeight forces layout, which starts the font loads the page
+  // needs; fonts.ready only covers loads already started.
+  await page.evaluate(
+    `void (document.body && document.body.offsetHeight), Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, ${FONT_WAIT_MS}); })]).then(function () {})`,
+  );
+}
+
 /** Run a callback against a fresh page on the shared browser (Phase 17 —
  * the import engine reuses the singleton + its launch hardening instead of
  * spawning a second Chrome). The page is always closed afterwards. */
@@ -141,7 +158,7 @@ export async function takeScreenshot(html: string, options: ScreenshotOptions = 
       deviceScaleFactor: scale,
     });
 
-    await page.setContent(html, { waitUntil: 'domcontentloaded' });
+    await loadContent(page, html);
 
     if (fullPage && !nodeId) await expandViewportToContent(page, { width, height, scale });
 
@@ -270,7 +287,7 @@ export async function computeLayout(html: string, rootNodeId?: string, maxDepth 
 
   try {
     await page.setViewport({ width: viewport?.width ?? 1440, height: viewport?.height ?? 900 });
-    await page.setContent(html, { waitUntil: 'domcontentloaded' });
+    await loadContent(page, html);
 
     // String-function walker — the tsx/esbuild `__name` workaround, same as
     // DOM_WALKER_SOURCE in import.ts: a nested named function inside a normal
@@ -305,7 +322,7 @@ export async function exportToFile(html: string, options: ExportOptions): Promis
 
   try {
     await page.setViewport({ width, height, deviceScaleFactor: scale });
-    await page.setContent(html, { waitUntil: 'domcontentloaded' });
+    await loadContent(page, html);
 
     // PDF paginates on its own; growing the viewport would fight that.
     if (fullPage && !nodeId && format !== 'pdf') {
@@ -375,7 +392,7 @@ export async function takeResponsiveScreenshots(
     const page = await b.newPage();
     try {
       await page.setViewport({ width: bp.width, height: bp.height, deviceScaleFactor: scale });
-      await page.setContent(renderForBreakpoint(bp), { waitUntil: 'domcontentloaded' });
+      await loadContent(page, renderForBreakpoint(bp));
       const buffer = await page.screenshot({ type: 'png', fullPage: false });
       results.push({
         label: bp.label,
@@ -412,7 +429,7 @@ export async function computeDiff(
     const page = await b.newPage();
     try {
       await page.setViewport({ width, height, deviceScaleFactor: scale });
-      await page.setContent(html, { waitUntil: 'domcontentloaded' });
+      await loadContent(page, html);
       return await page.screenshot({ type: 'png', fullPage: false });
     } finally {
       await page.close();
