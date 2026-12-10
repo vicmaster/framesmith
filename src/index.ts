@@ -31,7 +31,7 @@ import { applyPerturbation, compareLayouts, lastStressRun, PERTURBATION_NAMES, r
 import { buildEvaluateDirective } from './directive.js';
 import { generateTypeScale, generateSpaceScale, resolveRatio, type RatioName } from './scales.js';
 import { generateColorSystem } from './color-system.js';
-import { generateDesignSystem, typeBase, PERSONALITY_NAMES, type PersonalityName } from './design-language.js';
+import { applyGroundInk, generateDesignSystem, typeBase, PERSONALITY_NAMES, type PersonalityName } from './design-language.js';
 import { evaluateProject } from './project-evaluate.js';
 import { startViewer, getViewerUrl, setExternalViewerUrl } from './viewer.js';
 import { evaluateCanvas, describeGenreStamp, knownGenres, foldIssues } from './evaluate.js';
@@ -66,7 +66,7 @@ Core loop: start from a taste-vetted pattern (list_structures → apply_structur
 
 A data screen isn't done at one static frame with ideal data. DESIGN EVERY STATE: tables need designed "empty" + "loading" variants, forms need "error" — the coverage category warns until they exist, and canvas_add_variant + the empty-state / skeleton-table / skeleton-card / skeleton-stat-card scaffolds make each one a clone plus a stamp. SURVIVE EVERY STRING: run canvas_stress before presenting a data screen — it renders the too-long name, the German label, the "999+" badge, and empty/tripled tables, and reports what clipped or overflowed by node id (fix with fluid widths / minWidth or minHeight floors / wrapping, then re-run until CLEAN). After a FRAGILE canvas_stress run, canvas_evaluate stays NOT READY until a full CLEAN run replaces it.
 
-DERIVE, DON'T HAND-PICK. Start every new project's look with generate_design_system: one seed color + one PERSONALITY (technical / editorial / soft / data-dense) → the complete design language — color system, curated font pairing, typography ROLES ($display/$heading/$title/$body/$label), radius + density stances, $elevation.* depth tokens (dark-aware), $motion defaults. Deterministic, no API key; a different personality on the same seed is a visibly different product — pick the stance deliberately. The single-purpose generators stay for targeted regeneration: generate_scale (a named ratio → the full text-xs…text-3xl type scale + paired space-3xs…space-3xl spacing, craft defaults baked in, fluid clamp() optional) and generate_color_system (one seed → OKLCH primary/neutral ramps, status colors, and the bg-surface/text-primary/accent semantic vocabulary the structures speak — every text/surface pair AA by construction, dark theme included as a sparse dark.colors layer). Then USE the system: theme: "dark" renders the dark theme and canvas_evaluate contrast-checks both automatically (APCA appears as info-only — WCAG 2.2 is the gate); the consistency category re-attaches literals that drifted from tokens; motion timing lives in $motion tokens, not scattered ms values. Generate first, adjust individual tokens after — never eyeball ten hexes.
+DERIVE, DON'T HAND-PICK. Start every new project's look with generate_design_system: one seed color + one PERSONALITY (technical / editorial / soft / data-dense) → the complete design language — color system, curated font pairing, typography ROLES ($display/$heading/$title/$body/$label), radius + density stances, $elevation.* depth tokens (dark-aware), $motion defaults. Deterministic, no API key; a different personality on the same seed is a visibly different product — pick the stance deliberately. The single-purpose generators stay for targeted regeneration: generate_scale (a named ratio → the full text-xs…text-3xl type scale + paired space-3xs…space-3xl spacing, craft defaults baked in, fluid clamp() optional) and generate_color_system (one seed → OKLCH primary/neutral ramps, status colors, and the bg-surface/text-primary/accent semantic vocabulary the structures speak — every text/surface pair AA by construction, dark theme included as a sparse dark.colors layer). Then USE the system: theme: "dark" renders the dark theme and canvas_evaluate contrast-checks both automatically (APCA appears as info-only — WCAG 2.2 is the gate); the consistency category re-attaches literals that drifted from tokens; motion timing lives in $motion tokens, not scattered ms values. Generate first, adjust individual tokens after — never eyeball ten hexes. On a project with a design_direction, call it with neither seed nor fonts: the direction's accent, faces, ground and ink are used (the personality still sets how the product behaves).
 
 FINISH THE MODULE AS A SET. Products are sets of screens, and two things only exist at the set level: composition and coherence. Compose with real grid (layout: "grid" + gridColumns + span placement — bento/editorial tiles are grid children, never nested-flex approximations). When a multi-screen module feels done, project_evaluate rolls it up: per-screen scores plus the cross-screen findings no single canvas can see — radius-drift, accent-drift, token-adoption, copied-chrome (with the create_component + copy_nodes fix named), state-coverage. It is ADVISORY — only the per-canvas directives gate presenting. mode: "llm" adds the flow critique: up to 8 screens judged together for navigation/terminology/state-visibility/hierarchy consistency (without a provider the full roll-up returns with a note).
 
@@ -1301,20 +1301,24 @@ Phase 31 adds two CONTROL colors, each at 3:1 or more (WCAG 1.4.11) in both them
 // --- generate_design_system (Phase 27 slice A) ---
 server.tool(
   'generate_design_system',
-  `THE way to start a new project's look: one seed color + one PERSONALITY → the complete design language, deterministically, no API key. Composes the color engine (OKLCH ramps + semantic tokens + dark theme, AA by construction — everything generate_color_system does) and the scale engine (modular type + space ladder, craft defaults baked in), then adds what neither engine has an opinion about: a curated font pairing loaded through the font pipeline (real faces from the first screenshot), per-role tracking/leading, a radius stance, a density stance, $elevation.* shadow tokens WITH a dark-theme treatment, and $motion defaults.
+  `THE way to start a new project's look: one seed color (or the project's design_direction) + one PERSONALITY → the complete design language, deterministically, no API key. Composes the color engine (OKLCH ramps + semantic tokens + dark theme, AA by construction — everything generate_color_system does) and the scale engine (modular type + space ladder, craft defaults baked in), then adds what neither engine has an opinion about: a curated font pairing loaded through the font pipeline (real faces from the first screenshot), per-role tracking/leading, a radius stance, a density stance, $elevation.* shadow tokens WITH a dark-theme treatment, and $motion defaults.
 
 Personalities (required — pick a stance, don't default into sameness):
 - "technical" — crisp, engineered, product-tool energy (Space Grotesk + Inter, tight display tracking, 6/10/14 radii, quick motion). For developer tools, admin panels, B2B products.
-- "editorial" — confident serif voice, generous air (Fraunces + Source Sans 3, larger scale contrast, near-sharp radii). For marketing pages, content products, brand sites.
+- "editorial" — confident type voice, generous air (Fraunces + Source Sans 3, larger scale contrast, near-sharp radii). For long reading: articles, docs, content products.
 - "soft" — warm, rounded, human (Plus Jakarta Sans + Inter, 12/16/20 radii, springy motion). For consumer apps, onboarding, anything friendly.
 - "data-dense" — instrument-panel density (Inter + a JetBrains Mono "figures" role, 13px pivot, minimal radii, near-flat depth). For dashboards, tables, monitoring.
+
+A personality says how the product BEHAVES (radii, density, motion, tracking, scale), not what it is about, and no personality is "the marketing one": a fixed font pair on every landing page is the generic look. A marketing page takes its faces and accent from its design_direction. When the target project (projectId, or the canvas's project) has one and you pass neither seed nor fonts, the chosen candidate's accent is the seed, its display and body faces replace the personality's pair, and its ground and ink become $bg-primary and $text-primary when they read at 4.5:1 or better; the result says fromDirection: true, names the direction ({ seed, chosen, name }) and reports groundInk ({ applied, ground, ink, contrast, note? }). Pass fonts ({ display, body, mono? }) yourself to replace the pair without a direction; pass seed or fonts and the direction is not used. Without a seed or a direction the call is refused.
 
 On a canvas declared "mobile" the type pivot is the phone body (17px; 16 for data-dense); on a canvas declared "desktop-app" it is 14px (13 for data-dense) — the result reports baseSize and baseSizeSource ("mobile" | "desktop-app" | "explicit" | "personality"). Every system also writes the element-STATE tokens: a state section of opacities ({ hover: 0.08, focus: 0.10, pressed: 0.10, disabledContent: 0.38, disabledContainer: 0.12 } — Material 3's values; hover/focus/pressed are the share of the ink over a control's fill) plus the focus-ring and border-strong control colors; the result reports them as state and controls.
 
 The typography layer ships ROLE tokens the structures speak — $display / $heading / $title (page/screen titles, one step below $display — every archetype's page title references it) / $body / $label / $caption (+ $figures when a mono face exists) — alongside the text-xs…text-3xl steps. Depth: reference elevation from any node as shadow: "$elevation.flat|raised|floating|overlay" — the dark layer re-states each depth so it reads on dark surfaces. The COLOR RANGE rides along (Phase 28): $chart-1…$chart-6 categorical series tokens for dataviz, and the tint layer ($accent-tint / $success-tint / … — tint as fill, base color as ink, AA by construction both themes) for chips, icon tiles, pills, and avatars. A canvas without them derives each tint from its ink in the surface's mode. Writes to exactly ONE of canvasId / projectId / workspaceId. Canvas scope keeps tokens the canvas resolves through an inherited design system rather than clobbering them — but preservation is FIELD-WISE for typography, so an inherited role that carries only a size keeps that size and still picks up this personality's family/weight/tracking (before v2.1 it swallowed the whole spec and the role silently rendered in the fallback stack). What was kept is reported two ways: \`preservedFromDesignSystem\` for ordinary tokens, and \`designSystemConflicts\` for tokens in the semantic vocabulary THIS system defines (the surface/ink/border/accent semantics, the STATUS colours and their paired -tint layer, the \$chart-* range, and the type roles — an inherited success keeps pairing with the GENERATED success-tint and fails contrast) — a conflict means the screen is running two design languages at once, and each entry names the fix. \`preserveInherited: false\` writes the generated language whole. The response's typographyRoles reports what the canvas ACTUALLY resolves, not what was generated — the two differ exactly when preservation fired. The two single-purpose generators stay available for targeted regeneration (just the palette, just the scale). On a canvas declared type: "mobile" (canvas_create / canvas_set_type) the type scale pivots on the device body size — 17px for every personality except data-dense, which uses 16px — so the generated $body meets the phone body floor; an explicit baseSize still wins. The result reports the GENERATED pivot as baseSize + baseSizeSource ("explicit" | "personality" | "mobile"); if the canvas inherits a $body from a workspace/project design system, that body is preserved by default and shows up in designSystemConflicts (typographyRoles.body is what renders) — pass preserveInherited: false to take the mobile body.`,
   {
-    seed: z.string().describe('The brand color to derive everything from (#RRGGBB)'),
-    personality: z.enum(['technical', 'editorial', 'soft', 'data-dense']).describe('The design stance — required. Genre guide: dashboards → data-dense or technical; marketing/content → editorial; consumer → soft.'),
+    seed: z.string().optional().describe('The brand color to derive everything from (#RRGGBB). Required unless the target project has a design_direction and you pass neither seed nor fonts: then the direction\'s accent is the seed'),
+    fonts: z.object({ display: z.string(), body: z.string(), mono: z.string().optional() }).optional()
+      .describe('Faces that replace the personality\'s pair (loaded through the font pipeline); a missing mono keeps the personality\'s. The personality still sets radii, density, motion and the type scale'),
+    personality: z.enum(['technical', 'editorial', 'soft', 'data-dense']).describe('The design stance — required. How the product behaves: dashboards and monitoring → data-dense; developer tools and admin panels → technical; consumer apps and onboarding → soft; long reading → editorial. A marketing page takes its faces from its design_direction, whatever the personality.'),
     baseSize: z.number().optional().describe('Override the type pivot (10–24px) — the personality\'s, or the 17/16px mobile body on a type "mobile" canvas'),
     ratio: z.union([z.enum(['minor-second', 'major-second', 'minor-third', 'major-third', 'perfect-fourth', 'golden']), z.number()]).optional().describe('Override the personality\'s scale ratio'),
     canvasId: z.string().optional().describe('Write to this canvas\'s variables'),
@@ -1323,7 +1327,7 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
     preserveInherited: z.boolean().optional()
       .describe('Canvas scope only. Default true: a token the canvas resolves through an inherited design system is kept (reported under preservedFromDesignSystem / designSystemConflicts) instead of being overwritten. Pass false to write the generated language WHOLE — the right call when you want this canvas to BE the new system rather than a blend of two.'),
   },
-  async ({ seed, personality, baseSize, ratio, canvasId, projectId, workspaceId, preserveInherited }) => {
+  async ({ seed, fonts, personality, baseSize, ratio, canvasId, projectId, workspaceId, preserveInherited }) => {
     const targets = [canvasId, projectId, workspaceId].filter(Boolean);
     if (targets.length !== 1) {
       return { content: [{ type: 'text', text: 'Error: pass exactly ONE of canvasId / projectId / workspaceId — the layer the system is written to.' }], isError: true };
@@ -1334,10 +1338,22 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
       if (canvasId) ensureFresh(canvasId);
       const target = canvasId ? freshCanvas(canvasId) : undefined;
       const declared = target ? resolveSurface(target) : undefined;
-      const typeOpts = { baseSize, ratio, surface: declared?.type, device: declared?.device ?? undefined };
-      const system = generateDesignSystem(seed, personality as PersonalityName, typeOpts);
+
+      // Phase 35 slice B — a project with a direction supplies the faces and
+      // the accent when the call names neither: the page is built in the
+      // direction's palette and type, not a personality's fixed pair.
+      const directionProject = projectId ?? target?.projectId;
+      const found = directionProject && seed === undefined && fonts === undefined ? getDirection(directionProject) : {};
+      const chosen = found.direction ? found.direction.candidates[found.direction.chosen] : undefined;
+      const seedHex = seed ?? chosen?.palette.accent;
+      if (!seedHex) {
+        return { content: [{ type: 'text', text: `Error: seed is required${found.problem ? ` (the project's direction could not be read: ${found.problem})` : ' unless the target project has a design_direction (then pass neither seed nor fonts and its accent and faces are used)'}.` }], isError: true };
+      }
+      const typeOpts = { baseSize, ratio, surface: declared?.type, device: declared?.device ?? undefined, fonts: fonts ?? chosen?.type };
+      const system = generateDesignSystem(seedHex, personality as PersonalityName, typeOpts);
       const base = typeBase(personality as PersonalityName, typeOpts);
       const vars = system.variables;
+      const groundInk = chosen ? applyGroundInk(vars, chosen.palette.ground, chosen.palette.ink) : undefined;
 
       let preserved: PresetApplyResult['preserved'] = [];
       let wroteTo: Record<string, string>;
@@ -1411,6 +1427,13 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
           baseSizeSource: base.source,
           fonts: system.fonts,
           seed: system.colorSystem.seed,
+          ...(chosen ? {
+            fromDirection: true,
+            direction: { seed: found.direction!.seed, chosen: found.direction!.chosen, name: chosen.name },
+            groundInk: groundInk!.applied
+              ? { applied: true, ground: chosen.palette.ground, ink: chosen.palette.ink, contrast: groundInk!.contrast }
+              : { applied: false, ground: chosen.palette.ground, ink: chosen.palette.ink, contrast: groundInk!.contrast, note: `The direction's ink on its ground is ${groundInk!.contrast}:1, under the 4.5:1 AA floor, so $bg-primary and $text-primary keep the generated values. Choose an ink and ground that read, or set them with set_variables once they do.` },
+          } : {}),
           semantics: system.colorSystem.light,
           typographyRoles: { display: resolvedRoles['display'], heading: resolvedRoles['heading'], title: resolvedRoles['title'], body: resolvedRoles['body'], label: resolvedRoles['label'] },
           radius: vars.radius,

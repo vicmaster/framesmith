@@ -626,7 +626,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-34-SPEC.md`](docs/specs/PHASE-
 Given an open brief, framesmith produced the same cream, serif and terracotta landing page a model makes with no tools at all. Its own generator steers marketing pages to that look, and its gate scored it 99. On the same canvas, a page built around one concept chosen up front came out distinctive. This phase adds that step. On a marketing page the agent writes several concepts from the product's world, framesmith picks one by seed (or the user picks), the design system follows it, the generic look becomes a cliché tell, and the build is checked against its direction without needing a critique provider. Product screens are not gated.
 
 - [x] Slice A — the direction record: `design_direction` rolls 5 to 7 distinct concepts and picks one by seed, stored per project in `directions.json`; page structures carry a marketing or product purpose
-- [ ] Slice B — the design system follows the direction: `generate_design_system` takes the direction's faces and colours, and no longer routes marketing pages to one fixed font pair
+- [x] Slice B — the design system follows the direction: `generate_design_system` takes the direction's faces and colours, and no longer routes marketing pages to one fixed font pair
 - [ ] Slice C — the default look is a tell: `default-look` and `no-direction` block marketing pages; faces are classed from a table, never guessed
 - [ ] Slice D — review against the direction: `canvas_evaluate` returns a checklist from the direction, the agent answers it from a screenshot, and a marketing page is ready only when the answers pass for its current version
 - [ ] Slice E — agent surfaces across the phase, and an acceptance re-run of the experiment brief

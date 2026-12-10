@@ -555,13 +555,16 @@ The headline call for a new project's look: **one seed color + one personality �
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `seed` | string | The brand color everything derives from (`#RRGGBB`) |
-| `personality` | string | **Required** — `technical`, `editorial`, `soft`, or `data-dense`. Dashboards → `data-dense`/`technical`, marketing/content → `editorial`, consumer → `soft` |
+| `seed` | string? | The brand color everything derives from (`#RRGGBB`). Required unless the target project has a `design_direction` and you pass neither `seed` nor `fonts` |
+| `fonts` | object? | `{ display, body, mono? }` — faces that replace the personality's pair (a missing `mono` keeps the personality's); the personality still sets radii, density, motion and the type scale |
+| `personality` | string | **Required** — `technical`, `editorial`, `soft`, or `data-dense`: how the product behaves. Dashboards → `data-dense`, developer tools and admin panels → `technical`, consumer apps → `soft`, long reading → `editorial`. A marketing page takes its faces from its `design_direction`, whatever the personality |
 | `baseSize` / `ratio` | number? | Override the type pivot / scale ratio. On a canvas declared `type: "mobile"` the pivot defaults to the device body size (17px; 16px for `data-dense`), on one declared `type: "desktop-app"` to 14px (13px for `data-dense`); `baseSize` still wins. The result reports the pivot as `baseSize` + `baseSizeSource` (`"explicit"`, `"personality"`, `"mobile"` or `"desktop-app"`). |
 | `canvasId` / `projectId` / `workspaceId` | string? | Exactly one — the token layer written to |
 | `preserveInherited` | boolean? | Canvas scope only. Default `true` — see "Inherited tokens" below. Pass `false` to write the generated language whole. |
 
 Same seed, different personality = a visibly different product. The two single-purpose generators below stay for targeted regeneration (just the palette, just the scale).
+
+**From a direction.** A personality is how the product behaves, not what it is about, so none of them is "the marketing one". When the target project (`projectId`, or the canvas's project) has a `design_direction` and the call passes neither `seed` nor `fonts`, the chosen candidate's accent is the seed and its faces replace the personality's pair. Its ground and ink are written as `$bg-primary` and `$text-primary` when they read at 4.5:1 or better; otherwise the generated ones stay. The result adds `fromDirection: true`, `direction` (`{ seed, chosen, name }`) and `groundInk` (`{ applied, ground, ink, contrast, note? }`, the note saying why a pair was kept out). Passing `seed` or `fonts` leaves the direction unused.
 
 **Inherited tokens (canvas scope).** A token the canvas already resolves through an inherited workspace/project design system is kept instead of silently overwritten, and reported back so you can act on it rather than guess:
 

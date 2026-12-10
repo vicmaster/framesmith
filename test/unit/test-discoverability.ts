@@ -514,6 +514,12 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`both purposes named in ${label}`, src.includes('"marketing"') && src.includes('"product"'));
     expect(`${DIRECTIONS_FILE} named in ${label}`, src.includes(DIRECTIONS_FILE));
   }
+  // Slice B — no personality is "the marketing one"; the generator follows the direction.
+  for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+    expect(`${label} no longer routes marketing pages to a personality`, !/marketing\/content → `?editorial|For marketing pages, content products|`editorial` for marketing/.test(src));
+    expect(`fromDirection documented in ${label}`, src.includes('fromDirection'));
+  }
+  expect('groundInk documented in index.ts and README', indexSrc.includes('groundInk') && readme.includes('groundInk'));
   const instructions = indexSrc.slice(indexSrc.indexOf('const INSTRUCTIONS'), indexSrc.indexOf('const WORKFLOW_CHEATSHEET'));
   expect('INSTRUCTIONS send a marketing page through design_direction', /marketing[^.]*design_direction|design_direction[^.]*marketing/i.test(instructions));
 }
