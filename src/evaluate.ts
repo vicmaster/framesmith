@@ -1721,11 +1721,14 @@ function tellHonestContent(ctx: ClicheCtx): EvaluationIssue[] {
     if (BRAND_WORDMARKS.some((b) => lower.includes(b))) {
       reason = 'a real brand wordmark (fabricated logo wall)';
     } else {
-      const hit = HONEST_CONTENT_PATTERNS.find((p) => p.re.test(text));
-      // A figure the user supplied is not fabricated. Only the numeric
-      // patterns can be cleared this way, and only when EVERY figure in the
-      // text is listed, so an invented number beside a real one still flags.
-      if (hit && NUMERIC_PATTERNS.has(hit.name) && figuresAreFacts(text, ctx.facts)) {
+      // A figure the user supplied is not fabricated. The facts list clears
+      // only the numeric patterns, and only when EVERY figure in the text is
+      // listed, so an invented number beside a real one still flags, and so
+      // does a claim ("trusted by") sharing a text with a listed figure.
+      const hits = HONEST_CONTENT_PATTERNS.filter((p) => p.re.test(text));
+      const cleared = hits.some((p) => NUMERIC_PATTERNS.has(p.name)) && figuresAreFacts(text, ctx.facts);
+      const hit = cleared ? hits.find((p) => !NUMERIC_PATTERNS.has(p.name)) : hits[0];
+      if (!hit && cleared) {
         ctx.factExemptions.push({ nodeId: node.id, text });
         continue;
       }
@@ -1740,7 +1743,7 @@ function tellHonestContent(ctx: ClicheCtx): EvaluationIssue[] {
       nodeId: node.id,
       nodeName: node.name,
       message: `"${text.slice(0, 40)}" looks like fabricated data (${reason}).`,
-      suggestion: `Use a labeled placeholder until real data exists, e.g. "<Label> — to confirm" + a neutral block. If the figures are the user's own data and ARE the design (a dashboard, activity, finance or fitness screen), declare genre: "data" instead — it relaxes this tell.`,
+      suggestion: `Use a labeled placeholder until real data exists, e.g. "<Label> — to confirm" + a neutral block. If the figures are the user's own data and ARE the design (a dashboard, activity, finance or fitness screen), declare genre: "data" instead — it relaxes this tell.${NUMERIC_PATTERNS.has(reason) ? ' If the figure came from the user (a price or plan limit from their brief), list it with canvas_set_facts instead. Never list one you invented.' : ''}`,
     });
   }
   return issues;

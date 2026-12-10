@@ -103,6 +103,7 @@ I(r, { type: "text", content: "per month" })`;
   assert((await evaluate(`I("document", { type: "text", content: "$29 · 10,000 studios" })`, ['$29'])).flagged.length === 1, 'an invented figure beside a listed one still flags');
   assert((await evaluate(`I("document", { type: "text", content: "$ 79 / month" })`, ['$79'])).flagged.length === 0, 'figures match without case or spaces');
   assert((await evaluate(`I("document", { type: "text", content: "— Rosa Delgado, Owner" })`, ['Rosa Delgado'])).flagged.length === 1, 'only figures are cleared: a testimonial attribution still flags');
+  assert((await evaluate(`I("document", { type: "text", content: "Trusted by 40% of studios" })`, ['40%'])).flagged.length === 1, 'a listed figure does not clear a non-figure claim in the same text');
   assert((await evaluate(PRICE, [])).report === undefined, 'an empty list stores nothing and reports nothing');
 
   const { canvas } = await evaluate(PRICE, ['$29']);
