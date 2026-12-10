@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import type { Canvas, DesignVariables, SceneNode } from './types.js';
-import { withPage, withIsolatedPage } from './screenshot.js';
+import { withPage, withIsolatedPage, loadContent } from './screenshot.js';
 import { classesToProps } from './tailwind-map.js';
 import { renderToHtml } from './renderer.js';
 import { ensureFontsForRender } from './fonts.js';
@@ -1096,7 +1096,7 @@ export async function importHtml(html: string, opts: ImportHtmlOptions = {}): Pr
 
   return withPage(async (page) => {
     await page.setViewport({ width, height: 900 });
-    await page.setContent(doc, { waitUntil: 'domcontentloaded' });
+    await loadContent(page, doc);
 
     const rootSelector = opts.selector ?? `#${IMPORT_ROOT_ID}`;
     const raw = (await page.evaluate(

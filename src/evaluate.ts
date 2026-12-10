@@ -111,6 +111,13 @@ export interface EvaluationResult {
    */
   genre?: GenreReport;
   /**
+   * Present when the canvas lists supplied facts (canvas_set_facts) and the
+   * cliche category ran: the list, and each text honest-content would have
+   * flagged that the list cleared, so a reviewer can check them against the
+   * brief.
+   */
+  facts?: { listed: string[]; exempted: { nodeId: string; text: string }[] };
+  /**
    * Phase 30 slice B — always present: the canvas's declared type (or the
    * `web` default) and the rule ids the composed type + genre + preset
    * rulesets turned on and off. A rule both enabled and disabled stays on and
@@ -1435,6 +1442,10 @@ interface ClicheCtx {
   /** Phase 26 dogfood fix — descendants of detected tables: header cells are
    * small uppercase labels by convention, NOT section eyebrows. */
   tableDescendantIds?: Set<string>;
+  /** Figures the user supplied (metadata.facts), normalised. */
+  facts: string[];
+  /** honest-content findings the facts list cleared, for the result's report. */
+  factExemptions: { nodeId: string; text: string }[];
 }
 
 // FR-2 / C4 — default purple/indigo accent. Flags accent usage (stroke, small-
@@ -1684,6 +1695,16 @@ const HONEST_CONTENT_PATTERNS: { name: string; re: RegExp }[] = [
   { name: 'a testimonial attribution', re: /^\s*[—–-]\s*\p{Lu}[\p{L}\s.]+,/u },
   { name: 'an "as seen in" claim', re: /\b(as seen (in|on)|trusted by|featured (in|on)|used by)\b/i },
 ];
+const NUMERIC_PATTERNS = new Set(['a percentage', 'a money figure', 'a multiplier', 'a large count']);
+/** Every figure in a text that the numeric patterns look at. */
+const FIGURE_RE = /[$€£]\s?\d[\d,.]*\s?[KMB]?|\d[\d,.]*\s?%|\b\d+(?:\.\d+)?x\b|\b\d{1,3}(?:,\d{3})+\+?|\b\d+(?:\.\d+)?[KMB]\+?|\b\d+\+/gi;
+const normaliseFact = (s: string) => s.toLowerCase().replace(/\s+/g, '');
+/** True when the text has figures and every one appears in a supplied fact. */
+function figuresAreFacts(text: string, facts: string[]): boolean {
+  if (!facts.length) return false;
+  const figures = text.match(FIGURE_RE) ?? [];
+  return figures.length > 0 && figures.every((f) => facts.some((fact) => fact.includes(normaliseFact(f))));
+}
 const HONEST_PLACEHOLDER_GUARD = /\b(to confirm|placeholder|tbd|sample|lorem|example|xx+)\b/i;
 function tellHonestContent(ctx: ClicheCtx): EvaluationIssue[] {
   if (ctx.relaxed.has('honest-content')) return [];
@@ -1700,7 +1721,17 @@ function tellHonestContent(ctx: ClicheCtx): EvaluationIssue[] {
     if (BRAND_WORDMARKS.some((b) => lower.includes(b))) {
       reason = 'a real brand wordmark (fabricated logo wall)';
     } else {
-      const hit = HONEST_CONTENT_PATTERNS.find((p) => p.re.test(text));
+      // A figure the user supplied is not fabricated. The facts list clears
+      // only the numeric patterns, and only when EVERY figure in the text is
+      // listed, so an invented number beside a real one still flags, and so
+      // does a claim ("trusted by") sharing a text with a listed figure.
+      const hits = HONEST_CONTENT_PATTERNS.filter((p) => p.re.test(text));
+      const cleared = hits.some((p) => NUMERIC_PATTERNS.has(p.name)) && figuresAreFacts(text, ctx.facts);
+      const hit = cleared ? hits.find((p) => !NUMERIC_PATTERNS.has(p.name)) : hits[0];
+      if (!hit && cleared) {
+        ctx.factExemptions.push({ nodeId: node.id, text });
+        continue;
+      }
       if (hit) reason = hit.name;
     }
     if (!reason) continue;
@@ -1712,7 +1743,7 @@ function tellHonestContent(ctx: ClicheCtx): EvaluationIssue[] {
       nodeId: node.id,
       nodeName: node.name,
       message: `"${text.slice(0, 40)}" looks like fabricated data (${reason}).`,
-      suggestion: `Use a labeled placeholder until real data exists, e.g. "<Label> — to confirm" + a neutral block. If the figures are the user's own data and ARE the design (a dashboard, activity, finance or fitness screen), declare genre: "data" instead — it relaxes this tell.`,
+      suggestion: `Use a labeled placeholder until real data exists, e.g. "<Label> — to confirm" + a neutral block. If the figures are the user's own data and ARE the design (a dashboard, activity, finance or fitness screen), declare genre: "data" instead — it relaxes this tell.${NUMERIC_PATTERNS.has(reason) ? ' If the figure came from the user (a price or plan limit from their brief), list it with canvas_set_facts instead. Never list one you invented.' : ''}`,
     });
   }
   return issues;
@@ -2035,10 +2066,13 @@ function checkCliche(
   entries: NodeEntry[],
   rawEntries: NodeEntry[],
   tokens: DesignVariables,
-  opts: { relaxed: Set<ClicheTell>; tableDescendantIds?: Set<string> },
-): CheckResult {
+  opts: { relaxed: Set<ClicheTell>; tableDescendantIds?: Set<string>; facts?: string[] },
+): CheckResult & { factExemptions: { nodeId: string; text: string }[] } {
   const rawById = new Map(rawEntries.map((e) => [e.node.id, e.node]));
-  const ctx: ClicheCtx = { entries, rawById, tokens, relaxed: opts.relaxed, tableDescendantIds: opts.tableDescendantIds };
+  const ctx: ClicheCtx = {
+    entries, rawById, tokens, relaxed: opts.relaxed, tableDescendantIds: opts.tableDescendantIds,
+    facts: (opts.facts ?? []).map(normaliseFact).filter(Boolean), factExemptions: [],
+  };
 
   const issues = [
     ...tellAccentHue(ctx),
@@ -2056,7 +2090,7 @@ function checkCliche(
   const penalty = { error: 25, warning: 12, info: 6 } as const;
   let score = 100;
   for (const i of issues) score -= penalty[i.severity];
-  return { score: Math.max(0, Math.min(100, Math.round(score))), issues };
+  return { score: Math.max(0, Math.min(100, Math.round(score))), issues, factExemptions: ctx.factExemptions };
 }
 
 // --- Scoring & Summary ---
@@ -2960,6 +2994,7 @@ export async function evaluateCanvas(
   }
 
   let genreReport: GenreReport | undefined;
+  let factsReport: EvaluationResult['facts'];
   if (activeCategories.includes('cliche')) {
     // Genre comes from the explicit option, else the canvas's stored genre;
     // the applied preset contributes its own relaxation on top (composed above).
@@ -2980,8 +3015,11 @@ export async function evaluateCanvas(
         }
       }
     }
-    results.set('cliche', checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds }));
+    const facts = Array.isArray(canvas.metadata?.facts) ? canvas.metadata!.facts!.filter((f): f is string => typeof f === 'string') : [];
+    const { factExemptions, ...cliche } = checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds, facts });
+    results.set('cliche', cliche);
     genreReport = buildGenreReport(resolvedGenre, relaxed, preset);
+    if (facts.length) factsReport = { listed: facts, exempted: factExemptions };
   }
 
   // K4 — findings on nodes inside an instance are reported on the instance.
@@ -3014,6 +3052,7 @@ export async function evaluateCanvas(
     issues: allIssues,
     ...(coverageReport ? { coverage: coverageReport } : {}),
     ...(genreReport ? { genre: genreReport } : {}),
+    ...(factsReport ? { facts: factsReport } : {}),
     surface,
     summary: generateSummary(overallScore, categories, allIssues),
     stats: {

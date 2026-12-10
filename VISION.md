@@ -633,6 +633,7 @@ _Full breakdown in [`docs/specs/CI-SPEC.md`](docs/specs/CI-SPEC.md). Deliberatel
 ### Issue-driven improvements (post-v1.8)
 
 - [x] `replace_matching_properties` — bulk property edit: apply one `set` to every node matching a property/value predicate (AND across keys, token refs match literally, structured values by shape) with `scope`/`type` filters and a `dryRun` preview; ends the one-`U()`-per-node grind for wide changes (issue #127)
+- [x] `canvas_set_facts` — record the figures the user supplied (a price, a plan limit from the brief) so `honest-content` stops flagging them; an invented figure beside a listed one still flags, and evaluate's `facts` field shows what the list cleared. Shipped with three fixes from the same 2026-12-10 landing-page experiment: renders wait for web fonts registered by URL, nodes nested through inline `children` get ids, and `\n` in text breaks the line
 - [x] `canvas_set_genre` — stamp (or clear) `metadata.provenance.genre` directly (originally the `preset` field; Phase 30 split them), without `apply_preset`'s token/component churn, so an already-styled canvas can be calibrated for cliché-tell relaxation in one call; never moves `versionHash` (issue #162)
 
 ---
