@@ -526,6 +526,9 @@ export interface Structure {
    * window's height and the panes scroll). A later page stamp with `replace`
    * removes the ones the root still holds unchanged. */
   root?: Partial<Pick<SceneNode, 'overflow'>>;
+  /** Phase 35 — page structures only: what the page is for. Absent on a page
+   * structure means `product` (structurePurpose). */
+  purpose?: 'marketing' | 'product';
   /** Placeholder children inserted under `canvas.root` by `apply_structure`. */
   nodes: SceneNode[];
 }
@@ -548,6 +551,13 @@ export interface Provenance {
   importedFrom?: string;
   /** Reserved for a future "pick a structure for me" auto-selector; unused in v1.1. */
   seed?: string;
+  /** Phase 35 — what the canvas is for: `marketing` (landing, pricing) or
+   * `product` (a screen people operate). Stamped from the structure, or set
+   * with canvas_set_type; absent reads as `product`. */
+  purpose?: 'marketing' | 'product';
+  /** Phase 35 — the seed of the project direction in force when the page
+   * structure was stamped (design_direction). */
+  direction?: string;
   /** ISO-8601 timestamp when the stamp was written. */
   at: string;
 }

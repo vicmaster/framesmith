@@ -284,6 +284,8 @@ Starting fresh? Prefer [`init`](#init): it binds and returns the whole project l
 
 The bind also records the repo in `~/.framesmith/registry.json`, so the standalone viewer shows bound repos alongside your global workspaces in one gallery (it rebuilds that read-only mirror on launch and whenever the registry changes).
 
+The bound projects' design directions (`design_direction`) move from the global `directions.json` into `.framesmith/directions.json`, re-keyed with the new project ids. The result's `directions` (`{ moved, problem? }`) appears when any moved, or when the global file could not be read and they stayed behind.
+
 ### `batch_design`
 
 | Param | Type | Description |
@@ -627,6 +629,24 @@ workspace_set_design_system({
 
 `workspace_apply_preset({ workspaceId, preset })` is a shortcut that copies a named preset (`"dark"`, `"light"`, `"material"`, `"minimal"`) into the workspace.
 
+### `design_direction`
+
+Commit a project to **one direction** before building a marketing page (a landing or pricing page), so the page is built around an idea from the product's world instead of the look a model reaches for when the brief leaves the aesthetic open. Ask the user product questions only, then roll: write 5 to 7 candidates and framesmith picks one by seed, so the model's favourite does not win by default. If the user is present, show them every candidate with the pick marked; they may keep it, choose another or ask for a new roll. If nobody is there, build the pick.
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `projectId` | string | Project the direction belongs to; every canvas in it inherits it |
+| `candidates` | object[]? | Roll: 5 to 7 candidates, each `{ name, world, thesis, refuses, palette: { strategy, ground, ink, accent }, type: { display, body }, signature, firstScreen, pinned? }` |
+| `seed` | string? | With `candidates`: 16 hex characters to reproduce a pick |
+| `choose` | number? | Set the chosen candidate by index (the user picked it) |
+| `clear` | boolean? | `true` removes the project's direction |
+
+With none of `candidates`, `choose` and `clear`, it reads the record. In a candidate, `world` is the object or material the page is built around ("the side of a 50 lb box of clay"), `thesis` the one idea it owns, `refuses` the default look it rejects, `signature` the one element that carries the idea and `firstScreen` what the first viewport shows. `palette.strategy` is `"quiet"` (neutral ground, one accent), `"one-colour"` (one strong colour carries large areas), `"several"` (three or four named colours) or `"drenched"` (the surface is the colour); `ground`, `ink` and `accent` are `#RRGGBB`. `pinned: { look, reason }` is only for a default look the user asked for in their own words (`look: "warm-paper"`).
+
+A roll is refused, naming the problem, when a field is missing or empty, or when two candidates share a name, a world (case and spaces ignored) or both faces. The pick is the seed (64 random bits) modulo the number of candidates; rolling again replaces the record.
+
+Returns `{ projectId, direction: { candidates, seed, chosen, chosenBy, at } | null, chosen, next? }`; `chosenBy` is `"seed"` or `"user"`. The record lives in `directions.json`, beside `workspace.json` in a bound repo and in `~/.framesmith/` otherwise, keyed by project id. It is read on every call, so a pulled change applies at once, and a file that cannot be parsed is reported and never overwritten. A page structure stamped while the project has a direction records the direction's seed in `metadata.provenance.direction`.
+
 ### `project_set_design_system` / `project_get_design_system` / `project_apply_preset`
 
 Same shape, but at the project layer between workspace and canvas. Use for sub-brand overrides (e.g., a `Marketing` project that overrides one color while inheriting everything else from the workspace).
@@ -687,7 +707,7 @@ Apply a style guide preset to a canvas. Merges preset design tokens into the can
 
 ### `list_structures`
 
-List available layout structures — named scaffolds you stamp onto a canvas and then populate — for one canvas type. Returns each structure's name, `kind`, description, (for pages) taxonomy axes, its `anatomy` (the screen kind it realises), its `surface` (`web`, `mobile`, or `any` for a component that stamps on every type), and `surfaces` (the types its anatomy is realised on). Distinct from presets: structures define **layout skeleton**, presets define **color/token theme** — they compose.
+List available layout structures — named scaffolds you stamp onto a canvas and then populate — for one canvas type. Returns each structure's name, `kind`, description, (for pages) taxonomy axes, its `anatomy` (the screen kind it realises), its `surface` (`web`, `mobile`, or `any` for a component that stamps on every type), `surfaces` (the types its anatomy is realised on), and for pages a `purpose`: `"marketing"` (`marquee-hero`, `bento-grid`, `stat-led`, `editorial-longform`, `pricing`) or `"product"` (the rest), which `apply_structure` stamps into `metadata.provenance.purpose`. Distinct from presets: structures define **layout skeleton**, presets define **color/token theme** — they compose.
 
 | Param | Type | Description |
 |-------|------|-------------|
@@ -920,10 +940,11 @@ Declare what medium an existing canvas is on. Writes `metadata.surface` only: it
 | Param | Type | Description |
 |-------|------|-------------|
 | `canvasId` | string | Canvas to declare |
-| `type` | `"web"` \| `"mobile"` \| `"desktop-app"` \| null | The medium; `null` clears the declaration (the canvas reads as undeclared web again) |
+| `type` | `"web"` \| `"mobile"` \| `"desktop-app"` \| null? | The medium; `null` clears the declaration (the canvas reads as undeclared web again); omit to leave it unchanged |
+| `purpose` | `"marketing"` \| `"product"` \| null? | What the canvas is for (a landing or pricing page that sells, or a screen people operate); `null` clears it, and a canvas with none reads as `"product"`. `apply_structure` stamps it from the page structure. Pass `type`, `purpose` or both. |
 | `device` | string? | The type's profile: `"iphone-390"` (default) for `"mobile"`, `"window-1440"` (default) for `"desktop-app"`. Not valid with `"web"` or `null`. |
 
-Returns `{ canvasId, type, device, source, previous, artboard, hint?, variantsOutOfSync?, versionHashUnchanged }`. `previous` is the declaration it replaced (or `null`); `artboard` is the root's unchanged size. State variants keep the type they were created with, so `variantsOutOfSync` lists each variant (`{ state, canvasId, type }`) whose type now differs from the base's; declare those too. Clearing the type leaves the root, including any `safeArea`, as it is. On a mobile result whose root doesn't reserve both insets or has a size other than the device's, `hint` names the ops that finish the job: `U("document", { safeArea: { top: 47, bottom: 34 } })` and `U("document", { width: 390, height: 844 })`. On a desktop-app result whose root is narrower than 1024px, `hint` names `U("document", { width: 1440, height: 900 })`. Those ops change the root, so they move the `versionHash`; the declaration alone is metadata and doesn't. It changes the evaluate result's `surface` report and which rules run, so re-evaluate after it.
+Returns `{ canvasId, type, device, source, previous, purpose?, previousPurpose?, artboard, hint?, variantsOutOfSync?, versionHashUnchanged }` (`purpose` and `previousPurpose` only when `purpose` was passed). `previous` is the declaration it replaced (or `null`); `artboard` is the root's unchanged size. State variants keep the type they were created with, so `variantsOutOfSync` lists each variant (`{ state, canvasId, type }`) whose type now differs from the base's; declare those too. Clearing the type leaves the root, including any `safeArea`, as it is. On a mobile result whose root doesn't reserve both insets or has a size other than the device's, `hint` names the ops that finish the job: `U("document", { safeArea: { top: 47, bottom: 34 } })` and `U("document", { width: 390, height: 844 })`. On a desktop-app result whose root is narrower than 1024px, `hint` names `U("document", { width: 1440, height: 900 })`. Those ops change the root, so they move the `versionHash`; the declaration alone is metadata and doesn't. It changes the evaluate result's `surface` report and which rules run, so re-evaluate after it.
 
 ### `canvas_evaluate`
 

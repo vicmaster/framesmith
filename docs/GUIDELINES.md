@@ -367,6 +367,17 @@ A name defined in both `spacing` and `radius` (the presets define `sm`, `md` and
 
 Merge semantics are per-category: a project that only sets `colors` doesn't reset the workspace's `spacing`/`radius`/`typography`. A canvas that only overrides `colors.primary` keeps every other workspace color.
 
+## Direction before build (marketing pages)
+
+Given an open brief, a model reaches for the same look every time: on a landing page that is a cream ground, a serif display face and a terracotta accent. A page built around one idea from the product's world, chosen before anything is drawn, does not land there.
+
+- **Ask product questions only.** Who it is for, what it must do, what would make it feel wrong. Do not propose a look first: a look named in a question is the one the answer confirms.
+- **Roll with `design_direction`.** Write 5 to 7 candidates. Each is built around a different object or material from the product's world (the side of a 50 lb box of clay, a glaze shelf), owns one idea, and names the default look it refuses. Give each a palette strategy (`"quiet"`, `"one-colour"`, `"several"` or `"drenched"`), a ground, ink and accent, two faces, the one element that carries the idea, and what the first viewport shows. Candidates that share a name, a world or both faces are refused.
+- **The seed picks.** framesmith picks one candidate by seed, so your favourite does not win by default. If the user is present, show them every candidate with the pick marked; they may choose another or ask for a new roll. If nobody is there, build the pick.
+- **Pin only on the user's word.** A candidate may pin a default look (`pinned: { look: "warm-paper", reason }`) only when the user asked for it, quoted in `reason`.
+- **One direction per project.** It is stored in `directions.json` (beside `workspace.json` in a bound repo, in `~/.framesmith/` otherwise), so a landing page and its pricing page share it. A page structure stamped while it is in force records its seed in `provenance.direction`.
+- **Purpose.** Page structures are `"marketing"` (`marquee-hero`, `bento-grid`, `stat-led`, `editorial-longform`, `pricing`) or `"product"` (the rest), and `apply_structure` stamps that into `provenance.purpose`. Correct it, or set it on a hand-built canvas, with `canvas_set_type({ canvasId, purpose })`. Product screens (dashboards, settings, forms) skip the direction step.
+
 ## Designing with character
 
 A design language is a set of COMMITTED choices, and `generate_design_system` makes them for you — your job is to spend them well.

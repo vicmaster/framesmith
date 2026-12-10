@@ -8,6 +8,7 @@
 // A repo binds a whole workspace: every project under it becomes a `.framesmith/`
 // subdirectory, every canvas an open-JSON file inside it.
 
+import { moveDirectionsToRepo } from './direction.js';
 import { existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { nanoid } from 'nanoid';
@@ -32,7 +33,7 @@ export interface BindIdMap {
 }
 
 export type BindResult =
-  | { ok: true; root: string; dir: string; workspace: string; projects: number; migrated: number; idMap: BindIdMap }
+  | { ok: true; root: string; dir: string; workspace: string; projects: number; migrated: number; idMap: BindIdMap; directions?: { moved: number; problem?: string } }
   | { ok: false; error: string };
 
 /** Create a `.framesmith/` binding for a workspace: migrate all of its projects +
@@ -82,6 +83,7 @@ export function bindRepo(opts: { workspaceId?: string; dir?: string }): BindResu
     .filter((c): c is NonNullable<typeof c> => !!c);
 
   writeWorkspaceFile(dir, wf);
+  const directions = moveDirectionsToRepo(dir, idMap);
   for (const canvas of toMigrate) {
     canvas.projectId = idMap.get(canvas.projectId)!;
     writeCanvasToDir(dir, canvas);
@@ -107,6 +109,7 @@ export function bindRepo(opts: { workspaceId?: string; dir?: string }): BindResu
   return {
     ok: true, root, dir, workspace: wf.workspaceName, projects: projectEntries.length, migrated: toMigrate.length,
     idMap: { workspace: { [srcWsId]: wf.workspaceId }, projects: Object.fromEntries(idMap) },
+    ...(directions.moved || directions.problem ? { directions } : {}),
   };
 }
 
