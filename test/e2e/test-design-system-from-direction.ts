@@ -74,6 +74,15 @@ try {
   const ownFonts = json(await call('generate_design_system', { projectId, personality: 'technical', seed: '#0E7490', fonts: { display: 'Impact', body: 'Tahoma' } }));
   check('fonts alone replace the pair without a direction', ownFonts.fromDirection === undefined && ownFonts.fonts?.display === 'Impact' && ownFonts.typographyRoles?.body?.fontFamily === 'Tahoma');
 
+  // At canvas scope an inherited $bg-primary wins by default: the result must
+  // say the direction's pair did not reach the canvas.
+  await call('generate_design_system', { projectId, personality: 'technical', seed: '#0E7490' });
+  const c2 = json(await call('canvas_create', { name: 'Pricing', projectId }));
+  const inherited = json(await call('generate_design_system', { canvasId: c2.canvasId ?? c2.id, personality: 'technical' }));
+  check('an inherited ground kept at canvas scope reports applied: false', inherited.fromDirection === true && inherited.groundInk?.applied === false && /preserveInherited/.test(inherited.groundInk?.note ?? ''), JSON.stringify(inherited.groundInk));
+  const whole = json(await call('generate_design_system', { canvasId: c2.canvasId ?? c2.id, personality: 'technical', preserveInherited: false }));
+  check('...and with preserveInherited: false it lands', whole.groundInk?.applied === true, JSON.stringify(whole.groundInk));
+
   // A ground and ink that don't read are kept out, and the result says why.
   await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
   const weak = json(await call('generate_design_system', { projectId, personality: 'technical' }));
