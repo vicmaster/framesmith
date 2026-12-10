@@ -254,6 +254,23 @@ export function setCanvasType(
   return { previous };
 }
 
+/** Phase 35 — set (or clear, with null) what the canvas is for, in
+ * metadata.provenance.purpose. Returns the prior value (null when none), or
+ * undefined when the canvas doesn't exist. */
+export function setCanvasPurpose(canvasId: string, purpose: 'marketing' | 'product' | null): { previous: 'marketing' | 'product' | null } | undefined {
+  ensureFresh(canvasId);
+  const canvas = store.get(canvasId);
+  if (!canvas) return undefined;
+  const previous = canvas.metadata?.provenance?.purpose ?? null;
+  if (purpose === previous) return { previous };
+  const prov = { ...canvas.metadata?.provenance, at: canvas.metadata?.provenance?.at ?? new Date().toISOString() } as import('./types.js').Provenance;
+  if (purpose === null) delete prov.purpose;
+  else prov.purpose = purpose;
+  canvas.metadata = { ...canvas.metadata, provenance: prov };
+  touchCanvas(canvasId);
+  return { previous };
+}
+
 /**
  * Reload a canvas from disk if its file changed externally since this process
  * last touched it — so the caller mutates the current version instead of

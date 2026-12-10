@@ -147,7 +147,7 @@ function uniqueFilename(projectDir: string, name: string): string {
 }
 
 // --- Atomic write (write to a sibling temp file, then rename) ---
-function writeAtomic(path: string, content: string): void {
+export function writeAtomic(path: string, content: string): void {
   const tmp = `${path}.tmp`;
   writeFileSync(tmp, content);
   renameSync(tmp, path);
@@ -452,7 +452,7 @@ export function projectStartDir(): string {
 // its `.framesmith/` path in a global registry. The viewer reads the registry on
 // load and mirrors those repos into its (read-only) gallery.
 
-function dataDir(): string {
+export function dataDir(): string {
   return process.env.FRAMESMITH_HOME ?? process.env.CANVAS_MCP_HOME ?? join(homedir(), '.framesmith');
 }
 function registryPath(): string {

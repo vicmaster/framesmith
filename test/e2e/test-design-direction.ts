@@ -1,0 +1,100 @@
+// Phase 35 slice A — design_direction and canvas_set_type's purpose, driven
+// through the real MCP handlers over stdio: roll, read, choose, clear, the
+// refusals the handler adds on top of candidate validation, and the purpose
+// stamp a page structure leaves.
+//
+// Usage: npx tsx test/e2e/test-design-direction.ts
+
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+
+let allPass = true;
+function check(name: string, cond: boolean, extra?: string) {
+  if (!cond) allPass = false;
+  console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? ` — ${extra}` : ''}`);
+}
+
+const home = mkdtempSync(join(tmpdir(), 'framesmith-design-direction-'));
+const cwd = mkdtempSync(join(tmpdir(), 'framesmith-design-direction-cwd-'));
+const transport = new StdioClientTransport({
+  command: resolve('node_modules/.bin/tsx'),
+  args: [resolve('src/index.ts')],
+  cwd,
+  env: { ...process.env, FRAMESMITH_HOME: home, CANVAS_MCP_PROJECT_DIR: cwd, FRAMESMITH_VIEWER_URL: 'http://localhost:1' } as Record<string, string>,
+  stderr: 'ignore',
+});
+const client = new Client({ name: 'test-design-direction', version: '0' });
+await client.connect(transport);
+
+type Content = { type: string; text?: string };
+type Reply = { content: Content[]; isError?: boolean };
+const call = async (name: string, args: Record<string, unknown>) =>
+  (await client.callTool({ name, arguments: args }, undefined, { timeout: 120_000 })) as Reply;
+const json = (r: Reply) => JSON.parse(r.content[0]?.text ?? '{}');
+const text = (r: Reply) => r.content[0]?.text ?? '';
+
+const candidates = [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+  name: `Direction ${i}`, world: `object ${i}`, thesis: `idea ${i}`, refuses: 'cream, serif, terracotta',
+  palette: { strategy: 'drenched', ground: '#1E3A9E', ink: '#F3F2EE', accent: '#F2B705' },
+  type: { display: `Face ${i}`, body: 'Archivo' }, signature: `sig ${i}`, firstScreen: `first ${i}`,
+}));
+
+try {
+  const ws = json(await call('workspace_create', { name: 'Kiln' }));
+  const project = json(await call('project_create', { workspaceId: ws.id ?? ws.workspace?.id, name: 'Site' }));
+  const projectId = project.id ?? project.project?.id;
+  check('fixture: a project exists', typeof projectId === 'string', JSON.stringify(project).slice(0, 200));
+
+  const empty = json(await call('design_direction', { projectId }));
+  check('read with no direction returns null', empty.direction === null && empty.chosen === null);
+
+  const rolled = await call('design_direction', { projectId, candidates, seed: '0000000000000009' });
+  const r = json(rolled);
+  check('a roll stores the record and returns the seeded pick', !rolled.isError && r.direction?.chosen === 2 && r.direction.chosenBy === 'seed' && r.chosen?.name === 'Direction 2', text(rolled).slice(0, 200));
+  check('...with guidance for attended and unattended runs', /If the user is present/.test(r.next ?? '') && /Otherwise build this one/.test(r.next ?? ''));
+  check('reading it back returns the same record', json(await call('design_direction', { projectId })).direction?.seed === '0000000000000009');
+
+  const chosen = json(await call('design_direction', { projectId, choose: 5 }));
+  check('choose records the user\'s pick', chosen.direction?.chosen === 5 && chosen.direction.chosenBy === 'user' && chosen.chosen?.name === 'Direction 5');
+
+  const refused = await call('design_direction', { projectId, candidates: candidates.slice(0, 4) });
+  check('an invalid roll is refused and nothing is stored', refused.isError === true && /5 to 7/.test(text(refused)) && json(await call('design_direction', { projectId })).direction?.chosen === 5);
+  const both = await call('design_direction', { projectId, candidates, clear: true });
+  check('two actions at once are refused', both.isError === true && /only one of/.test(text(both)));
+  const seedAlone = await call('design_direction', { projectId, seed: '0000000000000009' });
+  check('a seed without candidates is refused', seedAlone.isError === true);
+  const badSeed = await call('design_direction', { projectId, candidates, seed: 'not-hex' });
+  check('a malformed seed is refused', badSeed.isError === true && /16 hex/.test(text(badSeed)));
+  const outOfRange = await call('design_direction', { projectId, choose: 9 });
+  check('choose out of range is refused', outOfRange.isError === true && /0 to 6/.test(text(outOfRange)));
+  const noProject = await call('design_direction', { projectId: 'proj-nope' });
+  check('an unknown project is refused', noProject.isError === true && /not found/.test(text(noProject)));
+
+  // A page stamped while the direction is in force records purpose and seed.
+  const c = json(await call('canvas_create', { name: 'Landing', projectId }));
+  await call('apply_structure', { canvasId: c.canvasId ?? c.id, structure: 'marquee-hero' });
+  const canvasId = c.canvasId ?? c.id;
+  const typed = json(await call('canvas_set_type', { canvasId, purpose: 'product' }));
+  check('canvas_set_type purpose alone works and reports the previous purpose', typed.purpose === 'product' && typed.previousPurpose === 'marketing', JSON.stringify(typed).slice(0, 300));
+  const neither = await call('canvas_set_type', { canvasId });
+  check('canvas_set_type with neither type nor purpose is refused', neither.isError === true);
+
+  const cleared = json(await call('design_direction', { projectId, clear: true }));
+  check('clear removes the record', cleared.direction === null && json(await call('design_direction', { projectId })).direction === null);
+
+  // canvas_bind's reply carries the directions it moved into the repo.
+  await call('design_direction', { projectId, candidates, seed: '0000000000000009' });
+  const repo = mkdtempSync(join(tmpdir(), 'framesmith-design-direction-repo-'));
+  const bound = json(await call('canvas_bind', { workspaceId: ws.id ?? ws.workspace?.id, dir: repo }));
+  check('canvas_bind reports the directions it moved', bound.directions?.moved === 1, JSON.stringify(bound).slice(0, 300));
+  const newId = bound.idMap?.projects?.[projectId];
+  check('...and the direction reads back under the new project id', json(await call('design_direction', { projectId: newId })).direction?.seed === '0000000000000009');
+} finally {
+  await client.close();
+}
+
+console.log(allPass ? '\nall passed' : '\nFAILED');
+process.exit(allPass ? 0 : 1);

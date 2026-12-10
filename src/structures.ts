@@ -1,3 +1,4 @@
+import { getDirection } from './direction.js';
 import type { BuildLogEntry, Canvas, SceneNode, Structure, StructureAxes } from './types.js';
 import { resolveSurface, SURFACE_TYPES, type SurfaceType } from './surfaces.js';
 import { COLOR, SPACE, RADIUS, ELEV, TYPE, TINT } from './structure-tokens.js';
@@ -307,6 +308,7 @@ function settingsRow(id: string, on: boolean): SceneNode {
 // CTA, then a single supporting band. Airy, symmetric, one focal point.
 const marqueeHero: Structure = {
   name: 'marquee-hero',
+  purpose: 'marketing',
   description:
     'Full-bleed centered marquee: oversized headline, supporting line, and a dual call-to-action over a single accent, then one supporting band. Airy, symmetric, single focal point.',
   axes: { heroTreatment: 'marquee', density: 'airy', rhythm: 'uniform', alignment: 'centered' },
@@ -368,6 +370,7 @@ const marqueeHero: Structure = {
 // left-aligned, content-rich — feature overviews or dashboards.
 const bentoGrid: Structure = {
   name: 'bento-grid',
+  purpose: 'marketing',
   description:
     'Compact left-aligned heading over a dense bento grid of mixed-size cards. Asymmetric rhythm, content-rich — good for feature overviews or dashboards.',
   axes: { heroTreatment: 'none', density: 'dense', rhythm: 'asymmetric', alignment: 'left' },
@@ -421,6 +424,7 @@ const bentoGrid: Structure = {
 // Centered hero whose proof is a row of stat blocks. Balanced, uniform rhythm.
 const statLed: Structure = {
   name: 'stat-led',
+  purpose: 'marketing',
   description:
     'Centered hero backed by a row of stat blocks — leads with proof/metrics rather than a marquee. Balanced density, uniform rhythm. Good for results, impact, or "by the numbers" pages.',
   axes: { heroTreatment: 'stat-led', density: 'balanced', rhythm: 'uniform', alignment: 'centered' },
@@ -469,6 +473,7 @@ const statLed: Structure = {
 // Narrow reading column: kicker, large title, byline, lead, then sections.
 const editorialLongform: Structure = {
   name: 'editorial-longform',
+  purpose: 'marketing',
   description:
     'Single narrow reading column — kicker, large title, byline, lead paragraph, then alternating section headings and body copy. Airy, left-aligned, long-form. Good for articles, docs, case studies.',
   axes: { heroTreatment: 'editorial', density: 'airy', rhythm: 'uniform', alignment: 'left' },
@@ -853,6 +858,7 @@ const auth: Structure = {
 // Centered heading over a row of equal pricing tiers. No fabricated prices.
 const pricing: Structure = {
   name: 'pricing',
+  purpose: 'marketing',
   description:
     'Centered heading over a row of equal pricing tiers — each with a name, price slot, feature list, and CTA. Balanced, uniform rhythm. Prices are placeholders (no fabricated numbers).',
   axes: { heroTreatment: 'none', density: 'balanced', rhythm: 'uniform', alignment: 'centered' },
@@ -1779,6 +1785,8 @@ export interface StructureListing {
   surface: StructureSurface;
   /** The canvas types this entry's anatomy has a realisation for. */
   surfaces: SurfaceType[];
+  /** Phase 35 — page structures only: `marketing` or `product`. */
+  purpose?: 'marketing' | 'product';
 }
 
 /** Every structure, or with `type` only those that stamp on that canvas type. */
@@ -1796,7 +1804,13 @@ export function listStructures(opts: { type?: SurfaceType } = {}): StructureList
       anatomy: structureAnatomy(s),
       surface: structureSurface(s),
       surfaces: realisedOn(structureAnatomy(s)),
+      ...(structurePurpose(s) ? { purpose: structurePurpose(s) } : {}),
     }));
+}
+
+/** Phase 35 — what a page structure is for; undefined for a component. */
+export function structurePurpose(s: Structure): 'marketing' | 'product' | undefined {
+  return (s.kind ?? 'page') === 'page' ? s.purpose ?? 'product' : undefined;
 }
 
 export function getStructure(name: string): Structure | undefined {
@@ -2104,9 +2118,12 @@ export function applyStructure(
         ...canvas.metadata?.provenance,
         structure: structure.name,
         axes: structure.axes,
+        purpose: structurePurpose(structure),
+        direction: getDirection(canvas.projectId).direction?.seed,
         at: new Date().toISOString(),
       },
     };
+    if (canvas.metadata.provenance!.direction === undefined) delete canvas.metadata.provenance!.direction;
   }
 
   // One pass: collect fillable placeholders + referenced color tokens.

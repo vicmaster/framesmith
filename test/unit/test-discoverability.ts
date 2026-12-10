@@ -501,6 +501,23 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   }
 }
 
+// ── Phase 35 slice A: the direction record ─────────────────────────────────
+// The tool, its palette strategies, the purpose values and where the record
+// lives reach every surface an agent reads, and the server INSTRUCTIONS send a
+// marketing page through design_direction before it is built.
+{
+  const { PALETTE_STRATEGIES, DIRECTIONS_FILE } = await import('../../src/direction.js');
+  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+    expect(`design_direction documented in ${label}`, src.includes('design_direction'));
+    const strategies = PALETTE_STRATEGIES.filter((st: string) => !src.includes(`"${st}"`));
+    expect(`every palette strategy named in ${label}`, strategies.length === 0, strategies.join(', '));
+    expect(`both purposes named in ${label}`, src.includes('"marketing"') && src.includes('"product"'));
+    expect(`${DIRECTIONS_FILE} named in ${label}`, src.includes(DIRECTIONS_FILE));
+  }
+  const instructions = indexSrc.slice(indexSrc.indexOf('const INSTRUCTIONS'), indexSrc.indexOf('const WORKFLOW_CHEATSHEET'));
+  expect('INSTRUCTIONS send a marketing page through design_direction', /marketing[^.]*design_direction|design_direction[^.]*marketing/i.test(instructions));
+}
+
 let allPass = true;
 for (const c of checks) {
   if (!c.ok) allPass = false;
