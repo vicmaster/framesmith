@@ -621,6 +621,18 @@ The vision critique needs an API key, so people who already pay for an AI plan a
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-34-SPEC.md`](docs/specs/PHASE-34-SPEC.md). Deliberately out of scope: MCP sampling (deprecated), a built-in Gemini provider, built-in CLIs on Windows, and image editing._
 
+### Phase 35 — Direction before build
+
+Given an open brief, framesmith produced the same cream, serif and terracotta landing page a model makes with no tools at all. Its own generator steers marketing pages to that look, and its gate scored it 99. On the same canvas, a page built around one concept chosen up front came out distinctive. This phase adds that step. On a marketing page the agent writes several concepts from the product's world, framesmith picks one by seed (or the user picks), the design system follows it, the generic look becomes a cliché tell, and the build is checked against its direction without needing a critique provider. Product screens are not gated.
+
+- [ ] Slice A — the direction record: `design_direction` rolls 5 to 7 distinct concepts and picks one by seed, stored per project in `directions.json`; page structures carry a marketing or product purpose
+- [ ] Slice B — the design system follows the direction: `generate_design_system` takes the direction's faces and colours, and no longer routes marketing pages to one fixed font pair
+- [ ] Slice C — the default look is a tell: `default-look` and `no-direction` block marketing pages; faces are classed from a table, never guessed
+- [ ] Slice D — review against the direction: `canvas_evaluate` returns a checklist from the direction, the agent answers it from a screenshot, and a marketing page is ready only when the answers pass for its current version
+- [ ] Slice E — agent surfaces across the phase, and an acceptance re-run of the experiment brief
+
+_Full spec-driven breakdown in [`docs/specs/PHASE-35-SPEC.md`](docs/specs/PHASE-35-SPEC.md). Deliberately out of scope: a built-in catalogue of concepts, a model call inside framesmith, default looks with no run that reproduces them, gating product screens, and the four bugs the experiment found (those ship as their own fix)._
+
 ### Continuous integration (infrastructure)
 
 Nothing runs on a pull request today: no workflow, no branch protection, no checks. That held because a single disciplined maintainer ran things by hand, but it has already failed silently — the repository has 102 test files and no `test` script to run them as a suite, and two tests were found failing at the v2.0.0 tag itself. The missing runner is the root cause; a pipeline that is red on its first run only teaches you to ignore the red X. Running the suite together for the first time turned up three failing tests, two of them red at the v2.0.0 tag itself; all three are fixed.
