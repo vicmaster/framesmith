@@ -12,6 +12,7 @@
 // design decision with its intent stated; test/unit/test-design-language.ts locks every
 // personality's output against the evaluator and the cliché tells.
 
+import { parseColor, contrastRatio } from './color-math.js';
 import { generateColorSystem } from './color-system.js';
 import { generateTypeScale, generateSpaceScale, type RatioName } from './scales.js';
 import type { DesignVariables, ShadowSpec } from './types.js';
@@ -164,6 +165,10 @@ export interface DesignSystemOptions {
   surface?: SurfaceType;
   /** The mobile device profile (default "iphone-390"). */
   device?: string;
+  /** Phase 35 — faces that replace the personality's pair (a direction's, or
+   * the caller's). A missing mono keeps the personality's. The personality
+   * still sets radii, density, motion and the type scale. */
+  fonts?: { display: string; body: string; mono?: string };
 }
 
 /** Phase 31 FR-A8 — Material 3's state-layer and disabled opacities; defined
@@ -192,10 +197,14 @@ export function generateDesignSystem(
   personalityName: PersonalityName,
   opts: DesignSystemOptions = {},
 ): DesignSystemResult {
-  const p = PERSONALITIES[personalityName];
-  if (!p) {
+  const base = PERSONALITIES[personalityName];
+  if (!base) {
     throw new Error(`Unknown personality "${personalityName}". Personalities: ${PERSONALITY_NAMES.join(', ')}.`);
   }
+  const fonts = opts.fonts
+    ? { display: opts.fonts.display, body: opts.fonts.body, ...(opts.fonts.mono ?? base.fonts.mono ? { mono: opts.fonts.mono ?? base.fonts.mono } : {}) }
+    : base.fonts;
+  const p = { ...base, fonts };
 
   // Colors — the existing engine, unchanged.
   const colorSystem = generateColorSystem(seedHex);
@@ -263,4 +272,16 @@ export function generateDesignSystem(
   };
 
   return { personality: personalityName, intent: p.intent, fonts: p.fonts, variables, colorSystem };
+}
+
+/** Phase 35 — write a direction's page ground and ink into the light layer
+ * ($bg-primary / $text-primary) when they read against each other at AA
+ * (4.5:1). Returns what happened, so the caller can report a pair it kept out. */
+export function applyGroundInk(variables: DesignVariables, ground: string, ink: string): { applied: boolean; contrast: number } {
+  const g = parseColor(ground);
+  const i = parseColor(ink);
+  const contrast = g && i ? Math.round(contrastRatio(i, g) * 100) / 100 : 0;
+  if (contrast < 4.5) return { applied: false, contrast };
+  variables.colors = { ...variables.colors, 'bg-primary': ground, 'text-primary': ink };
+  return { applied: true, contrast };
 }

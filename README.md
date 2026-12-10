@@ -543,7 +543,7 @@ Returns the generated tokens plus `overwrote` (existing names replaced). Referen
 
 The headline call for a new project's look: **one seed color + one personality → the complete design language**, deterministic, no API key. It composes `generate_color_system` and `generate_scale`, then adds everything those engines have no opinion about:
 
-- **A curated font pairing**, loaded through the font pipeline so the first screenshot renders real faces — `technical` = Space Grotesk + Inter, `editorial` = Fraunces + Source Sans 3, `soft` = Plus Jakarta Sans + Inter, `data-dense` = Inter + a JetBrains Mono `figures` role.
+- **A curated font pairing**, loaded through the font pipeline so the first screenshot renders real faces — `technical` = Space Grotesk + Inter, `editorial` = Fraunces + Source Sans 3, `soft` = Plus Jakarta Sans + Inter, `data-dense` = Inter + a JetBrains Mono `figures` role; `fonts: { display, body, mono? }` replaces the pair.
 - **Typography roles** the structures speak — `$display`, `$heading`, `$title` (page/screen titles — one step below `$display`), `$text-lg` / `$text-sm` (untracked in-between sizes for card titles, nav, prose, and metadata), `$body`, `$label`, `$caption` (+ `$figures` with a mono face) — with per-role weight and tracking, alongside the `text-xs`…`text-3xl` steps. `$label` is the one *tracked* role (it carries `letterSpacing`), so structures reserve it for genuine control/CTA/table-header labels and use `$text-sm` for ordinary prose — labeling prose as `$label` reads as a section eyebrow to the cliché census.
 - **A radius stance** (`radius-sm/md/lg` — e.g. 6/10/14 for `technical`, 12/16/20 for `soft`) and a **density stance** (the space scale pivots on the personality).
 - **`chart-1`…`chart-6`** — a categorical series palette hue-walked from the seed (≥ 30° apart, purple band avoided unless the seed itself is purple, each ≥ 3:1 on both themes' surfaces per WCAG 1.4.11) for chart segments, series, and legend dots. Near-neutral seeds anchor at a stable blue and say so in the result (`rangeNote`).
@@ -555,13 +555,16 @@ The headline call for a new project's look: **one seed color + one personality �
 
 | Param | Type | Description |
 |-------|------|-------------|
-| `seed` | string | The brand color everything derives from (`#RRGGBB`) |
-| `personality` | string | **Required** — `technical`, `editorial`, `soft`, or `data-dense`. Dashboards → `data-dense`/`technical`, marketing/content → `editorial`, consumer → `soft` |
+| `seed` | string? | The brand color everything derives from (`#RRGGBB`). Required unless the target project has a `design_direction` and you pass neither `seed` nor `fonts` |
+| `fonts` | object? | `{ display, body, mono? }` — faces that replace the personality's pair (a missing `mono` keeps the personality's); the personality still sets radii, density, motion and the type scale |
+| `personality` | string | **Required** — `technical`, `editorial`, `soft`, or `data-dense`: how the product behaves. Dashboards → `data-dense`, developer tools and admin panels → `technical`, consumer apps → `soft`, long reading → `editorial`. A marketing page takes its faces from its `design_direction`, whatever the personality |
 | `baseSize` / `ratio` | number? | Override the type pivot / scale ratio. On a canvas declared `type: "mobile"` the pivot defaults to the device body size (17px; 16px for `data-dense`), on one declared `type: "desktop-app"` to 14px (13px for `data-dense`); `baseSize` still wins. The result reports the pivot as `baseSize` + `baseSizeSource` (`"explicit"`, `"personality"`, `"mobile"` or `"desktop-app"`). |
 | `canvasId` / `projectId` / `workspaceId` | string? | Exactly one — the token layer written to |
 | `preserveInherited` | boolean? | Canvas scope only. Default `true` — see "Inherited tokens" below. Pass `false` to write the generated language whole. |
 
 Same seed, different personality = a visibly different product. The two single-purpose generators below stay for targeted regeneration (just the palette, just the scale).
+
+**From a direction.** A personality is how the product behaves, not what it is about, so none of them is "the marketing one". When the target project (`projectId`, or the canvas's project) has a `design_direction` and the call passes neither `seed` nor `fonts`, the chosen candidate's accent is the seed and its faces replace the personality's pair. Its ground and ink are written as `$bg-primary` and `$text-primary` when they read at 4.5:1 or better; otherwise the generated ones stay. The result adds `fromDirection: true`, `direction` (`{ seed, chosen, name }`) and `groundInk` (`{ applied, ground, ink, contrast, note? }`, the note saying why a pair was kept out). Passing `seed` or `fonts` leaves the direction unused. At canvas scope an inherited `$bg-primary` / `$text-primary` is kept as usual (see "Inherited tokens" below); `groundInk.applied` then reads `false` with a note, because it reports what the canvas resolves.
 
 **Inherited tokens (canvas scope).** A token the canvas already resolves through an inherited workspace/project design system is kept instead of silently overwritten, and reported back so you can act on it rather than guess:
 
@@ -645,7 +648,7 @@ With none of `candidates`, `choose` and `clear`, it reads the record. In a candi
 
 A roll is refused, naming the problem, when a field is missing or empty, or when two candidates share a name, a world (case and spaces ignored) or both faces. The pick is the seed (64 random bits) modulo the number of candidates; rolling again replaces the record.
 
-Returns `{ projectId, direction: { candidates, seed, chosen, chosenBy, at } | null, chosen, next? }`; `chosenBy` is `"seed"` or `"user"`. The record lives in `directions.json`, beside `workspace.json` in a bound repo and in `~/.framesmith/` otherwise, keyed by project id. It is read on every call, so a pulled change applies at once, and a file that cannot be parsed is reported and never overwritten. A page structure stamped while the project has a direction records the direction's seed in `metadata.provenance.direction`.
+Returns `{ projectId, direction: { candidates, seed, chosen, chosenBy, at } | null, chosen, next? }`; `chosenBy` is `"seed"` or `"user"`. The record lives in `directions.json`, beside `workspace.json` in a bound repo and in `~/.framesmith/` otherwise, keyed by project id. It is read on every call, so a pulled change applies at once, and a file that cannot be parsed is reported and never overwritten. A page structure stamped while the project has a direction records the direction's seed in `metadata.provenance.direction`. `generate_design_system` reads this record: with the project's id and neither `seed` nor `fonts`, it writes the chosen candidate's accent, faces, ground and ink (run it again after `choose`).
 
 ### `project_set_design_system` / `project_get_design_system` / `project_apply_preset`
 
