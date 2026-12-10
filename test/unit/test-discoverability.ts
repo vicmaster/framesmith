@@ -144,6 +144,8 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     'radius-consistency': 'radius',
     'pure-black-white': 'pure black',
     'accent-consistency': 'competing accent',
+    'default-look': 'default look',
+    'no-direction': 'no design direction',
   };
   const unmapped = tells.filter((t) => !(t in TELL_PHRASE));
   expect('every cliche tell has a documented phrase', unmapped.length === 0, unmapped.join(', '));

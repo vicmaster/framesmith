@@ -14,6 +14,20 @@ import { generateDesignSystem, PERSONALITY_NAMES } from '../../src/design-langua
 import { setVariables, applyPresetTokens, getVariables, themeTokens, withDerivedColors } from '../../src/variables.js';
 import { getCanvasTokens, createWorkspace, createProject, setWorkspaceDesignSystem } from '../../src/workspaces.js';
 import type { Canvas, SceneNode } from '../../src/types.js';
+import { DEFAULT_PROJECT_ID } from '../../src/types.js';
+import { writeDirection, type Candidate } from '../../src/direction.js';
+
+// Phase 35 — a marketing page's project needs a design direction (no-direction
+// blocks), and this gate checks the scaffolds, not that step: give every
+// project the gate builds in one, so a pattern is judged on its own tells.
+function giveDirection(projectId: string): void {
+  const candidates: Candidate[] = [0, 1, 2, 3, 4].map((i) => ({
+    name: `Gate ${i}`, world: `gate world ${i}`, thesis: 'gate', refuses: 'the generic look', signature: 'gate', firstScreen: 'gate',
+    palette: { strategy: 'quiet', ground: '#F7F7F5', ink: '#1A1A1A', accent: '#0E7490' }, type: { display: `Gate Face ${i}`, body: 'Inter' },
+  }));
+  writeDirection(projectId, { candidates, seed: '0000000000000000', chosen: 0, chosenBy: 'seed', at: new Date().toISOString() });
+}
+giveDirection(DEFAULT_PROJECT_ID);
 
 const BAR = 95; // every pattern must score STRICTLY above this (> 95)
 // Neutral default (applyStructure's seeded defaults) + every bundled preset.
@@ -256,6 +270,7 @@ async function desktopGate() {
     const ws = createWorkspace(`gate-ws-${s.name}`);
     setWorkspaceDesignSystem(ws.id, generateDesignSystem('#2563EB', 'technical').variables);
     const project = createProject(ws.id, `gate-p-${s.name}`)!;
+    giveDirection(project.id);
     const inherited = createCanvas(`gate-${s.name}-inherited`, project.id, {}, { type: 'desktop-app' });
     if (component) inherited.root.fill = '$bg-primary';
     applyStructure(inherited, s.name, { replace: true, ...existing(inherited) });

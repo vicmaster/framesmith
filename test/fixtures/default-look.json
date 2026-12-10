@@ -1,0 +1,11 @@
+{
+  "_source": "The four pages of the 2026-12-10 landing-page experiment (same brief, same model): the page ground, display face and accent each one shipped.",
+  "inLook": [
+    { "run": "framesmith only", "ground": "#FDF5F2", "display": "Fraunces", "accent": "#BA5830" },
+    { "run": "no design tooling", "ground": "#F6F0E7", "display": "Fraunces", "accent": "#A9471F" }
+  ],
+  "outOfLook": [
+    { "run": "framesmith with a direction-first design skill", "ground": "#D2AE82", "display": "Big Shoulders Display", "accent": "#1E3A9E" },
+    { "run": "the direction-first design skill alone", "ground": "#23437C", "display": "Anybody", "accent": "#F2B941" }
+  ]
+}
