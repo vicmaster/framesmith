@@ -1,3 +1,4 @@
+import { getDirection, matchDefaultLook } from './direction.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
 import { getCanvasTokens } from './workspaces.js';
 import { renderToHtml, type RenderOptions } from './renderer.js';
@@ -34,7 +35,9 @@ export type ClicheTell =
   | 'slop-copy'
   | 'radius-consistency'
   | 'pure-black-white'
-  | 'accent-consistency';
+  | 'accent-consistency'
+  | 'default-look'
+  | 'no-direction';
 
 export interface EvaluationIssue {
   category: string;
@@ -2062,11 +2065,61 @@ function tellAccentConsistency(ctx: ClicheCtx): EvaluationIssue[] {
   }];
 }
 
+// Phase 35 slice C — the direction tells. On a MARKETING canvas
+// (provenance.purpose), the generic look a model reaches for is a cliché tell
+// (default-look) unless the project's chosen direction pins it, and so is a
+// page whose project has no direction at all (no-direction). On a product
+// canvas neither tell fires; a missing direction is one score-neutral
+// structure advisory instead, because a cliché finding blocks at any severity.
+function directionFindings(canvas: Canvas, root: SceneNode, tokens: DesignVariables): { cliche: EvaluationIssue[]; advisory: EvaluationIssue[] } {
+  const marketing = canvas.metadata?.provenance?.purpose === 'marketing';
+  const { direction, problem } = getDirection(canvas.projectId);
+  const chosen = direction?.candidates[direction.chosen];
+  const roll = 'Roll one with design_direction ({ projectId, candidates }): 5 to 7 candidates, each built around a different object or material from the product\'s world; framesmith picks one by seed. Then generate_design_system with neither seed nor fonts writes its palette and faces.';
+
+  if (!marketing) {
+    if (direction) return { cliche: [], advisory: [] };
+    return { cliche: [], advisory: [{
+      category: 'structure', severity: 'info', nodeId: root.id, nodeName: root.name,
+      message: problem ? `The project's design direction cannot be read: ${problem}` : 'The project has no design direction. Optional on a product screen; a marketing page needs one.',
+      suggestion: problem ? 'Fix or remove directions.json.' : roll,
+    }] };
+  }
+
+  const cliche: EvaluationIssue[] = [];
+  if (!direction) {
+    cliche.push({
+      category: 'cliche', tell: 'no-direction', severity: 'warning', nodeId: root.id, nodeName: root.name,
+      message: problem
+        ? `This marketing page's project direction cannot be read: ${problem}`
+        : 'This marketing page\'s project has no design direction, so nothing decided what the page is about before it was built.',
+      suggestion: problem ? 'Fix or remove directions.json, then re-evaluate.' : roll,
+    });
+  }
+
+  const colors = tokens.colors ?? {};
+  const fill = typeof root.fill === 'string' ? root.fill : undefined;
+  const ground = fill && /^#[0-9a-f]{6}$/i.test(fill) ? fill : colors['bg-primary'] ?? colors['background'] ?? colors['surface'];
+  const display = tokens.typography?.['display']?.fontFamily ?? tokens.typography?.['heading']?.fontFamily;
+  const accent = colors['accent'] ?? colors['primary'];
+  const match = matchDefaultLook({ ground, display, accent });
+  if (match && chosen?.pinned?.look !== match.look.name) {
+    cliche.push({
+      category: 'cliche', tell: 'default-look', severity: 'warning', nodeId: root.id, nodeName: root.name,
+      message: `This marketing page is in the "${match.look.name}" look a model reaches for when the brief leaves the aesthetic open (${match.look.label}): ${match.features.join(', ')}.`,
+      suggestion: chosen
+        ? `Build it in the project's direction ("${chosen.name}"): generate_design_system with neither seed nor fonts writes its ground, ink, accent and faces. If the user asked for this look in their own words, pin it on the chosen candidate (design_direction, pinned: { look: "${match.look.name}", reason }).`
+        : `${roll} If the user asked for this look in their own words, pin it on a candidate (pinned: { look: "${match.look.name}", reason }).`,
+    });
+  }
+  return { cliche, advisory: [] };
+}
+
 function checkCliche(
   entries: NodeEntry[],
   rawEntries: NodeEntry[],
   tokens: DesignVariables,
-  opts: { relaxed: Set<ClicheTell>; tableDescendantIds?: Set<string>; facts?: string[] },
+  opts: { relaxed: Set<ClicheTell>; tableDescendantIds?: Set<string>; facts?: string[]; extra?: EvaluationIssue[] },
 ): CheckResult & { factExemptions: { nodeId: string; text: string }[] } {
   const rawById = new Map(rawEntries.map((e) => [e.node.id, e.node]));
   const ctx: ClicheCtx = {
@@ -2085,6 +2138,7 @@ function checkCliche(
     ...tellRadiusConsistency(ctx),
     ...tellPureBlackWhite(ctx),
     ...tellAccentConsistency(ctx),
+    ...(opts.extra ?? []),
   ];
 
   const penalty = { error: 25, warning: 12, info: 6 } as const;
@@ -2933,6 +2987,8 @@ export async function evaluateCanvas(
       ...(ruleOn.has('mobile-artboard') ? checkArtboard(mobile, declared) : []),
       ...(ruleOn.has('desktop-app-artboard') ? checkDesktopArtboard(resolvedRoot, declared) : []),
       ...(desktop && ruleOn.has('desktop-app-primary-count') ? checkPrimaryCount(desktop) : []),
+      // Score-neutral: pushed as an issue with no penalty.
+      ...directionFindings(canvas, resolvedRoot, mergedTokens).advisory,
     ]));
   }
   if (activeCategories.includes('consistency')) {
@@ -3016,7 +3072,8 @@ export async function evaluateCanvas(
       }
     }
     const facts = Array.isArray(canvas.metadata?.facts) ? canvas.metadata!.facts!.filter((f): f is string => typeof f === 'string') : [];
-    const { factExemptions, ...cliche } = checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds, facts });
+    const directionTells = directionFindings(canvas, resolvedRoot, mergedTokens).cliche;
+    const { factExemptions, ...cliche } = checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds, facts, extra: directionTells });
     results.set('cliche', cliche);
     genreReport = buildGenreReport(resolvedGenre, relaxed, preset);
     if (facts.length) factsReport = { listed: facts, exempted: factExemptions };

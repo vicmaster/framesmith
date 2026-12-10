@@ -627,7 +627,7 @@ Given an open brief, framesmith produced the same cream, serif and terracotta la
 
 - [x] Slice A — the direction record: `design_direction` rolls 5 to 7 distinct concepts and picks one by seed, stored per project in `directions.json`; page structures carry a marketing or product purpose
 - [x] Slice B — the design system follows the direction: `generate_design_system` takes the direction's faces and colours, and no longer routes marketing pages to one fixed font pair
-- [ ] Slice C — the default look is a tell: `default-look` and `no-direction` block marketing pages; faces are classed from a table, never guessed
+- [x] Slice C — the default look is a tell: `default-look` and `no-direction` block marketing pages; faces are classed from a table, never guessed
 - [ ] Slice D — review against the direction: `canvas_evaluate` returns a checklist from the direction, the agent answers it from a screenshot, and a marketing page is ready only when the answers pass for its current version
 - [ ] Slice E — agent surfaces across the phase, and an acceptance re-run of the experiment brief
 

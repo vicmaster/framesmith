@@ -13,6 +13,8 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dataDir, getBackend, stableStringify, writeAtomic } from './repo-store.js';
+import { hexToOklch } from './color-system.js';
+import { classifyFamily, type FontClass } from './font-class.js';
 
 export const DIRECTIONS_FILE = 'directions.json';
 
@@ -24,9 +26,54 @@ export const MAX_CANDIDATES = 7;
 export const PALETTE_STRATEGIES = ['quiet', 'one-colour', 'several', 'drenched'] as const;
 export type PaletteStrategy = typeof PALETTE_STRATEGIES[number];
 
-/** Looks a model reaches for when the brief leaves the aesthetic open. Slice C
- * matches a canvas against them; here they are the names a pin may use. */
-export const DEFAULT_LOOK_NAMES = ['warm-paper'] as const;
+/** Looks a model reaches for when the brief leaves the aesthetic open. A new
+ * entry needs a reproducible run that lands in it: warm-paper is the look the
+ * 2026-12-10 experiment's no-tool and framesmith-only pages both landed in
+ * (grounds #F6F0E7 / #FDF5F2, Fraunces display, accents #A9471F / #BA5830). */
+export interface DefaultLook {
+  name: string;
+  /** What a person would call it, for messages. */
+  label: string;
+  ground: { l: [number, number]; c: [number, number]; h: [number, number]; says: string };
+  display: { classes: FontClass[]; says: string };
+  accent: { c: number; h: [number, number]; says: string };
+}
+
+export const DEFAULT_LOOKS: DefaultLook[] = [
+  {
+    name: 'warm-paper',
+    label: 'cream paper, a serif display and a terracotta accent',
+    ground: { l: [0.92, 1], c: [0.005, 0.05], h: [30, 110], says: 'a light warm tinted ground' },
+    display: { classes: ['serif'], says: 'a serif display face' },
+    accent: { c: 0.08, h: [15, 60], says: 'a red-orange accent' },
+  },
+];
+
+export const DEFAULT_LOOK_NAMES = DEFAULT_LOOKS.map((l) => l.name);
+
+const inRange = (v: number, [lo, hi]: [number, number]) => v >= lo && v <= hi;
+
+/** The default look a page ground, display face and accent fall in, with the
+ * three features that matched; null when any part is missing, not a hex
+ * colour, or a face the table does not know. */
+export function matchDefaultLook(parts: { ground?: string; display?: string; accent?: string }): { look: DefaultLook; features: string[] } | null {
+  const { ground, display, accent } = parts;
+  if (!ground || !accent || !HEX.test(ground) || !HEX.test(accent)) return null;
+  const face = classifyFamily(display);
+  if (face === 'unknown') return null;
+  const g = hexToOklch(ground);
+  const a = hexToOklch(accent);
+  for (const look of DEFAULT_LOOKS) {
+    if (!inRange(g.l, look.ground.l) || !inRange(g.c, look.ground.c) || !inRange(g.h, look.ground.h)) continue;
+    if (!look.display.classes.includes(face)) continue;
+    if (a.c < look.accent.c || !inRange(a.h, look.accent.h)) continue;
+    return {
+      look,
+      features: [`${look.ground.says} (${ground})`, `${look.display.says} (${display})`, `${look.accent.says} (${accent})`],
+    };
+  }
+  return null;
+}
 
 export interface Candidate {
   name: string;
@@ -89,7 +136,7 @@ export function validateCandidates(candidates: unknown): string[] {
 
     if (c.pinned !== undefined) {
       const pin = (c.pinned ?? {}) as Record<string, unknown>;
-      if (!DEFAULT_LOOK_NAMES.includes(pin.look as typeof DEFAULT_LOOK_NAMES[number])) {
+      if (!DEFAULT_LOOK_NAMES.includes(pin.look as string)) {
         problems.push(`${at}.pinned.look must name a default look (${DEFAULT_LOOK_NAMES.join(', ')})`);
       }
       if (blank(pin.reason)) problems.push(`${at}.pinned.reason must quote why the user wants that look`);
@@ -108,6 +155,16 @@ export function validateCandidates(candidates: unknown): string[] {
         problems.push(`${pair} share both faces (${a.type.display} + ${a.type.body})`);
       }
     }
+  }
+
+  // At most one candidate may sit in a default look without the user's pin:
+  // a roll that is mostly the generic look gives the seed nothing to choose.
+  const inDefault = list
+    .map((c, i) => ({ i, match: matchDefaultLook({ ground: c.palette.ground, display: c.type.display, accent: c.palette.accent }), pin: c.pinned?.look }))
+    .filter((x) => x.match && x.match.look.name !== x.pin);
+  if (inDefault.length > 1) {
+    const look = inDefault[0].match!.look;
+    problems.push(`candidates[${inDefault.map((x) => x.i).join('], candidates[')}] all fall in the default look "${look.name}" (${look.label}); at most one may, unless the user pinned it`);
   }
   return problems;
 }
