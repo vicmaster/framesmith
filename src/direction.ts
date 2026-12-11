@@ -27,25 +27,33 @@ export const PALETTE_STRATEGIES = ['quiet', 'one-colour', 'several', 'drenched']
 export type PaletteStrategy = typeof PALETTE_STRATEGIES[number];
 
 /** Looks a model reaches for when the brief leaves the aesthetic open. A new
- * entry needs a reproducible run that lands in it: warm-paper is the look the
- * 2026-12-10 experiment's no-tool and framesmith-only pages both landed in
- * (grounds #F6F0E7 / #FDF5F2, Fraunces display, accents #A9471F / #BA5830). */
+ * entry, or a change to one, needs runs that land in it.
+ *
+ * warm-paper: a cream ground and a serif display face. First measured on the
+ * 2026-12-10 Kiln experiment (no-tool and framesmith-only pages: grounds
+ * #F6F0E7 / #FDF5F2, Fraunces, terracotta accents), then widened on 2026-12-11.
+ * Seven more no-tool landing pages for two developer tools (framesmith, and a
+ * made-up Postgres migration CLI) gave five on cream (#F3EFE6 to #F5F2EC) with
+ * a serif display (Newsreader, Fraunces, Iowan Old Style, ui-serif) and no
+ * terracotta at all: an ink button and monospace labels instead. The accent was
+ * never the constant, so the look no longer asks for one. No page built from a
+ * design_direction in either experiment lands in it. */
 export interface DefaultLook {
   name: string;
   /** What a person would call it, for messages. */
   label: string;
   ground: { l: [number, number]; c: [number, number]; h: [number, number]; says: string };
   display: { classes: FontClass[]; says: string };
-  accent: { c: number; h: [number, number]; says: string };
+  /** Only when the look depends on its accent. */
+  accent?: { c: number; h: [number, number]; says: string };
 }
 
 export const DEFAULT_LOOKS: DefaultLook[] = [
   {
     name: 'warm-paper',
-    label: 'cream paper, a serif display and a terracotta accent',
+    label: 'a cream paper ground and a serif display face, whatever the accent',
     ground: { l: [0.92, 1], c: [0.005, 0.05], h: [30, 110], says: 'a light warm tinted ground' },
     display: { classes: ['serif'], says: 'a serif display face' },
-    accent: { c: 0.08, h: [15, 60], says: 'a red-orange accent' },
   },
 ];
 
@@ -54,23 +62,25 @@ export const DEFAULT_LOOK_NAMES = DEFAULT_LOOKS.map((l) => l.name);
 const inRange = (v: number, [lo, hi]: [number, number]) => v >= lo && v <= hi;
 
 /** The default look a page ground, display face and accent fall in, with the
- * three features that matched; null when any part is missing, not a hex
- * colour, or a face the table does not know. */
+ * features that matched; null when a part the look needs is missing, not a
+ * hex colour, or a face the table does not know. */
 export function matchDefaultLook(parts: { ground?: string; display?: string; accent?: string }): { look: DefaultLook; features: string[] } | null {
   const { ground, display, accent } = parts;
-  if (!ground || !accent || !HEX.test(ground) || !HEX.test(accent)) return null;
+  if (!ground || !HEX.test(ground)) return null;
   const face = classifyFamily(display);
   if (face === 'unknown') return null;
   const g = hexToOklch(ground);
-  const a = hexToOklch(accent);
   for (const look of DEFAULT_LOOKS) {
     if (!inRange(g.l, look.ground.l) || !inRange(g.c, look.ground.c) || !inRange(g.h, look.ground.h)) continue;
     if (!look.display.classes.includes(face)) continue;
-    if (a.c < look.accent.c || !inRange(a.h, look.accent.h)) continue;
-    return {
-      look,
-      features: [`${look.ground.says} (${ground})`, `${look.display.says} (${display})`, `${look.accent.says} (${accent})`],
-    };
+    const features = [`${look.ground.says} (${ground})`, `${look.display.says} (${display})`];
+    if (look.accent) {
+      if (!accent || !HEX.test(accent)) continue;
+      const a = hexToOklch(accent);
+      if (a.c < look.accent.c || !inRange(a.h, look.accent.h)) continue;
+      features.push(`${look.accent.says} (${accent})`);
+    }
+    return { look, features };
   }
   return null;
 }
