@@ -1,0 +1,350 @@
+{
+  "repo-proj-6rIpo7mV": {
+    "at": "2026-12-11T13:07:03.282Z",
+    "candidates": [
+      {
+        "firstScreen": "Headline, the one-line install command, and a proof of an agent-made screen framed in crop marks with the evaluator's READY verdict initialled in the corner",
+        "name": "Press proof",
+        "palette": {
+          "accent": "#C8235F",
+          "ground": "#F3F4F1",
+          "ink": "#17191E",
+          "strategy": "quiet"
+        },
+        "refuses": "A dark gradient hero with a glowing purple accent and a fake app window",
+        "signature": "A design rendered as a proof sheet framed by crop marks and registration targets, with a READY sign-off box",
+        "thesis": "You sign off a real proof before a single line of framework code is written.",
+        "type": {
+          "body": "IBM Plex Sans",
+          "display": "Archivo"
+        },
+        "world": "A printer's press proof: crop marks, registration targets and a sign-off box you initial before the run"
+      },
+      {
+        "firstScreen": "Headline beside a live inspector readout ending in READY, install command under the headline",
+        "name": "Inspector readout",
+        "palette": {
+          "accent": "#3FD68A",
+          "ground": "#0F1512",
+          "ink": "#E6EDE8",
+          "strategy": "drenched"
+        },
+        "refuses": "Marketing hype cards with invented metrics and a rainbow gradient",
+        "signature": "A full-height inspector panel listing each check with its pass state and a large READY verdict",
+        "thesis": "No design reaches you until it clears a bar it cannot talk its way past.",
+        "type": {
+          "body": "Inter",
+          "display": "IBM Plex Mono"
+        },
+        "world": "The evaluator's report: a checklist of rules ticking from NOT READY to READY"
+      },
+      {
+        "firstScreen": "Huge condensed headline stamped on charcoal with the install command as the only bright element",
+        "name": "The forge",
+        "palette": {
+          "accent": "#FF6B1F",
+          "ground": "#1B1815",
+          "ink": "#F2ECE4",
+          "strategy": "one-colour"
+        },
+        "refuses": "Soft pastel SaaS illustration with blobs and floating avatars",
+        "signature": "An oversized condensed wordmark struck like a maker's stamp across the hero",
+        "thesis": "A design is worked, quenched and tested before it leaves the shop.",
+        "type": {
+          "body": "Barlow",
+          "display": "Barlow Condensed"
+        },
+        "world": "A smith's anvil and hot metal worked until it holds its shape"
+      },
+      {
+        "firstScreen": "Headline and install command over a repo file tree showing the canvas JSON beside src/",
+        "name": "Pull request",
+        "palette": {
+          "accent": "#1F7A3D",
+          "ground": "#F6F7F9",
+          "ink": "#1D2127",
+          "strategy": "quiet"
+        },
+        "refuses": "A glossy device mockup floating on a blurred gradient",
+        "signature": "A file tree and diff hunk of .framesmith/landing.json with added lines in green",
+        "thesis": "Your design is a file in your repo, reviewed like code, owned by nobody's cloud.",
+        "type": {
+          "body": "Geist",
+          "display": "Martian Mono"
+        },
+        "world": "A pull request diff of a canvas JSON file sitting next to the code it describes"
+      },
+      {
+        "firstScreen": "A blueprint-blue field with the headline in a title block and an annotated screen drawing",
+        "name": "Blueprint",
+        "palette": {
+          "accent": "#FFD447",
+          "ground": "#123A63",
+          "ink": "#EAF2FB",
+          "strategy": "drenched"
+        },
+        "refuses": "Cream paper with a serif display and a terracotta accent",
+        "signature": "Dimension lines and spacing callouts annotating a drawn screen like a technical drawing",
+        "thesis": "Measure the screen before you build it.",
+        "type": {
+          "body": "DM Sans",
+          "display": "DM Mono"
+        },
+        "world": "A drafting sheet with dimension lines, spacing callouts and a title block"
+      },
+      {
+        "firstScreen": "Headline over a fanned chip strip showing one seed becoming a light and dark ramp",
+        "name": "Swatch strip",
+        "palette": {
+          "accent": "#0B6E5B",
+          "ground": "#F2F3F5",
+          "ink": "#14171C",
+          "strategy": "several"
+        },
+        "refuses": "Monochrome black and white minimalism with one neon highlight",
+        "signature": "A fanned swatch strip of the generated ramp running across the hero, light and dark",
+        "thesis": "One colour and a personality in, a whole accessible design system out.",
+        "type": {
+          "body": "Inter Tight",
+          "display": "Bricolage Grotesque"
+        },
+        "world": "A paint-chip strip: one seed colour fanned out into a full ramp"
+      }
+    ],
+    "chosen": 5,
+    "chosenBy": "seed",
+    "seed": "56b8516f127e116f"
+  },
+  "repo-proj-Q2fTxaiz": {
+    "at": "2026-12-11T13:06:55.962Z",
+    "candidates": [
+      {
+        "firstScreen": "Headline, install command and the inspection tag with ticked checks and a READY stamp",
+        "name": "Inspection tag",
+        "palette": {
+          "accent": "#2F6B2A",
+          "ground": "#EEF0EA",
+          "ink": "#15180F",
+          "strategy": "one-colour"
+        },
+        "refuses": "cream paper, a serif display and a terracotta accent; also the dark neon dev-tool hero",
+        "signature": "A large inspection tag in the hero listing the evaluator checks, stamped READY",
+        "thesis": "Nothing reaches you until it has passed inspection.",
+        "type": {
+          "body": "IBM Plex Sans",
+          "display": "Archivo"
+        },
+        "world": "The pass/fail inspection tag wired to a part on a factory QC line"
+      },
+      {
+        "firstScreen": "Headline over a dark contact strip of four page proofs, one circled, install command below",
+        "name": "Proof sheet",
+        "palette": {
+          "accent": "#E2433B",
+          "ground": "#1B1C1E",
+          "ink": "#ECEAE4",
+          "strategy": "quiet"
+        },
+        "refuses": "gradient mesh hero with floating glass cards",
+        "signature": "A strip of rendered screen proofs with one circled in grease pencil",
+        "thesis": "You pick from real proofs, not from a description of one.",
+        "type": {
+          "body": "Inter Tight",
+          "display": "Instrument Sans"
+        },
+        "world": "A photographer's contact sheet with grease-pencil circles on the keeper"
+      },
+      {
+        "firstScreen": "Headline, install command, a split panel: canvas JSON on the left, its rendered screen on the right",
+        "name": "The diff",
+        "palette": {
+          "accent": "#1F7A4D",
+          "ground": "#F6F7F5",
+          "ink": "#16191D",
+          "strategy": "quiet"
+        },
+        "refuses": "illustrated SaaS hero with blobs and a purple accent",
+        "signature": "A JSON canvas diff beside the rendered screen it produces",
+        "thesis": "A design is a file in your repo, reviewed like code before code exists.",
+        "type": {
+          "body": "IBM Plex Sans",
+          "display": "JetBrains Mono"
+        },
+        "world": "A pull-request diff of a design file sitting next to the code it describes"
+      },
+      {
+        "firstScreen": "A blue drafting sheet with a screen outline under dimension callouts and the install command in the title block",
+        "name": "Drafting vellum",
+        "palette": {
+          "accent": "#FFD34D",
+          "ground": "#1D3F8F",
+          "ink": "#F3F6FB",
+          "strategy": "drenched"
+        },
+        "refuses": "cream paper, serif display and terracotta accent",
+        "signature": "Dimension lines annotating the spacing of a drawn screen",
+        "thesis": "Measured before it is built.",
+        "type": {
+          "body": "Work Sans",
+          "display": "Space Grotesk"
+        },
+        "world": "A drafting sheet with dimension lines and a title block"
+      },
+      {
+        "firstScreen": "Headline and a transcript block ending in READY, with the install command as the first line",
+        "name": "Evaluator transcript",
+        "palette": {
+          "accent": "#9BE564",
+          "ground": "#0E1111",
+          "ink": "#E6E8E3",
+          "strategy": "quiet"
+        },
+        "refuses": "stock AI copy and fake macOS window chrome around a terminal",
+        "signature": "A transcript that goes NOT READY, 4 issues, to READY",
+        "thesis": "The agent keeps working until the checker says READY.",
+        "type": {
+          "body": "IBM Plex Sans",
+          "display": "IBM Plex Mono"
+        },
+        "world": "The terminal session where the agent runs the quality check and keeps iterating"
+      },
+      {
+        "firstScreen": "Headline, install command and a fanned set of pattern pages with score tabs",
+        "name": "Pattern book",
+        "palette": {
+          "accent": "#0B6E8A",
+          "ground": "#EDEFF2",
+          "ink": "#121417",
+          "strategy": "several"
+        },
+        "refuses": "centered hero with a gradient blob and three icon cards",
+        "signature": "A grid of pattern thumbnails, each with a score tab",
+        "thesis": "Start from layouts that already passed, not from a blank page.",
+        "type": {
+          "body": "Public Sans",
+          "display": "Bricolage Grotesque"
+        },
+        "world": "A sample book of tested layouts, each page tabbed with its score"
+      }
+    ],
+    "chosen": 3,
+    "chosenBy": "seed",
+    "seed": "947ea704d91bb79d"
+  },
+  "repo-proj-aF8Cw-Vc": {
+    "at": "2026-12-11T13:07:04.508Z",
+    "candidates": [
+      {
+        "firstScreen": "Headline about the quality bar, the install command in a copyable terminal line, and a check-run panel showing the verdict",
+        "name": "Check run",
+        "palette": {
+          "accent": "#1F7A4D",
+          "ground": "#F4F5F2",
+          "ink": "#16181A",
+          "strategy": "quiet"
+        },
+        "refuses": "The dark gradient hero with a purple glow and a floating product mockup in fake window chrome",
+        "signature": "A full evaluator readout in the hero: rule rows ticking from NOT READY to READY, with the install command as the first line",
+        "thesis": "A design is not done when it looks done; it is done when the check run says READY.",
+        "type": {
+          "body": "IBM Plex Sans",
+          "display": "Space Grotesk"
+        },
+        "world": "The evaluator's verdict report: a CI-style check run listing each rule, pass or fail, ending in READY or NOT READY"
+      },
+      {
+        "firstScreen": "A proof sheet framed by crop marks holding a rendered screen, the headline beside it and the install line under it",
+        "name": "Press proof",
+        "palette": {
+          "accent": "#0072B5",
+          "ground": "#EEF1F4",
+          "ink": "#0E1A26",
+          "strategy": "one-colour"
+        },
+        "refuses": "Cream paper, a serif display and a terracotta accent",
+        "signature": "Crop-mark corners framing each design and an approval stamp box reading READY",
+        "thesis": "You sign off on a proof before anything goes to press; framesmith gives your agent's UI a proof stage.",
+        "type": {
+          "body": "Inter",
+          "display": "Archivo"
+        },
+        "world": "A printer's press proof sheet with crop marks, registration targets and a signed approval box, checked before the press run"
+      },
+      {
+        "firstScreen": "A dark charcoal field, a heavy headline, the install command glowing in ember on the anvil line",
+        "name": "Forge",
+        "palette": {
+          "accent": "#F06A26",
+          "ground": "#17130F",
+          "ink": "#F2EDE6",
+          "strategy": "drenched"
+        },
+        "refuses": "Soft pastel SaaS cards with a friendly rounded sans and an indigo button",
+        "signature": "An ember-orange heat scale that runs from NOT READY (cold grey) to READY (glowing) across the page",
+        "thesis": "Good UI is worked, not generated: the agent hammers the design until it holds the bar.",
+        "type": {
+          "body": "Work Sans",
+          "display": "Archivo Black"
+        },
+        "world": "A smithy: the anvil, hot iron and the quench, where a rough piece is worked until it holds"
+      },
+      {
+        "firstScreen": "A file tab .framesmith/marketing/landing.json, the headline as the first added line, the install command as a shell block",
+        "name": "The diff",
+        "palette": {
+          "accent": "#0B6BCB",
+          "ground": "#FBFBFA",
+          "ink": "#1B1F24",
+          "strategy": "several"
+        },
+        "refuses": "Glossy 3D illustration heroes and abstract blob backgrounds",
+        "signature": "Every section opens as a file path header with a diff gutter running down the left edge",
+        "thesis": "Your design lives in the repo as plain JSON, reviewed in the same pull request as the code.",
+        "type": {
+          "body": "Inter Tight",
+          "display": "JetBrains Mono"
+        },
+        "world": "A pull request diff of a canvas JSON file: green and red gutters, line numbers, a reviewer's approval"
+      },
+      {
+        "firstScreen": "A rendered app screen covered in redline annotations, the headline left, install command below",
+        "name": "Redline spec",
+        "palette": {
+          "accent": "#D7263D",
+          "ground": "#F2F4F6",
+          "ink": "#14171C",
+          "strategy": "quiet"
+        },
+        "refuses": "Generic centered hero with three icon feature cards and a gradient blob",
+        "signature": "Red dimension lines and callout tags annotating a real rendered screen (24px gap, 4.8:1 contrast, 44px target)",
+        "thesis": "framesmith gives the agent a designer's red pen: every gap, ratio and size is measured before you see it.",
+        "type": {
+          "body": "Public Sans",
+          "display": "Instrument Sans"
+        },
+        "world": "A designer's redline sheet: a screen annotated with spacing dimensions, contrast ratios and type callouts in red pencil"
+      },
+      {
+        "firstScreen": "A seed chip expanding into a fan of swatches next to the headline and install command",
+        "name": "Seed swatch",
+        "palette": {
+          "accent": "#2D6A8F",
+          "ground": "#F7F6F2",
+          "ink": "#1D1C1A",
+          "strategy": "several"
+        },
+        "refuses": "Monochrome dev-tool black with a single neon green accent",
+        "signature": "A fanned swatch deck generated from one seed, labelled with token names and contrast ratios",
+        "thesis": "One colour and one personality become a whole design system, accessible by construction.",
+        "type": {
+          "body": "DM Sans",
+          "display": "Bricolage Grotesque"
+        },
+        "world": "A paint chip card: one seed swatch fanning out into a full family of tints, shades and pairings"
+      }
+    ],
+    "chosen": 1,
+    "chosenBy": "seed",
+    "seed": "e706b08daa7705cb"
+  }
+}
