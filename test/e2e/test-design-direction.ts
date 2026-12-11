@@ -83,7 +83,12 @@ try {
   check('canvas_set_type with neither type nor purpose is refused', neither.isError === true);
 
   // Slice D — recording a review against the direction.
-  const all = ['first-screen', 'signature', 'world', 'refused'].map((id) => ({ id, pass: true }));
+  await call('batch_design', { canvasId, operations: ['How it works', 'What it catches', 'Open files', 'FAQ'].map((name) => `I("document", { type: "frame", name: "${name}", width: "100%", height: 320, children: [ { type: "text", content: "${name}" } ] })`).join('\n') });
+  const rootRead = json(await call('read_nodes', { canvasId, maxDepth: 1 }));
+  const sectionIds = ((Array.isArray(rootRead) ? rootRead[0] : rootRead).children ?? []).map((c: { id: string }) => c.id) as string[];
+  check('fixture: the page has sections to cite', sectionIds.length >= 5, String(sectionIds.length));
+  const evidenceFor = (id: string) => id === 'world' ? sectionIds : id === 'refused' ? undefined : [sectionIds[0]];
+  const all = ['first-screen', 'signature', 'world', 'refused'].map((id) => ({ id, pass: true, ...(evidenceFor(id) ? { evidence: evidenceFor(id) } : {}) }));
   const ev0 = json(await call('canvas_evaluate', { canvasId, mode: 'fast' }));
   check('canvas_evaluate returns the direction review checklist', ev0.directionReview?.checklist?.length === 4 && ev0.directionReview.status === 'missing', JSON.stringify(ev0.directionReview ?? null).slice(0, 200));
   const hashBefore = json(await call('canvas_version', { canvasId })).versionHash;
@@ -95,6 +100,14 @@ try {
   check('an incomplete review is refused', incomplete.isError === true && /first-screen/.test(text(incomplete)));
   const noNote = await call('design_direction', { canvasId, review: all.map((a) => a.id === 'world' ? { id: a.id, pass: false } : a) });
   check('a failing answer without a note is refused', noNote.isError === true && /needs a note/.test(text(noNote)));
+  const noEvidence = await call('design_direction', { canvasId, review: all.map((a) => a.id === 'world' ? { id: a.id, pass: true } : a) });
+  check('a passing world answer without evidence is refused', noEvidence.isError === true && /must cite evidence/.test(text(noEvidence)));
+  const ghost = await call('design_direction', { canvasId, review: all.map((a) => a.id === 'signature' ? { ...a, evidence: ['no-such-node'] } : a) });
+  check('evidence naming a node that does not exist is refused', ghost.isError === true && /no-such-node/.test(text(ghost)));
+  const heroOnly = json(await call('design_direction', { canvasId, review: all.map((a) => a.id === 'world' ? { ...a, evidence: [sectionIds[0]] } : a) }));
+  check('world evidence in one section is recorded as failed, saying why', heroOnly.status === 'failed' && heroOnly.evidenceProblems?.some((p: string) => p.startsWith('world:')), JSON.stringify(heroOnly).slice(0, 300));
+  const evAfter = json(await call('canvas_evaluate', { canvasId, mode: 'fast' }));
+  check('...and canvas_evaluate reports the evidence problem', evAfter.directionReview?.status === 'failed' && evAfter.directionReview.evidenceProblems?.length === 1);
   const loneReview = await call('design_direction', { projectId, review: all });
   check('review without canvasId is refused', loneReview.isError === true && /go together/.test(text(loneReview)));
   const mixed = await call('design_direction', { canvasId, review: all, projectId });

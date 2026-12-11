@@ -137,6 +137,8 @@ export interface EvaluationResult {
     checklist: { id: ReviewId; question: string }[];
     recordedAt?: string;
     failed?: { id: ReviewId; note?: string }[];
+    /** What the check of the cited evidence found (a review fails on these too). */
+    evidenceProblems?: string[];
   };
   /**
    * Phase 30 slice B — always present: the canvas's declared type (or the
@@ -2107,7 +2109,8 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
     direction: { seed: direction.seed, chosen: direction.chosen, name: chosen.name },
     checklist: reviewChecklist(chosen),
     ...(record ? { recordedAt: record.at } : {}),
-    ...(status === 'failed' ? { failed: record!.answers.filter((a) => !a.pass).map((a) => ({ id: a.id, ...(a.note ? { note: a.note } : {}) })) } : {}),
+    ...(status === 'failed' && record!.answers.some((a) => !a.pass) ? { failed: record!.answers.filter((a) => !a.pass).map((a) => ({ id: a.id, ...(a.note ? { note: a.note } : {}) })) } : {}),
+    ...(status === 'failed' && record!.evidenceProblems?.length ? { evidenceProblems: record!.evidenceProblems } : {}),
   };
 
   const severity = gates ? 'warning' : 'info';

@@ -11,7 +11,7 @@ import '../env.js';
 import { createCanvas, setCanvasDirectionReview } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, createProject } from '../../src/workspaces.js';
-import { writeDirection, validateReview, reviewChecklist, REVIEW_IDS, type Candidate, type DirectionReviewRecord } from '../../src/direction.js';
+import { writeDirection, validateReview, reviewChecklist, checkEvidence, REVIEW_IDS, type Candidate, type DirectionReviewRecord, type EvidenceRect } from '../../src/direction.js';
 import { evaluateCanvas } from '../../src/evaluate.js';
 import { buildEvaluateDirective } from '../../src/directive.js';
 import { canvasVersionHash } from '../../src/version.js';
@@ -47,7 +47,7 @@ function page(purpose: 'marketing' | 'product', display = 'Big Shoulders Display
   canvas.metadata = { provenance: { at: new Date().toISOString(), purpose } };
   return canvas;
 }
-const answers = (failing?: string) => REVIEW_IDS.map((id) => ({ id, pass: id !== failing, ...(id === failing ? { note: 'the board sits below the fold' } : {}) }));
+const answers = (failing?: string) => REVIEW_IDS.map((id) => ({ id, pass: id !== failing, ...(id === failing ? { note: 'the board sits below the fold' } : id !== 'refused' ? { evidence: ['hero'] } : {}) }));
 const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): DirectionReviewRecord =>
   ({ hash: canvasVersionHash(canvas), seed, chosen: 0, at: new Date().toISOString(), answers: answers(failing) });
 
@@ -61,6 +61,45 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   check('an unknown id is refused', validateReview([...answers(), { id: 'vibes', pass: true }]).some((p) => p.includes('must be one of')));
   check('a duplicate answer is refused', validateReview([...answers(), { id: 'world', pass: true }]).some((p) => p.includes('twice')));
   check('a failing answer without a note is refused', validateReview(answers().map((a) => a.id === 'world' ? { id: a.id, pass: false } : a)).some((p) => p.includes('needs a note')));
+  check('a passing first-screen, signature or world answer without evidence is refused', ['first-screen', 'signature', 'world'].every((id) => validateReview(answers().map((a) => a.id === id ? { id: a.id, pass: true } : a)).some((p) => p.includes('must cite evidence'))));
+  check('a passing refused answer needs no evidence', validateReview(answers().map((a) => a.id === 'refused' ? { id: a.id, pass: true } : a)).length === 0);
+  check('evidence must be node ids', validateReview(answers().map((a) => a.id === 'world' ? { ...a, evidence: [''] } : a)).some((p) => p.includes('array of node ids')));
+}
+
+// ---- Checking the evidence against the page ----------------------------------
+{
+  // A 900px viewport over a page of six 400px sections plus a 64px nav.
+  const rects = new Map<string, EvidenceRect>([
+    ['nav', { y: 0, width: 1440, height: 64 }],
+    ...['hero', 'how', 'catches', 'files', 'proof', 'faq'].map((id, i) => [id, { y: 64 + i * 400, width: 1440, height: 400 }] as [string, EvidenceRect]),
+    ['hero-board', { y: 300, width: 600, height: 300 }], ['swatches', { y: 120, width: 800, height: 200 }],
+    ['how-chip', { y: 520, width: 200, height: 40 }], ['files-chip', { y: 1320, width: 200, height: 40 }], ['proof-chip', { y: 1720, width: 200, height: 40 }],
+    ['hidden', { y: 900, width: 0, height: 0 }], ['below', { y: 1400, width: 300, height: 100 }],
+  ]);
+  const sections = ['hero', 'how', 'catches', 'files', 'proof', 'faq'].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
+  const parent: Record<string, string> = { 'hero-board': 'hero', swatches: 'hero', 'how-chip': 'how', 'files-chip': 'files', 'proof-chip': 'proof', below: 'files', hidden: 'catches' };
+  const sectionOf = (id: string) => parent[id] ?? id;
+  const run = (a: { id: string; pass: boolean; evidence?: string[] }[]) => checkEvidence(a as never, rects, sections, sectionOf, 900);
+
+  check('first-screen evidence inside the first viewport holds', run([{ id: 'first-screen', pass: true, evidence: ['hero-board'] }]).length === 0);
+  check('first-screen evidence only below the fold fails', run([{ id: 'first-screen', pass: true, evidence: ['below'] }]).some((p) => p.startsWith('first-screen')));
+  check('signature evidence that renders holds', run([{ id: 'signature', pass: true, evidence: ['hero-board'] }]).length === 0);
+  check('signature evidence with no size fails, naming it', run([{ id: 'signature', pass: true, evidence: ['hidden'] }]).some((p) => p.includes('hidden')));
+  const heroOnly = run([{ id: 'world', pass: true, evidence: ['hero-board', 'swatches'] }]);
+  check('world evidence in the hero alone fails (the fs-3 case), naming the section', heroOnly.some((p) => p.includes('1 of 6 sections (Hero)') && p.includes('at least 3')), heroOnly.join(' | '));
+  check('world evidence in half the sections holds', run([{ id: 'world', pass: true, evidence: ['hero-board', 'how-chip', 'files-chip'] }]).length === 0);
+  check('the nav is not a section (under 120px)', !sections.some((s) => s.id === 'nav') && run([{ id: 'world', pass: true, evidence: ['nav', 'hero-board', 'how-chip'] }]).some((p) => p.includes('2 of 6')));
+  check('a page with no sections cannot pass world', checkEvidence([{ id: 'world', pass: true, evidence: ['hero-board'] }] as never, rects, [], sectionOf, 900).some((p) => p.includes('no sections')));
+  check('a failing answer is not checked', run([{ id: 'world', pass: false, evidence: ['hero-board'] }]).length === 0);
+}
+{
+  // A review that failed on its evidence reads failed, and evaluate says why.
+  const canvas = page('marketing');
+  setCanvasDirectionReview(canvas.id, { ...record(canvas), evidenceProblems: ['world: the cited evidence is in 1 of 6 sections (Hero); the idea must show in at least 3.'] });
+  const r = await evaluateCanvas(canvas, { mode: 'fast' });
+  check('evidence problems fail the review', r.directionReview?.status === 'failed' && r.directionReview.evidenceProblems?.length === 1 && !r.directionReview.failed);
+  const d = buildEvaluateDirective(r);
+  check('...and the directive names them', d.ready === false && /on its evidence: world: the cited evidence is in 1 of 6/.test(d.directive));
 }
 
 // ---- Status (FR-D1) ----------------------------------------------------------

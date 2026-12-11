@@ -528,6 +528,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`directionReview documented in ${label}`, src.includes('directionReview'));
     const ids = REVIEW_IDS.filter((id: string) => !src.includes(`"${id}"`));
     expect(`every review question id named in ${label}`, ids.length === 0, ids.join(', '));
+    expect(`review evidence and evidenceProblems documented in ${label}`, src.includes('evidence') && src.includes('evidenceProblems'));
     const statuses = ['missing', 'stale', 'passed', 'failed'].filter((st) => !src.includes(`"${st}"`));
     expect(`every review status named in ${label}`, statuses.length === 0, statuses.join(', '));
   }

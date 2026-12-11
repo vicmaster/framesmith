@@ -255,7 +255,17 @@ export function moveDirectionsToRepo(repoDir: string, idMap: Map<string, string>
 export const REVIEW_IDS = ['first-screen', 'signature', 'world', 'refused'] as const;
 export type ReviewId = typeof REVIEW_IDS[number];
 
-export interface ReviewAnswer { id: ReviewId; pass: boolean; note?: string }
+/** A passing answer to first-screen, signature or world cites the node ids
+ * that show it (evidence); framesmith checks them against the rendered page. */
+export interface ReviewAnswer { id: ReviewId; pass: boolean; note?: string; evidence?: string[] }
+
+/** The answers whose passing claim must cite evidence. "refused" is an
+ * absence, which the default-look check reads mechanically. */
+export const EVIDENCE_IDS: ReviewId[] = ['first-screen', 'signature', 'world'];
+
+/** A section is a direct child of the page root at least this tall, so a
+ * slim nav bar does not count. */
+export const SECTION_MIN_HEIGHT = 120;
 
 /** Recorded on the canvas (metadata.directionReview), outside the version hash. */
 export interface DirectionReviewRecord {
@@ -267,6 +277,9 @@ export interface DirectionReviewRecord {
   chosen: number;
   at: string;
   answers: ReviewAnswer[];
+  /** What framesmith found when it checked the cited evidence against the
+   * rendered page at recording time; any problem fails the review. */
+  evidenceProblems?: string[];
 }
 
 export type ReviewStatus = 'missing' | 'stale' | 'passed' | 'failed';
@@ -286,7 +299,7 @@ export function reviewChecklist(c: Candidate): { id: ReviewId; question: string 
 export function reviewStatus(record: DirectionReviewRecord | undefined, hash: string, seed: string, chosen: number): ReviewStatus {
   if (!record) return 'missing';
   if (record.hash !== hash || record.seed !== seed || record.chosen !== chosen) return 'stale';
-  return record.answers.every((a) => a.pass) ? 'passed' : 'failed';
+  return record.answers.every((a) => a.pass) && !record.evidenceProblems?.length ? 'passed' : 'failed';
 }
 
 /** Every problem with a set of answers; empty when they can be recorded. */
@@ -301,8 +314,57 @@ export function validateReview(answers: unknown): string[] {
     seen.add(a.id as string);
     if (typeof a.pass !== 'boolean') problems.push(`review[${i}].pass must be true or false`);
     if (a.pass === false && (typeof a.note !== 'string' || !a.note.trim())) problems.push(`review[${i}] ("${a.id}") fails, so it needs a note saying what is wrong`);
+    if (a.evidence !== undefined && (!Array.isArray(a.evidence) || a.evidence.some((e) => typeof e !== 'string' || !e))) problems.push(`review[${i}].evidence must be an array of node ids`);
+    if (a.pass === true && EVIDENCE_IDS.includes(a.id as ReviewId) && (!Array.isArray(a.evidence) || a.evidence.length === 0)) {
+      problems.push(`review[${i}] ("${a.id}") passes, so it must cite evidence: the node ids that show it`);
+    }
   }
   const missing = REVIEW_IDS.filter((id) => !seen.has(id));
   if (missing.length) problems.push(`answer every question: missing ${missing.join(', ')}`);
+  return problems;
+}
+
+/** A rendered box, as computeLayout reports it (y from the top of the page). */
+export interface EvidenceRect { y: number; width: number; height: number }
+
+/** Check the evidence the passing answers cite against the rendered page.
+ * `rects` holds every rendered node by id, `sections` the root's direct
+ * children at least SECTION_MIN_HEIGHT tall (in order), and `sectionOf` maps a
+ * node id to the root child it sits in. Returns the problems; empty when every
+ * claim holds:
+ *  - first-screen: some cited node is rendered and starts inside the first
+ *    viewport (y < viewportHeight);
+ *  - signature: every cited node is rendered (non-zero size);
+ *  - world: the cited nodes sit in at least half of the sections. */
+export function checkEvidence(
+  answers: ReviewAnswer[],
+  rects: Map<string, EvidenceRect>,
+  sections: { id: string; name?: string }[],
+  sectionOf: (id: string) => string | undefined,
+  viewportHeight: number,
+): string[] {
+  const ids = sections.map((s) => s.id);
+  const label = (id: string) => sections.find((s) => s.id === id)?.name ?? id;
+  const problems: string[] = [];
+  const shown = (id: string) => { const r = rects.get(id); return !!r && r.width > 0 && r.height > 0; };
+  for (const a of answers) {
+    if (!a.pass || !a.evidence?.length) continue;
+    const missing = a.evidence.filter((id) => !shown(id));
+    if (a.id === 'first-screen') {
+      if (!a.evidence.some((id) => shown(id) && rects.get(id)!.y < viewportHeight)) {
+        problems.push(`first-screen: none of the cited nodes (${a.evidence.join(', ')}) is rendered inside the first ${viewportHeight}px.`);
+      }
+    } else if (a.id === 'signature') {
+      if (missing.length) problems.push(`signature: ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not rendered on the page.`);
+    } else if (a.id === 'world') {
+      const covered = new Set(a.evidence.filter(shown).map(sectionOf).filter((s): s is string => !!s && ids.includes(s)));
+      const need = Math.ceil(sections.length / 2);
+      if (sections.length === 0) {
+        problems.push(`world: the page has no sections to check it against (direct children of the root at least ${SECTION_MIN_HEIGHT}px tall); build it as sections, then review again.`);
+      } else if (covered.size < need) {
+        problems.push(`world: the cited evidence is in ${covered.size} of ${sections.length} sections${covered.size ? ` (${ids.filter((s) => covered.has(s)).map(label).join(', ')})` : ''}; the idea must show in at least ${need}. Carry it into more sections, or answer false with a note.`);
+      }
+    }
+  }
   return problems;
 }
