@@ -1,0 +1,3795 @@
+{
+  "components": {},
+  "createdAt": "2026-12-11T13:07:05.628Z",
+  "id": "INeiNZ8OZp",
+  "lastModified": "2026-12-11T16:31:33.698Z",
+  "metadata": {
+    "directionReview": {
+      "answers": [
+        {
+          "evidence": [
+            "VBwV2TaMmi"
+          ],
+          "id": "first-screen",
+          "pass": true
+        },
+        {
+          "evidence": [
+            "fdVJz96UMT",
+            "rkpfhKkwnW",
+            "o49eZ73wrv"
+          ],
+          "id": "signature",
+          "pass": true
+        },
+        {
+          "evidence": [
+            "fdVJz96UMT",
+            "DT7cylIlbm",
+            "chETvKNcyF",
+            "i1fy0yPrYt",
+            "N9sIXADCXl",
+            "Z1T7o4XvrN",
+            "q_9Scb91kw"
+          ],
+          "id": "world",
+          "pass": true
+        },
+        {
+          "id": "refused",
+          "pass": true
+        }
+      ],
+      "at": "2026-12-11T16:31:33.698Z",
+      "chosen": 3,
+      "hash": "sha256r:62b9c677c590deff",
+      "seed": "947ea704d91bb79d"
+    },
+    "provenance": {
+      "at": "2026-12-11T13:08:29.105Z",
+      "axes": {
+        "alignment": "centered",
+        "density": "airy",
+        "heroTreatment": "marquee",
+        "rhythm": "uniform"
+      },
+      "direction": "947ea704d91bb79d",
+      "purpose": "marketing",
+      "structure": "marquee-hero"
+    },
+    "surface": {
+      "type": "web"
+    }
+  },
+  "name": "framesmith landing · drafting sheet",
+  "projectId": "repo-proj-Q2fTxaiz",
+  "root": {
+    "children": [
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "alignItems": "center",
+                "children": [
+                  {
+                    "icon": "drafting-compass",
+                    "iconColor": "$accent",
+                    "iconSize": 24,
+                    "id": "d4wNaaCydZ",
+                    "type": "icon"
+                  },
+                  {
+                    "color": "$text-primary",
+                    "content": "framesmith",
+                    "fontFamily": "Space Grotesk",
+                    "fontSize": "$heading",
+                    "fontWeight": 600,
+                    "id": "sXmJCy9pQ8",
+                    "minWidth": 0,
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-xs",
+                "id": "NAFdDX7gI5",
+                "layout": "horizontal",
+                "minWidth": 0,
+                "name": "Wordmark",
+                "type": "frame"
+              },
+              {
+                "icon": "github",
+                "id": "z2YPBBPe1y",
+                "label": "Star on GitHub",
+                "maxWidth": 200,
+                "size": "sm",
+                "type": "button",
+                "variant": "secondary"
+              }
+            ],
+            "gap": "$space-lg",
+            "id": "Rh9iPvWocB",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Nav",
+            "padding": [
+              "$space-xs",
+              0
+            ],
+            "rowGap": "$space-sm",
+            "type": "frame",
+            "width": "100%",
+            "wrap": false
+          },
+          {
+            "children": [
+              {
+                "alignItems": "center",
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Design the screen. Approve it. Then write the code.",
+                        "fontSize": "$display",
+                        "id": "5IJWDBoJHA",
+                        "letterSpacing": -1.5,
+                        "maxWidth": 620,
+                        "name": "Headline",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "framesmith is an open-source MCP server that turns your AI coding agent into a capable UI designer. It draws on a real canvas, starts from vetted page patterns, and has to clear a quality bar before it shows you anything.",
+                        "fontSize": "$lead",
+                        "id": "omZoJeYytZ",
+                        "maxWidth": 560,
+                        "name": "Lead",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$accent",
+                        "icon": "arrow-down",
+                        "iconPosition": "trailing",
+                        "id": "noIkV-ktVu",
+                        "label": "See how the agent works",
+                        "maxWidth": 280,
+                        "type": "link"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "id": "3HMKkzhNfh",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Hero copy",
+                    "type": "frame",
+                    "width": "100%"
+                  },
+                  {
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "color": "$text-secondary",
+                            "content": "projects-empty.json",
+                            "fontSize": "$mono-sm",
+                            "id": "n5lznwDob6",
+                            "minWidth": 0,
+                            "textOverflow": "ellipsis",
+                            "type": "text"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "badge-check",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "OAU6ChlkIJ",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "READY",
+                                "fontSize": "$mono-sm",
+                                "fontWeight": 700,
+                                "id": "0xKDW5NBTE",
+                                "letterSpacing": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "cornerRadius": "$radius-sm",
+                            "gap": "$space-xs",
+                            "id": "wmiVN4Y90B",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "name": "Stamp",
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$accent",
+                            "strokeWidth": 2,
+                            "type": "frame"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "7m3pbeLwke",
+                        "justifyContent": "space-between",
+                        "layout": "horizontal",
+                        "name": "Drawing header",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "fill": "$accent",
+                            "height": 9,
+                            "id": "CJaHRBP6eV",
+                            "type": "rectangle",
+                            "width": 1
+                          },
+                          {
+                            "fill": "$accent",
+                            "height": 1,
+                            "id": "n6YHswQ0aO",
+                            "type": "rectangle",
+                            "width": "100%"
+                          },
+                          {
+                            "color": "$accent",
+                            "content": "max 480",
+                            "fontSize": "$mono-sm",
+                            "id": "CrbPToWzAX",
+                            "lineHeight": 1,
+                            "minWidth": 64,
+                            "textAlign": "center",
+                            "type": "text"
+                          },
+                          {
+                            "fill": "$accent",
+                            "height": 1,
+                            "id": "FYRPNSYz2f",
+                            "type": "rectangle",
+                            "width": "100%"
+                          },
+                          {
+                            "fill": "$accent",
+                            "height": 9,
+                            "id": "tenNiJ0GJ6",
+                            "type": "rectangle",
+                            "width": 1
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "fdVJz96UMT",
+                        "layout": "horizontal",
+                        "name": "Dim width",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "borderBottom": {
+                              "color": "$border",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "cornerRadius": "$radius-sm",
+                                "fill": "$accent-tint",
+                                "height": 20,
+                                "id": "clst71rOfB",
+                                "type": "rectangle",
+                                "width": 20
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Projects",
+                                "fontFamily": "Space Grotesk",
+                                "fontSize": "$body",
+                                "fontWeight": 600,
+                                "id": "XOcoZ5Z6lD",
+                                "minWidth": 0,
+                                "type": "text",
+                                "width": "100%"
+                              },
+                              {
+                                "icon": "plus",
+                                "id": "eusK3V-5LI",
+                                "label": "New project",
+                                "maxWidth": 200,
+                                "size": "sm",
+                                "type": "button",
+                                "variant": "secondary"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "Lb0JC1-MlH",
+                            "layout": "horizontal",
+                            "name": "Screen bar",
+                            "padding": [
+                              "$space-sm",
+                              "$space-lg"
+                            ],
+                            "type": "frame",
+                            "width": "100%"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "d": "M0 0.5 H9 M4.5 0.5 V47.5 M0 47.5 H9",
+                                "height": 48,
+                                "id": "YMhHm5Meow",
+                                "stroke": "$accent",
+                                "strokeWidth": 1,
+                                "type": "path",
+                                "viewBox": "0 0 9 48",
+                                "width": 9
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "48",
+                                "fontSize": "$mono-sm",
+                                "id": "J0aj1LHI8m",
+                                "lineHeight": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "height": 48,
+                            "id": "rkpfhKkwnW",
+                            "layout": "horizontal",
+                            "name": "Dim 48a",
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "folder-plus",
+                                "iconColor": "$text-primary",
+                                "iconSize": 26,
+                                "id": "oeSiaCBs4g",
+                                "type": "icon"
+                              }
+                            ],
+                            "cornerRadius": "$radius-md",
+                            "height": 56,
+                            "id": "GMCNCxnVaA",
+                            "justifyContent": "center",
+                            "layout": "horizontal",
+                            "name": "Glyph tile",
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "frame",
+                            "width": 56
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "d": "M0 0.5 H9 M4.5 0.5 V15.5 M0 15.5 H9",
+                                "height": 16,
+                                "id": "Jfa46QCP9_",
+                                "stroke": "$accent",
+                                "strokeWidth": 1,
+                                "type": "path",
+                                "viewBox": "0 0 9 16",
+                                "width": 9
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "16",
+                                "fontSize": "$mono-sm",
+                                "id": "2za2zWb0Ih",
+                                "lineHeight": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "height": 16,
+                            "id": "o49eZ73wrv",
+                            "layout": "horizontal",
+                            "name": "Dim 16",
+                            "type": "frame"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "No projects yet",
+                            "fontSize": "$heading",
+                            "id": "XRg_Gu4ONK",
+                            "textAlign": "center",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "Start from a pattern or import a page you already have.",
+                            "fontSize": "$body",
+                            "id": "it8p5Fx7my",
+                            "maxWidth": 320,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-lg",
+                              0,
+                              "$space-lg"
+                            ],
+                            "textAlign": "center",
+                            "type": "text"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "d": "M0 0.5 H9 M4.5 0.5 V23.5 M0 23.5 H9",
+                                "height": 24,
+                                "id": "OgdRqXYgOX",
+                                "stroke": "$accent",
+                                "strokeWidth": 1,
+                                "type": "path",
+                                "viewBox": "0 0 9 24",
+                                "width": 9
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "24",
+                                "fontSize": "$mono-sm",
+                                "id": "LGXdk3XY0J",
+                                "lineHeight": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "height": 24,
+                            "id": "n4JG-At4PA",
+                            "layout": "horizontal",
+                            "name": "Dim 24",
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "layout-template",
+                                "id": "gLXcweAsEg",
+                                "label": "Pick a pattern",
+                                "maxWidth": 200,
+                                "size": "md",
+                                "type": "button",
+                                "variant": "secondary"
+                              },
+                              {
+                                "d": "M0 0.5 H9 M4.5 0.5 V43.5 M0 43.5 H9",
+                                "height": 44,
+                                "id": "uMCA73yE1O",
+                                "stroke": "$accent",
+                                "strokeWidth": 1,
+                                "type": "path",
+                                "viewBox": "0 0 9 44",
+                                "width": 9
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "44",
+                                "fontSize": "$mono-sm",
+                                "id": "rfg82l6AIB",
+                                "lineHeight": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "COJxWwJVYT",
+                            "layout": "horizontal",
+                            "name": "Button with dim",
+                            "padding": [
+                              0,
+                              0,
+                              0,
+                              "$space-xl"
+                            ],
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "d": "M0 0.5 H9 M4.5 0.5 V47.5 M0 47.5 H9",
+                                "height": 48,
+                                "id": "9m4_G10P88",
+                                "stroke": "$accent",
+                                "strokeWidth": 1,
+                                "type": "path",
+                                "viewBox": "0 0 9 48",
+                                "width": 9
+                              },
+                              {
+                                "color": "$accent",
+                                "content": "48",
+                                "fontSize": "$mono-sm",
+                                "id": "xyNyC4ALqb",
+                                "lineHeight": 1,
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "height": 48,
+                            "id": "QcQKO_gxYm",
+                            "layout": "horizontal",
+                            "name": "Dim 48b",
+                            "type": "frame"
+                          }
+                        ],
+                        "fill": "$bg-surface",
+                        "id": "YLticdaCAD",
+                        "layout": "vertical",
+                        "name": "Drawn screen",
+                        "stroke": "$text-secondary",
+                        "strokeWidth": 1,
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "contrast",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "jGz6BOX2yH",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Text contrast 11.1:1",
+                                "fontSize": "$label",
+                                "id": "XxHTYxunYG",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "PNrdjbvrvQ",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "pointer",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "OvZzquPwhh",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Targets 44 px",
+                                "fontSize": "$label",
+                                "id": "QQRDPgBlil",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "OFKPdhYEvS",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "square-dashed",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "MSDf-rH5rG",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Empty state designed",
+                                "fontSize": "$label",
+                                "id": "1T1JhMM1Pg",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "fhG_HwJYxc",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "type": "frame"
+                          }
+                        ],
+                        "gap": "$space-lg",
+                        "id": "5zIVb-gxaO",
+                        "layout": "horizontal",
+                        "name": "Callouts",
+                        "padding": [
+                          "$space-2xs",
+                          0,
+                          0,
+                          0
+                        ],
+                        "responsive": "wrap",
+                        "type": "frame"
+                      }
+                    ],
+                    "gap": "$space-sm",
+                    "id": "TAjYDeuF5f",
+                    "layout": "vertical",
+                    "maxWidth": 480,
+                    "minWidth": 0,
+                    "name": "Drawing",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-2xl",
+                "gridColumns": [
+                  1,
+                  "480px"
+                ],
+                "id": "_-p4xzQQd6",
+                "layout": "grid",
+                "name": "Sheet body",
+                "padding": [
+                  "$space-3xl",
+                  "$space-3xl",
+                  "$space-2xl",
+                  "$space-3xl"
+                ],
+                "responsive": "stack",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "borderTop": {
+                  "color": "$border",
+                  "width": 1
+                },
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "color": "$text-secondary",
+                        "content": "Install",
+                        "fontSize": "$label",
+                        "id": "bVtmklWxL2",
+                        "type": "text"
+                      },
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "claude mcp add framesmith -⁠-⁠ npx -⁠y framesmith",
+                            "fontSize": "$mono",
+                            "id": "z2BTecCD0k",
+                            "minWidth": 250,
+                            "name": "Command",
+                            "type": "text"
+                          },
+                          {
+                            "icon": "copy",
+                            "id": "pdZJd9ncjy",
+                            "label": "Copy",
+                            "maxWidth": 200,
+                            "size": "sm",
+                            "type": "button",
+                            "variant": "primary"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "M40hXk4wPT",
+                        "justifyContent": "space-between",
+                        "layout": "horizontal",
+                        "name": "Command row",
+                        "rowGap": 12,
+                        "type": "frame",
+                        "width": "100%",
+                        "wrap": true
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "27TyQocUQx",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Install cell",
+                    "padding": [
+                      "$space-md",
+                      "$space-lg"
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderLeft": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-secondary",
+                        "content": "Licence",
+                        "fontSize": "$label",
+                        "id": "GRDsxPU45f",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "MIT, free forever",
+                        "fontSize": "$body",
+                        "fontWeight": 500,
+                        "id": "7EUe7SJ0eo",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "WO_K5cfaH9",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Licence cell",
+                    "padding": [
+                      "$space-md",
+                      "$space-lg"
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderLeft": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-secondary",
+                        "content": "Works with",
+                        "fontSize": "$label",
+                        "id": "nPP5MsIl00",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "Claude Code, Codex, Cursor and any MCP client",
+                        "fontSize": "$body",
+                        "fontWeight": 500,
+                        "id": "fbkUvPTJ9P",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "yVu_9C6JdD",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Clients cell",
+                    "padding": [
+                      "$space-md",
+                      "$space-lg"
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderLeft": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-secondary",
+                        "content": "Format",
+                        "fontSize": "$label",
+                        "id": "7M2PDcOpUJ",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "Plain JSON in your repo",
+                        "fontSize": "$body",
+                        "fontWeight": 500,
+                        "id": "vw7NYRHiaR",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "mq8SXXSdGP",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Format cell",
+                    "padding": [
+                      "$space-md",
+                      "$space-lg"
+                    ],
+                    "type": "frame"
+                  }
+                ],
+                "gap": 0,
+                "gridColumns": [
+                  3,
+                  1.1,
+                  1.4,
+                  1.1
+                ],
+                "id": "YqdcDgQtxl",
+                "layout": "grid",
+                "name": "Title block",
+                "responsive": "stack",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gradient": "repeating-linear-gradient(0deg, rgba(195,207,234,0.07) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(195,207,234,0.07) 0 1px, transparent 1px 24px)",
+            "id": "VBwV2TaMmi",
+            "layout": "vertical",
+            "maxWidth": 1344,
+            "name": "Sheet",
+            "stroke": "$border",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-lg",
+        "id": "mh-hero",
+        "justifyContent": "start",
+        "layout": "vertical",
+        "name": "Hero",
+        "padding": [
+          "$space-md",
+          "$space-lg",
+          "$space-2xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "TfSuyOI3eD",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "khRL1AZNvt",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "how it works",
+                "fontSize": "$mono-sm",
+                "id": "r02-sm_pg6",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "bO6nYAHOi2",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "d_wBaVApFl",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "DT7cylIlbm",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "Three rules your agent works under",
+                    "fontSize": "$title",
+                    "id": "NXqfEp6ZkA",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "framesmith does not ask the model to have taste. It gives it a drawing board, proven starting points and an inspector that will not sign off on sloppy work.",
+                    "fontSize": "$lead",
+                    "id": "X3t2dMSoeD",
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "_aO91fZksr",
+                "layout": "vertical",
+                "maxWidth": 720,
+                "name": "How head",
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "alignItems": "center",
+                                "children": [
+                                  {
+                                    "icon": "pen-tool",
+                                    "iconColor": "$accent",
+                                    "iconSize": 22,
+                                    "id": "IWgbtG-5Vg",
+                                    "type": "icon"
+                                  }
+                                ],
+                                "cornerRadius": "$radius-md",
+                                "fill": "$accent-tint",
+                                "height": 44,
+                                "id": "pMBHYPivd5",
+                                "justifyContent": "center",
+                                "layout": "horizontal",
+                                "minWidth": 0,
+                                "type": "frame",
+                                "width": 44
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Step 1",
+                                "fontSize": "$mono-sm",
+                                "id": "yBgIvRzz2Y",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "id": "aHOf-sBgSQ",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Design before code",
+                            "fontSize": "$heading",
+                            "id": "zOYij3gxyO",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "The agent draws each screen on a canvas: a scene graph rendered to HTML and CSS and screenshotted in headless Chrome. You open the real design in your browser and agree on it before any framework code is written.",
+                            "fontSize": "$body",
+                            "id": "p3KMNqs4iY",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "t6kPaX8ZDo",
+                        "layout": "vertical",
+                        "name": "Step top",
+                        "type": "frame"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "scene graph → HTML/CSS → Chrome → you",
+                        "fontSize": "$mono-sm",
+                        "id": "8J7wDQ2BjA",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "_wZl9ZLGgv",
+                    "justifyContent": "space-between",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Step design",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "alignItems": "center",
+                                "children": [
+                                  {
+                                    "icon": "layout-template",
+                                    "iconColor": "$accent",
+                                    "iconSize": 22,
+                                    "id": "2BBtQIV8xc",
+                                    "type": "icon"
+                                  }
+                                ],
+                                "cornerRadius": "$radius-md",
+                                "fill": "$accent-tint",
+                                "height": 44,
+                                "id": "LQ5CR8WojN",
+                                "justifyContent": "center",
+                                "layout": "horizontal",
+                                "minWidth": 0,
+                                "type": "frame",
+                                "width": 44
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Step 2",
+                                "fontSize": "$mono-sm",
+                                "id": "CB0RFm5ywm",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "id": "mcjoiODRwL",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Start from taste, not a blank page",
+                            "fontSize": "$heading",
+                            "id": "LNGH5VrCz5",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "Every screen starts from a vetted pattern: 11 page patterns, plus 6 phone and 6 desktop-app versions. Each one is tested to score above 95 with no machine-made tells.",
+                            "fontSize": "$body",
+                            "id": "WAbY3NZk0U",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "ZqkeTv0Q1f",
+                        "layout": "vertical",
+                        "name": "Step top",
+                        "type": "frame"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "11 page · 6 phone · 6 desktop-app",
+                        "fontSize": "$mono-sm",
+                        "id": "tyxiL5D4Sy",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "XCmTmsqJM7",
+                    "justifyContent": "space-between",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Step patterns",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "alignItems": "center",
+                                "children": [
+                                  {
+                                    "icon": "ruler",
+                                    "iconColor": "$accent",
+                                    "iconSize": 22,
+                                    "id": "fOKuVGCHAB",
+                                    "type": "icon"
+                                  }
+                                ],
+                                "cornerRadius": "$radius-md",
+                                "fill": "$accent-tint",
+                                "height": 44,
+                                "id": "M3H5NOOFkS",
+                                "justifyContent": "center",
+                                "layout": "horizontal",
+                                "minWidth": 0,
+                                "type": "frame",
+                                "width": 44
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Step 3",
+                                "fontSize": "$mono-sm",
+                                "id": "ZTl3skbcgT",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "id": "AEWSLQwyDI",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Clear the bar, then show it",
+                            "fontSize": "$heading",
+                            "id": "fkP7uT7l_y",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "An evaluator reads every draft and answers READY or NOT READY. The agent fixes what it flags and checks again. You see the design only once it reads READY.",
+                            "fontSize": "$body",
+                            "id": "8cdMo3AErQ",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "5_ft-PgrwC",
+                        "layout": "vertical",
+                        "name": "Step top",
+                        "type": "frame"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "NOT READY → fix → evaluate → READY",
+                        "fontSize": "$mono-sm",
+                        "id": "i6sm4SZl0A",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "zqLGEAk01E",
+                    "justifyContent": "space-between",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Step bar",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-lg",
+                "gridColumns": 3,
+                "id": "GKRF1GvZKb",
+                "layout": "grid",
+                "name": "Steps",
+                "responsive": "stack",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-2xl",
+            "id": "XThfI4_MME",
+            "layout": "vertical",
+            "maxWidth": 1344,
+            "name": "How inner",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "mh-support",
+        "layout": "vertical",
+        "name": "How it works",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "rn4MbCJRMe",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "Kmf6hDt_-i",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "the evaluator",
+                "fontSize": "$mono-sm",
+                "id": "S1cfykAH4O",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "E9Q0VQXngS",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "pjCjMArbgJ",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "chETvKNcyF",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "start",
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "What the evaluator catches",
+                    "fontSize": "$title",
+                    "id": "4aS85C4mx2",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "The same checks a careful designer runs by eye, run on every draft. Anything that blocks comes back with the node it is on and what to change.",
+                    "fontSize": "$lead",
+                    "id": "G23f6PwHI2",
+                    "type": "text"
+                  },
+                  {
+                    "children": [
+                      {
+                        "color": "$text-secondary",
+                        "content": "canvas_evaluate checkout",
+                        "fontSize": "$mono-sm",
+                        "id": "0rTNJli7Jv",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$danger",
+                        "content": "NOT READY",
+                        "fontSize": "$mono",
+                        "fontWeight": 700,
+                        "id": "jf8XKrhlP0",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "contrast   Pay label at 3.1:1\ncliché     Default purple accent\ncoverage   Table has no empty state\nusability  Close icon is 16 px",
+                        "fontSize": "$mono-sm",
+                        "id": "kLKT4ZtzQ8",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "agent fixes all four, evaluates again",
+                        "fontSize": "$mono-sm",
+                        "id": "cLh5gZV3hc",
+                        "padding": [
+                          "$space-xs",
+                          0
+                        ],
+                        "type": "text"
+                      },
+                      {
+                        "color": "$success",
+                        "content": "READY",
+                        "fontSize": "$mono",
+                        "fontWeight": 700,
+                        "id": "P-jE4p95W5",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "0 errors · 0 warnings · 0 tells",
+                        "fontSize": "$mono-sm",
+                        "id": "lYT8MFrlfm",
+                        "type": "text"
+                      }
+                    ],
+                    "cornerRadius": "$radius-md",
+                    "fill": "$bg-elevated",
+                    "gap": "$space-xs",
+                    "id": "9m8Bxcs5dH",
+                    "layout": "vertical",
+                    "name": "Report",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "PIfeES5uzE",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Evaluator copy",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "space",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "tQJ1jlDxCm",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Spacing",
+                            "fontSize": "$heading",
+                            "id": "iKUW2eKz6B",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "-43sKTQQwv",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Off-scale gaps and padding, cramped or uneven rhythm.",
+                        "fontSize": "$body",
+                        "id": "NRby-uO8Et",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "p1El_tY5_Q",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "contrast",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "dnU9rC-QF1",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Contrast, both themes",
+                            "fontSize": "$heading",
+                            "id": "8JeSyMcp3R",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "2fXlsX9zTv",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Every text and control measured as rendered, in light and in dark.",
+                        "fontSize": "$body",
+                        "id": "Ydn6TkJ2C7",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "FUTMkkDV1s",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "type",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "ytnFNTuc0W",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Typography",
+                            "fontSize": "$heading",
+                            "id": "6AKsUUXEfg",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "1jxt-QX7Gn",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "One type scale, visible hierarchy, no near-equal sizes.",
+                        "fontSize": "$body",
+                        "id": "VKUDcYK_JM",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "EEOoJjBIVO",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "network",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "cT1iSL6fyL",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Structure",
+                            "fontSize": "$heading",
+                            "id": "PuaRLjJjgO",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "dZKPBLj8Ih",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Missing layout, icons that render empty, tokens nothing defines.",
+                        "fontSize": "$body",
+                        "id": "QmIatyaDO7",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "2vpoutM_1T",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "pointer",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "fHAgc0nanQ",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Tap targets",
+                            "fontSize": "$heading",
+                            "id": "ZiNL57Fb1k",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "X9lwvz_Tij",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "24 px for pointers, 44 px on phones, with labels on every control.",
+                        "fontSize": "$body",
+                        "id": "o66yaNTHOr",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "DsOlRTQ2Bm",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "loader",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "niQ7Er5sqL",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Empty and loading states",
+                            "fontSize": "$heading",
+                            "id": "-Ehi_bYrCu",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "KdbcbwyML0",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "A table needs a designed empty and loading state. A form needs its error state.",
+                        "fontSize": "$body",
+                        "id": "3dnFO40Y2X",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "lVZjcABxW_",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "padding": [
+                      "$space-lg",
+                      "$space-xl",
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderBottom": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "scan-eye",
+                            "iconColor": "$accent",
+                            "iconSize": 20,
+                            "id": "LSznmx2r-8",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Cliché tells",
+                            "fontSize": "$heading",
+                            "id": "v6Wx7DCRfQ",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "9-jhRK_CQD",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "The marks of machine-made UI, each one blocking until it is gone:",
+                        "fontSize": "$body",
+                        "id": "lj04Yceb_Z",
+                        "type": "text"
+                      },
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "the default purple accent",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "oMYTtkqjAd",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "fake window chrome",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "E8C7mkd-QK",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "invented metrics",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "B1XDzx3LUo",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "stock AI copy",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "TAZJqfFpI4",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "glow and gradient overuse",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "SIlKyHrBpi",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "an eyebrow on every section",
+                            "cornerRadius": 999,
+                            "fontSize": "$label",
+                            "id": "R70cwNsOB9",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-2xs",
+                              "$space-sm"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "w75jZfxbDd",
+                        "layout": "horizontal",
+                        "responsive": "wrap",
+                        "type": "frame",
+                        "wrap": true
+                      }
+                    ],
+                    "gap": "$space-sm",
+                    "gridColumn": 2,
+                    "id": "5LQsza4bjS",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Cliche check",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  }
+                ],
+                "gap": 0,
+                "gridColumns": 2,
+                "id": "jPB5CYBNDm",
+                "layout": "grid",
+                "minWidth": 0,
+                "name": "Checks",
+                "responsive": "stack",
+                "rowGap": 0,
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-3xl",
+            "gridColumns": [
+              2,
+              3
+            ],
+            "id": "FyN46Z3F4k",
+            "layout": "grid",
+            "maxWidth": 1344,
+            "name": "Evaluator inner",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "6uQX1o2qIq",
+        "layout": "vertical",
+        "name": "Evaluator",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "3lv6wugBBG",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "140RkhqT-O",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "real parts",
+                "fontSize": "$mono-sm",
+                "id": "4OPhOTjWlX",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "osEGJmm3GP",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "aP29SIieHz",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "i1fy0yPrYt",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "Real parts, not placeholders",
+                    "fontSize": "$title",
+                    "id": "dB7DUgF4SX",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "Everything on the canvas is the thing your app will use: real icons, real fonts, real controls and a design system with every token named.",
+                    "fontSize": "$lead",
+                    "id": "WLQXY4iKN1",
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "EepaEkRPEe",
+                "layout": "vertical",
+                "maxWidth": 720,
+                "name": "Toolkit head",
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "A design system in one call",
+                            "fontSize": "$heading",
+                            "id": "Wnd_zVHg0a",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "One seed colour and a personality give colours that are accessible by construction in light and dark, fonts, type roles, spacing, radii, depth and motion. This page came from one such call.",
+                            "fontSize": "$body",
+                            "id": "aBEc2M84j0",
+                            "maxWidth": 600,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "emfGHLogjX",
+                        "layout": "vertical",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "generate_design_system seed #FFD34D personality technical",
+                        "cornerRadius": "$radius-sm",
+                        "fill": "$bg-elevated",
+                        "fontSize": "$mono-sm",
+                        "id": "ZxbfEBq8cm",
+                        "padding": [
+                          "$space-sm",
+                          "$space-md"
+                        ],
+                        "type": "text"
+                      },
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "cornerRadius": "$radius-sm",
+                                "fill": "$bg-primary",
+                                "height": 56,
+                                "id": "8xwynb_qGY",
+                                "stroke": "$border-strong",
+                                "strokeWidth": 1,
+                                "type": "rectangle",
+                                "width": 96
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "bg-primary\n#1D3F8F",
+                                "fontSize": "$mono-sm",
+                                "id": "Fdskg4UXVt",
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "0aRYUuEDJn",
+                            "layout": "vertical",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "children": [
+                              {
+                                "cornerRadius": "$radius-sm",
+                                "fill": "$bg-surface",
+                                "height": 56,
+                                "id": "XbH--OCgiE",
+                                "stroke": "$border-strong",
+                                "strokeWidth": 1,
+                                "type": "rectangle",
+                                "width": 96
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "bg-surface\n#163275",
+                                "fontSize": "$mono-sm",
+                                "id": "Z4IOpLkjQI",
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "ys_AzSA_q2",
+                            "layout": "vertical",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "children": [
+                              {
+                                "cornerRadius": "$radius-sm",
+                                "fill": "$text-primary",
+                                "height": 56,
+                                "id": "D89bF3POL7",
+                                "type": "rectangle",
+                                "width": 96
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "text-primary\n#F3F6FB",
+                                "fontSize": "$mono-sm",
+                                "id": "qduXEN7mR9",
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "RlK1mGP2M2",
+                            "layout": "vertical",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "children": [
+                              {
+                                "cornerRadius": "$radius-sm",
+                                "fill": "$accent",
+                                "height": 56,
+                                "id": "6SSzzV26nU",
+                                "type": "rectangle",
+                                "width": 96
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "accent\n#FFD34D",
+                                "fontSize": "$mono-sm",
+                                "id": "8VMgnlX49A",
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "L8Pw35Jdj9",
+                            "layout": "vertical",
+                            "minWidth": 0,
+                            "type": "frame"
+                          },
+                          {
+                            "borderLeft": {
+                              "color": "$border",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$text-primary",
+                                "content": "Aa",
+                                "fontSize": "$title",
+                                "id": "rf0XVaubJ5",
+                                "letterSpacing": -0.5,
+                                "type": "text"
+                              },
+                              {
+                                "color": "$text-secondary",
+                                "content": "Space Grotesk\nWork Sans",
+                                "fontSize": "$mono-sm",
+                                "id": "4ZzV74MEdB",
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "ujU3yVp9Ef",
+                            "layout": "vertical",
+                            "minWidth": 0,
+                            "padding": [
+                              0,
+                              0,
+                              0,
+                              "$space-md"
+                            ],
+                            "type": "frame"
+                          }
+                        ],
+                        "gap": "$space-md",
+                        "id": "Vj9pPW59ou",
+                        "layout": "horizontal",
+                        "name": "Swatches",
+                        "responsive": "wrap",
+                        "type": "frame",
+                        "wrap": true
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "gridColumn": 2,
+                    "id": "Np8LrrdpPl",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Tile system",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "Icons, fonts, controls, charts",
+                            "fontSize": "$heading",
+                            "id": "tHZG1t_wye",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "Lucide and Material Symbols by name, Google Fonts by name, real form controls, data-bound charts and components with overrides.",
+                            "fontSize": "$body",
+                            "id": "oCf8FDekDg",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "FLm_A380lg",
+                        "layout": "vertical",
+                        "type": "frame"
+                      },
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "checked": true,
+                                "id": "uKpQX1PleM",
+                                "type": "toggle"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Dark theme preview",
+                                "fontSize": "$body",
+                                "id": "hneVswxb5_",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "_ajMIPpH7r",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "checked": true,
+                                "id": "EplAjcGiuf",
+                                "type": "checkbox"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Include empty state",
+                                "fontSize": "$body",
+                                "id": "lWt0gxegoQ",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "UTpq_Ep-dB",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "folder-git-2",
+                                "iconColor": "$text-primary",
+                                "iconSize": 22,
+                                "id": "qBqEWWoxSz",
+                                "type": "icon"
+                              },
+                              {
+                                "icon": "material:palette",
+                                "iconColor": "$text-primary",
+                                "iconSize": 22,
+                                "id": "3ayLaEBa5X",
+                                "type": "icon"
+                              },
+                              {
+                                "icon": "chart-no-axes-column",
+                                "iconColor": "$text-primary",
+                                "iconSize": 22,
+                                "id": "F-IafyPM4T",
+                                "type": "icon"
+                              },
+                              {
+                                "icon": "material:touch_app",
+                                "iconColor": "$text-primary",
+                                "iconSize": 22,
+                                "id": "xphTkgjuc3",
+                                "type": "icon"
+                              },
+                              {
+                                "icon": "component",
+                                "iconColor": "$text-primary",
+                                "iconSize": 22,
+                                "id": "iSS2C6nYeq",
+                                "type": "icon"
+                              }
+                            ],
+                            "gap": "$space-sm",
+                            "id": "Vpqx4po9Vy",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          }
+                        ],
+                        "gap": "$space-sm",
+                        "id": "j7JkLEpG4i",
+                        "layout": "vertical",
+                        "name": "Controls",
+                        "type": "frame"
+                      },
+                      {
+                        "height": 64,
+                        "id": "nTLetfObQB",
+                        "kind": "bar",
+                        "series": [
+                          {
+                            "barGradient": false,
+                            "data": [
+                              3,
+                              5,
+                              4,
+                              7,
+                              6,
+                              8,
+                              5,
+                              9
+                            ],
+                            "highlight": [
+                              7
+                            ],
+                            "stroke": "$accent"
+                          }
+                        ],
+                        "type": "chart",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "id": "V_5j-1BIt3",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Tile parts",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "A viewer with a live inspector",
+                            "fontSize": "$heading",
+                            "id": "McDEdtxTXM",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "Browse canvases in your browser like design files. The quality inspector updates beside each one as the agent works.",
+                            "fontSize": "$body",
+                            "id": "z5WOslG8ZY",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "bpr4xkv7zP",
+                        "layout": "vertical",
+                        "type": "frame"
+                      },
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "color": "$text-primary",
+                                "content": "Spacing",
+                                "fontSize": "$body",
+                                "id": "SCRKdtCFg4",
+                                "minWidth": 0,
+                                "type": "text"
+                              },
+                              {
+                                "icon": "circle-check",
+                                "iconColor": "$success",
+                                "iconSize": 18,
+                                "id": "sm9rtSRs73",
+                                "type": "icon"
+                              }
+                            ],
+                            "id": "Sgyzado1Sp",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "padding": [
+                              "$space-sm",
+                              0
+                            ],
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "borderTop": {
+                              "color": "$border",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$text-primary",
+                                "content": "Contrast",
+                                "fontSize": "$body",
+                                "id": "bgvna5IcNn",
+                                "minWidth": 0,
+                                "type": "text"
+                              },
+                              {
+                                "icon": "circle-check",
+                                "iconColor": "$success",
+                                "iconSize": 18,
+                                "id": "sphY-M5L_-",
+                                "type": "icon"
+                              }
+                            ],
+                            "id": "AqjtLOzsmJ",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "padding": [
+                              "$space-sm",
+                              0
+                            ],
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "borderTop": {
+                              "color": "$border",
+                              "width": 1
+                            },
+                            "children": [
+                              {
+                                "color": "$text-primary",
+                                "content": "Cliché tells",
+                                "fontSize": "$body",
+                                "id": "FAGk81Im_w",
+                                "minWidth": 0,
+                                "type": "text"
+                              },
+                              {
+                                "icon": "circle-check",
+                                "iconColor": "$success",
+                                "iconSize": 18,
+                                "id": "fYA2ZWpw3b",
+                                "type": "icon"
+                              }
+                            ],
+                            "id": "xHZVbjUCxZ",
+                            "justifyContent": "space-between",
+                            "layout": "horizontal",
+                            "padding": [
+                              "$space-sm",
+                              0
+                            ],
+                            "type": "frame"
+                          }
+                        ],
+                        "cornerRadius": "$radius-md",
+                        "fill": "$bg-elevated",
+                        "gap": 0,
+                        "id": "FFMSHTNzsV",
+                        "layout": "vertical",
+                        "name": "Inspector",
+                        "padding": [
+                          "$space-2xs",
+                          "$space-md"
+                        ],
+                        "type": "frame"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "id": "wJWUgM4d3E",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Tile viewer",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "alignItems": "stretch",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "Import what you have, catch drift later",
+                            "fontSize": "$heading",
+                            "id": "gz7P_AzBU4",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-secondary",
+                            "content": "Bring an existing page in from HTML or a URL and redesign from there. After it ships, check the live app has not drifted from the design you approved.",
+                            "fontSize": "$body",
+                            "id": "9-PgBEyTOD",
+                            "maxWidth": 600,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "GybAu9hL8v",
+                        "layout": "vertical",
+                        "maxWidth": 640,
+                        "minWidth": 0,
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "children": [
+                          {
+                            "color": "$text-primary",
+                            "content": "import  a page or URL\ncheck   approved vs shipped",
+                            "fontSize": "$mono-sm",
+                            "id": "2WcEgx7bzR",
+                            "type": "text"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "git-compare",
+                                "iconColor": "$success",
+                                "iconSize": 16,
+                                "id": "eZxdK8m9Yg",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$success",
+                                "content": "no drift found",
+                                "fontSize": "$mono-sm",
+                                "id": "314UmeHGC4",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "gap": "$space-xs",
+                            "id": "wYuXw14Ejg",
+                            "layout": "horizontal",
+                            "type": "frame"
+                          }
+                        ],
+                        "cornerRadius": "$radius-md",
+                        "fill": "$bg-elevated",
+                        "gap": "$space-xs",
+                        "id": "Zn6mTcy7OK",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "padding": "$space-md",
+                        "type": "frame",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "gridColumn": 2,
+                    "gridColumns": null,
+                    "id": "RMf5i9esJn",
+                    "justifyContent": "space-between",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Tile import",
+                    "padding": "$space-lg",
+                    "responsive": null,
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-lg",
+                "gridColumns": 3,
+                "id": "PprteBWVki",
+                "layout": "grid",
+                "name": "Toolkit grid",
+                "responsive": "stack",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-2xl",
+            "id": "KbqNe_uHQ8",
+            "layout": "vertical",
+            "maxWidth": 1344,
+            "name": "Toolkit inner",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "pHbGhazYSX",
+        "layout": "vertical",
+        "name": "Toolkit",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "8S8mznVgFz",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "xRAWnj8RDq",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "open files",
+                "fontSize": "$mono-sm",
+                "id": "dzKXrPNgAE",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "C7xTkmTnxM",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "nL_bcqWirx",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "N9sIXADCXl",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "Your designs are files in your repo",
+                    "fontSize": "$title",
+                    "id": "ngpUIpIYJf",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "Every canvas is plain JSON in a .framesmith folder next to the code it describes. Commit it, diff it in review, roll it back. No proprietary format, no account, nothing to sign in to.",
+                    "fontSize": "$lead",
+                    "id": "jRXl7N_ffM",
+                    "type": "text"
+                  },
+                  {
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Works with any MCP client",
+                        "fontSize": "$body",
+                        "fontWeight": 600,
+                        "id": "pTjcc-HAVz",
+                        "type": "text"
+                      },
+                      {
+                        "children": [
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "terminal",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "nfOJk_wUVb",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Claude Code",
+                                "fontSize": "$body",
+                                "id": "lGz_pCKZkZ",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "cornerRadius": "$radius-sm",
+                            "gap": "$space-xs",
+                            "id": "HKZCeYsSpY",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-xs",
+                              "$space-md"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "terminal",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "mX4aL4tm2A",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Codex",
+                                "fontSize": "$body",
+                                "id": "OGfV409YpW",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "cornerRadius": "$radius-sm",
+                            "gap": "$space-xs",
+                            "id": "_LPsVRDL-y",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-xs",
+                              "$space-md"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "code",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "6fLHuYvGsp",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "Cursor",
+                                "fontSize": "$body",
+                                "id": "VSjZ0EbHyZ",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "cornerRadius": "$radius-sm",
+                            "gap": "$space-xs",
+                            "id": "mDh809WGlP",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-xs",
+                              "$space-md"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "frame"
+                          },
+                          {
+                            "alignItems": "center",
+                            "children": [
+                              {
+                                "icon": "plug",
+                                "iconColor": "$accent",
+                                "iconSize": 16,
+                                "id": "zLVRwnEOpJ",
+                                "type": "icon"
+                              },
+                              {
+                                "color": "$text-primary",
+                                "content": "and others",
+                                "fontSize": "$body",
+                                "id": "yrKnBI4LDe",
+                                "minWidth": 0,
+                                "type": "text"
+                              }
+                            ],
+                            "cornerRadius": "$radius-sm",
+                            "gap": "$space-xs",
+                            "id": "tOD1PhJ5ve",
+                            "layout": "horizontal",
+                            "minWidth": 0,
+                            "padding": [
+                              "$space-xs",
+                              "$space-md"
+                            ],
+                            "stroke": "$border-strong",
+                            "strokeWidth": 1,
+                            "type": "frame"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "VXHiPA7KNr",
+                        "layout": "horizontal",
+                        "responsive": "wrap",
+                        "type": "frame",
+                        "wrap": true
+                      }
+                    ],
+                    "gap": "$space-sm",
+                    "id": "txLXs5m374",
+                    "layout": "vertical",
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "_ZHLUguxrQ",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Open copy",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alignItems": "center",
+                    "borderBottom": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "icon": "file-json",
+                        "iconColor": "$text-secondary",
+                        "iconSize": 16,
+                        "id": "PfWHCflQeW",
+                        "type": "icon"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": ".framesmith/marketing/landing.json",
+                        "fontSize": "$mono-sm",
+                        "id": "XpxhZbAcO4",
+                        "minWidth": 0,
+                        "textOverflow": "ellipsis",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "L5IjdfWHeK",
+                    "layout": "horizontal",
+                    "padding": [
+                      "$space-sm",
+                      "$space-lg"
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "children": [
+                      {
+                        "borderRight": {
+                          "color": "$border",
+                          "width": 1
+                        },
+                        "color": "$text-secondary",
+                        "content": "your-app/\n  src/\n  package.json\n  .framesmith/\n    workspace.json\n    marketing/\n      landing.json",
+                        "fontSize": "$mono-sm",
+                        "id": "5O2Q8Vox-y",
+                        "minWidth": 0,
+                        "name": "Tree",
+                        "padding": "$space-lg",
+                        "type": "text",
+                        "width": "100%"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "{\n  \"id\": \"mh-hero\",\n  \"type\": \"frame\",\n  \"layout\": \"vertical\",\n  \"fill\": \"$bg-primary\",\n  \"gap\": \"$space-lg\",\n  \"children\": [ … ]\n}",
+                        "fontSize": "$mono-sm",
+                        "id": "MppyyZlMw_",
+                        "minWidth": 0,
+                        "name": "Json",
+                        "padding": "$space-lg",
+                        "type": "text",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": 0,
+                    "gridColumns": [
+                      2,
+                      3
+                    ],
+                    "id": "eDxczahzKg",
+                    "layout": "grid",
+                    "responsive": "stack",
+                    "type": "frame"
+                  }
+                ],
+                "cornerRadius": "$radius-md",
+                "fill": "$bg-elevated",
+                "gap": 0,
+                "id": "HSviGFI0NK",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Code panel",
+                "stroke": "$border",
+                "strokeWidth": 1,
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-3xl",
+            "gridColumns": [
+              9,
+              11
+            ],
+            "id": "HFbv3b7F9N",
+            "layout": "grid",
+            "maxWidth": 1344,
+            "name": "Open inner",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "-FU8xYbGxY",
+        "layout": "vertical",
+        "name": "Open files",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "5a3f36gzMY",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "dPUj0FvXix",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "proof",
+                "fontSize": "$mono-sm",
+                "id": "IKuOauWe11",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "C_VD2tePqJ",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "uyV1CJS4ct",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "Z1T7o4XvrN",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "What an agent actually ships: this page",
+                    "fontSize": "$title",
+                    "id": "FbDOtUBNCh",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "An agent designed the page you are reading with framesmith, unattended, from the first direction to the last fix. This is the record it left, not a mock-up of one.",
+                    "fontSize": "$lead",
+                    "id": "nCM5UpEerN",
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "G2DOYcRKH5",
+                "layout": "vertical",
+                "maxWidth": 760,
+                "name": "Proof head",
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "dices",
+                            "iconColor": "$accent",
+                            "iconSize": 18,
+                            "id": "iy4_FqcJdI",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "A direction, drawn at random",
+                            "fontSize": "$heading",
+                            "id": "g2GgPR6Q1q",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "U0E15cbiuw",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Six directions from the product's own world were written first. framesmith drew one at random, so the agent's favourite look could not win by default.",
+                        "fontSize": "$body",
+                        "id": "S1CNQ01nhj",
+                        "type": "text"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "  Inspection tag\n  Proof sheet\n  The diff\n→ Drafting vellum\n  Evaluator transcript\n  Pattern book",
+                        "fontSize": "$mono-sm",
+                        "id": "hvtzAKtcpc",
+                        "name": "Direction list",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "spcrLj-fbc",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Proof direction",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "borderLeft": null,
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "circle-x",
+                            "iconColor": "$danger",
+                            "iconSize": 18,
+                            "id": "y6HKf8vurD",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "First full draft: NOT READY",
+                            "fontSize": "$heading",
+                            "id": "H0tAlIHZ3L",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "h74YL_8Vk0",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Every section was in place and the score was already 97, but five warnings were open, so the agent was not allowed to show it to anyone.",
+                        "fontSize": "$body",
+                        "id": "-TPg8jZniT",
+                        "name": "First summary",
+                        "type": "text"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "typography  four FAQ answers ran\n            106 characters a line\nstructure   hero drawing nested\n            10 levels deep, limit 8",
+                        "fontSize": "$mono-sm",
+                        "id": "lbjgCPnrVi",
+                        "name": "First findings",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "6-uvmnANio",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Proof first",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  },
+                  {
+                    "borderLeft": null,
+                    "children": [
+                      {
+                        "alignItems": "center",
+                        "children": [
+                          {
+                            "icon": "circle-check",
+                            "iconColor": "$success",
+                            "iconSize": 18,
+                            "id": "FOFIXH6OTG",
+                            "type": "icon"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Shipped: READY",
+                            "fontSize": "$heading",
+                            "id": "nVi_AILbCS",
+                            "minWidth": 0,
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-xs",
+                        "id": "pKZGecj6aK",
+                        "layout": "horizontal",
+                        "type": "frame"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Answers capped at a readable measure, dimension marks redrawn as single paths, then the build was reviewed against its direction from a screenshot.",
+                        "fontSize": "$body",
+                        "id": "xd7LSIbZU7",
+                        "name": "Final summary",
+                        "type": "text"
+                      },
+                      {
+                        "borderTop": {
+                          "color": "$border",
+                          "style": "dashed",
+                          "width": 1
+                        },
+                        "color": "$text-primary",
+                        "content": "READY      score 100\nissues     0 errors · 0 warnings\ncliché     0 tells\ndirection  review passed\nfile       marketing/landing.json",
+                        "fontSize": "$mono-sm",
+                        "id": "YI6y3OnYQ4",
+                        "name": "Final findings",
+                        "padding": [
+                          "$space-sm",
+                          0,
+                          0,
+                          0
+                        ],
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-md",
+                    "id": "Pjo2PnGW1k",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Proof final",
+                    "padding": "$space-lg",
+                    "stroke": "$border",
+                    "strokeWidth": 1,
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-lg",
+                "gridColumns": 3,
+                "id": "sbZq_HxCp2",
+                "layout": "grid",
+                "name": "Proof steps",
+                "responsive": "stack",
+                "stroke": null,
+                "strokeWidth": null,
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-2xl",
+            "id": "g9inAhyLeH",
+            "layout": "vertical",
+            "maxWidth": 1344,
+            "name": "Proof inner",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "CgfNT9zq4I",
+        "layout": "vertical",
+        "name": "Proof",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "upslPe11k0",
+                "type": "rectangle",
+                "width": 1
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "WOGr0kb-Hu",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "color": "$accent",
+                "content": "questions",
+                "fontSize": "$mono-sm",
+                "id": "q7gFdBerUZ",
+                "minWidth": 120,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "fill": "$border-strong",
+                "height": 1,
+                "id": "FI4s49yduC",
+                "type": "rectangle",
+                "width": "100%"
+              },
+              {
+                "fill": "$accent",
+                "height": 12,
+                "id": "DBERh0GYg7",
+                "type": "rectangle",
+                "width": 1
+              }
+            ],
+            "gap": "$space-sm",
+            "id": "q_9Scb91kw",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Dim section",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "start",
+            "children": [
+              {
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "Questions developers ask first",
+                    "fontSize": "$title",
+                    "id": "pfAKs93KHm",
+                    "letterSpacing": -0.5,
+                    "type": "text"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "Anything else, open an issue on GitHub. That is also where the roadmap lives.",
+                    "fontSize": "$body",
+                    "id": "fk38tqS6FB",
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "yDjhPZYy2T",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "FAQ head",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Does framesmith write my app's code?",
+                        "fontSize": "$heading",
+                        "id": "g7ZkQdDCdH",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "No. It gives your agent a place to design and a bar to clear. Once you agree on a design, your agent writes the code in your framework as usual, and framesmith can later check the shipped page against the approved design.",
+                        "fontSize": "$body",
+                        "id": "aTiD0ETj0o",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "7ml7f0O6Rh",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Which agents does it work with?",
+                        "fontSize": "$heading",
+                        "id": "CRLXTEpuSn",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Any MCP client: Claude Code, Codex, Cursor and others. The install line on this page is for Claude Code. Other clients run the same npx -⁠y framesmith command from their MCP settings.",
+                        "fontSize": "$body",
+                        "id": "tzjfeKEV_V",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "3fYCvsvta9",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Do I need an account or an API key?",
+                        "fontSize": "$heading",
+                        "id": "l5wwAlUfOa",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "No. framesmith runs on your machine and renders with headless Chrome. The design, evaluate and fix loop needs no key and no sign-up.",
+                        "fontSize": "$body",
+                        "id": "8w5OihAfz5",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "IJfYMH_IWN",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Where do the designs live?",
+                        "fontSize": "$heading",
+                        "id": "15WsxV4gGf",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "In a .framesmith folder in your repo, as plain JSON. Commit it, review it in pull requests and keep it next to the code it describes.",
+                        "fontSize": "$body",
+                        "id": "QSpyYKxNH2",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "LxbtSjVqkD",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Can it start from a page I already have?",
+                        "fontSize": "$heading",
+                        "id": "D_43gZiggE",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Yes. Import HTML or a live URL into a canvas and redesign from what exists instead of from scratch.",
+                        "fontSize": "$body",
+                        "id": "N9uwwLPHR0",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "1tLgUzYF3Z",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  },
+                  {
+                    "borderBottom": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "borderTop": {
+                      "color": "$border",
+                      "width": 1
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "What does it cost?",
+                        "fontSize": "$heading",
+                        "id": "PPECbLQDuC",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-secondary",
+                        "content": "Nothing. framesmith is open source under the MIT licence. There is no paid tier and no hosted service to sign up for.",
+                        "fontSize": "$body",
+                        "id": "xYZYMytSmp",
+                        "maxWidth": 600,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "9z3KrJqxy0",
+                    "layout": "vertical",
+                    "padding": [
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame"
+                  }
+                ],
+                "gap": 0,
+                "id": "kl1PZ1tR_f",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "FAQ list",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-3xl",
+            "gridColumns": [
+              1,
+              2
+            ],
+            "id": "CDDanvL4_x",
+            "layout": "grid",
+            "maxWidth": 1344,
+            "name": "FAQ inner",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-2xl",
+        "id": "bO9u2UWy_R",
+        "layout": "vertical",
+        "name": "FAQ",
+        "padding": [
+          "$space-3xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "children": [
+          {
+            "alignItems": "center",
+            "children": [
+              {
+                "color": "$text-primary",
+                "content": "Try it on your next screen",
+                "fontSize": "$display",
+                "id": "LxiBV6Jm2u",
+                "letterSpacing": -1.5,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "color": "$text-secondary",
+                "content": "One line to install. Ask your agent for the screen you were about to build, then review the real design in your browser before any code is written.",
+                "fontSize": "$lead",
+                "id": "FmamK8pWxo",
+                "maxWidth": 640,
+                "textAlign": "center",
+                "type": "text"
+              },
+              {
+                "alignItems": "center",
+                "children": [
+                  {
+                    "color": "$text-primary",
+                    "content": "claude mcp add framesmith -⁠-⁠ npx -⁠y framesmith",
+                    "fontSize": "$mono",
+                    "id": "bRVa6bJjfk",
+                    "minWidth": 250,
+                    "type": "text"
+                  },
+                  {
+                    "icon": "copy",
+                    "id": "3fDqhk-tpH",
+                    "label": "Copy",
+                    "maxWidth": 200,
+                    "size": "md",
+                    "type": "button",
+                    "variant": "primary"
+                  }
+                ],
+                "cornerRadius": "$radius-md",
+                "fill": "$bg-elevated",
+                "gap": "$space-md",
+                "id": "Xem3LNvBVw",
+                "justifyContent": "center",
+                "layout": "horizontal",
+                "maxWidth": "100%",
+                "name": "CTA command",
+                "padding": [
+                  "$space-xs",
+                  "$space-xs",
+                  "$space-xs",
+                  "$space-lg"
+                ],
+                "rowGap": 12,
+                "stroke": "$border-strong",
+                "strokeWidth": 1,
+                "type": "frame",
+                "wrap": true
+              },
+              {
+                "icon": "github",
+                "id": "EOSaDfrxgY",
+                "label": "Star framesmith on GitHub",
+                "maxWidth": 300,
+                "size": "md",
+                "type": "button",
+                "variant": "ghost"
+              }
+            ],
+            "gap": "$space-lg",
+            "gradient": "repeating-linear-gradient(0deg, rgba(195,207,234,0.07) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(195,207,234,0.07) 0 1px, transparent 1px 24px)",
+            "id": "-GpFtFyXEQ",
+            "layout": "vertical",
+            "maxWidth": 1344,
+            "name": "CTA sheet",
+            "padding": [
+              "$space-3xl",
+              "$space-xl"
+            ],
+            "stroke": "$border",
+            "strokeWidth": 1,
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "id": "e-gxNxfX8E",
+        "layout": "vertical",
+        "name": "Final CTA",
+        "padding": [
+          "$space-3xl",
+          "$space-lg",
+          "$space-4xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "center",
+        "borderTop": {
+          "color": "$border",
+          "width": 1
+        },
+        "children": [
+          {
+            "alignItems": "start",
+            "children": [
+              {
+                "children": [
+                  {
+                    "alignItems": "center",
+                    "children": [
+                      {
+                        "icon": "drafting-compass",
+                        "iconColor": "$accent",
+                        "iconSize": 20,
+                        "id": "04viX9-OPV",
+                        "type": "icon"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "framesmith",
+                        "fontFamily": "Space Grotesk",
+                        "fontSize": "$heading",
+                        "fontWeight": 600,
+                        "id": "he8LRmNHLU",
+                        "minWidth": 0,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "gRR8mG9Jfk",
+                    "layout": "horizontal",
+                    "type": "frame"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "content": "An MCP server that makes your coding agent design before it codes. Open source, MIT licence.",
+                    "fontSize": "$label",
+                    "id": "m_PzspEWx6",
+                    "maxWidth": 360,
+                    "type": "text"
+                  }
+                ],
+                "gap": "$space-xs",
+                "id": "1NBk3psK4C",
+                "layout": "vertical",
+                "minWidth": 0,
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "color": "$text-secondary",
+                    "icon": "github",
+                    "id": "LMPL6ir2Cr",
+                    "label": "GitHub",
+                    "maxWidth": 180,
+                    "type": "link"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "icon": "package",
+                    "id": "FfHfOSCPdt",
+                    "label": "npm package",
+                    "maxWidth": 180,
+                    "type": "link"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "icon": "scale",
+                    "id": "PPCZ-ocAWH",
+                    "label": "MIT licence",
+                    "maxWidth": 180,
+                    "type": "link"
+                  },
+                  {
+                    "color": "$text-secondary",
+                    "icon": "bug",
+                    "id": "aYPxpbLSC9",
+                    "label": "Report an issue",
+                    "maxWidth": 180,
+                    "type": "link"
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "ugieSWy-Gt",
+                "layout": "horizontal",
+                "minWidth": 0,
+                "name": "Footer links",
+                "responsive": "wrap",
+                "type": "frame",
+                "wrap": true
+              }
+            ],
+            "gap": "$space-xl",
+            "id": "PEX9PEdX-v",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "maxWidth": 1344,
+            "name": "Footer inner",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "id": "rDHqYruWGe",
+        "layout": "vertical",
+        "name": "Footer",
+        "padding": [
+          "$space-2xl",
+          "$space-lg"
+        ],
+        "type": "frame",
+        "width": "100%"
+      }
+    ],
+    "fill": "$bg-primary",
+    "gap": 0,
+    "height": 900,
+    "id": "u9WVon4dt3",
+    "layout": "vertical",
+    "name": "Document",
+    "type": "document",
+    "width": 1440
+  },
+  "variables": {}
+}
