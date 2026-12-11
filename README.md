@@ -1598,7 +1598,7 @@ npm run build
 | `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs Chrome — `npx puppeteer browsers install chrome`. |
 | `npm run typecheck:tests` | Type-check the tests (`tsx` runs them without checking types). |
 | `npx tsx scripts/run-tests.ts <substring>` | Run just the tests whose path matches, such as `cliche` or `unit/`. |
-| `FRAMESMITH_TEST_JOBS=<n>` | How many tests run at once. By default unit tests run one per core minus one (up to 6) and browser/e2e tests half that (up to 3); `1` runs them one at a time. |
+| `FRAMESMITH_TEST_JOBS=<n>` | How many tests run at once. By default unit tests run one per core minus one (up to 6) and browser/e2e tests half that (up to 3); `1` runs them one at a time. A test that times out while others run beside it gets one more run alone; passing then counts, but it is listed as passed on retry. |
 | `npx tsx test/unit/test-cliche.ts` | Run a single test script directly, from the repo root. |
 
 The runner gives each test its own temp folder (`TMPDIR`) and removes it when the test ends, however it ends, so test runs leave nothing in the system temp dir. A test run directly removes the store `test/env.ts` made for it; other temp folders it makes stay until the system cleans them.
