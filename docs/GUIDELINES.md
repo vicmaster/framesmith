@@ -369,7 +369,7 @@ Merge semantics are per-category: a project that only sets `colors` doesn't rese
 
 ## Direction before build (marketing pages)
 
-Given an open brief, a model reaches for the same look every time: on a landing page that is a cream ground and a serif display face, often with a terracotta accent or monospace labels. A page built around one idea from the product's world, chosen before anything is drawn, does not land there.
+Given an open brief, a model reaches for the same look every time: on a landing page that is a cream ground and a serif display face, whatever the accent (often terracotta, or an ink button with monospace labels). A page built around one idea from the product's world, chosen before anything is drawn, does not land there.
 
 - **Ask product questions only.** Who it is for, what it must do, what would make it feel wrong. Do not propose a look first: a look named in a question is the one the answer confirms.
 - **Roll with `design_direction`.** Write 5 to 7 candidates. Each is built around a different object or material from the product's world (the side of a 50 lb box of clay, a glaze shelf), owns one idea, and names the default look it refuses. Give each a palette strategy (`"quiet"`, `"one-colour"`, `"several"` or `"drenched"`), a ground, ink and accent, two faces, the one element that carries the idea, and what the first viewport shows. Candidates that share a name, a world or both faces are refused, and so is a roll where more than one unpinned candidate falls in a default look.
