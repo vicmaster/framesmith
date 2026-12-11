@@ -14,6 +14,7 @@ export type FontClass = 'serif' | 'sans' | 'slab' | 'mono' | 'display' | 'unknow
 const FONT_CLASSES: Record<string, FontClass> = {
   // Generic and system families
   serif: 'serif', 'ui-serif': 'serif', georgia: 'serif', times: 'serif', 'times new roman': 'serif', palatino: 'serif', garamond: 'serif',
+  'iowan old style': 'serif', iowan: 'serif', charter: 'serif', 'hoefler text': 'serif', baskerville: 'serif', 'new york': 'serif', 'palatino linotype': 'serif', 'book antiqua': 'serif', cambria: 'serif',
   'sans-serif': 'sans', 'ui-sans-serif': 'sans', 'system-ui': 'sans', '-apple-system': 'sans', blinkmacsystemfont: 'sans',
   'segoe ui': 'sans', helvetica: 'sans', 'helvetica neue': 'sans', arial: 'sans', verdana: 'sans', tahoma: 'sans', 'trebuchet ms': 'sans',
   'sf pro': 'sans', 'sf pro text': 'sans', 'sf pro display': 'sans', roboto: 'sans',

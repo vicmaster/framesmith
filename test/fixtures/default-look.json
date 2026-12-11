@@ -1,11 +1,21 @@
 {
-  "_source": "The four pages of the 2026-12-10 landing-page experiment (same brief, same model): the page ground, display face and accent each one shipped.",
+  "_source": "Landing pages from two experiments, each page's ground, display face and accent as shipped. 2026-12-10: the Kiln brief (a pottery-studio app). 2026-12-11: a landing page for framesmith and one for Tidemark, a made-up Postgres migration CLI. 'no tool' runs had no design tooling; 'with a direction' runs rolled one first.",
   "inLook": [
-    { "run": "framesmith only", "ground": "#FDF5F2", "display": "Fraunces", "accent": "#BA5830" },
-    { "run": "no design tooling", "ground": "#F6F0E7", "display": "Fraunces", "accent": "#A9471F" }
+    { "run": "Kiln, framesmith only (before Phase 35)", "ground": "#FDF5F2", "display": "Fraunces", "accent": "#BA5830" },
+    { "run": "Kiln, no tool", "ground": "#F6F0E7", "display": "Fraunces", "accent": "#A9471F" },
+    { "run": "framesmith, no tool (3)", "ground": "#F5F2EC", "display": "Newsreader" },
+    { "run": "framesmith, no tool (4)", "ground": "#F4F1E9", "display": "Newsreader" },
+    { "run": "Tidemark, no tool (1)", "ground": "#F3EFE6", "display": "Newsreader" },
+    { "run": "Tidemark, no tool (2)", "ground": "#F3EFE6", "display": "Iowan Old Style" },
+    { "run": "Tidemark, no tool (3)", "ground": "#F3EFE6", "display": "ui-serif" }
   ],
   "outOfLook": [
-    { "run": "framesmith with a direction-first design skill", "ground": "#D2AE82", "display": "Big Shoulders Display", "accent": "#1E3A9E" },
-    { "run": "the direction-first design skill alone", "ground": "#23437C", "display": "Anybody", "accent": "#F2B941" }
+    { "run": "Kiln, framesmith with a direction-first design skill", "ground": "#D2AE82", "display": "Big Shoulders Display", "accent": "#1E3A9E" },
+    { "run": "Kiln, the direction-first design skill alone", "ground": "#23437C", "display": "Anybody", "accent": "#F2B941" },
+    { "run": "framesmith, with a direction: drafting sheet", "ground": "#1D3F8F", "display": "Space Grotesk", "accent": "#FFD34D" },
+    { "run": "framesmith, with a direction: press proof", "ground": "#EEF1F4", "display": "Archivo", "accent": "#0072B5" },
+    { "run": "framesmith, with a direction: paint chip", "ground": "#F2F3F5", "display": "Bricolage Grotesque", "accent": "#0B6E5B" },
+    { "run": "framesmith, no tool (1): dark, sans", "ground": "#16140F", "display": "Schibsted Grotesk", "accent": "#E0612A" },
+    { "run": "framesmith, no tool (2): dark, serif", "ground": "#161512", "display": "Fraunces" }
   ]
 }

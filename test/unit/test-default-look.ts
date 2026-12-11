@@ -39,12 +39,12 @@ function check(name: string, cond: boolean, extra?: string) {
 
 // ---- The warm-paper look (FR-C1) ---------------------------------------------
 const fixtures = JSON.parse(readFileSync(resolve('test/fixtures/default-look.json'), 'utf-8')) as {
-  inLook: { run: string; ground: string; display: string; accent: string }[];
-  outOfLook: { run: string; ground: string; display: string; accent: string }[];
+  inLook: { run: string; ground: string; display: string; accent?: string }[];
+  outOfLook: { run: string; ground: string; display: string; accent?: string }[];
 };
 for (const f of fixtures.inLook) {
   const m = matchDefaultLook(f);
-  check(`the ${f.run} page is in warm-paper`, m?.look.name === 'warm-paper' && m.features.length === 3, JSON.stringify(m?.features));
+  check(`the ${f.run} page is in warm-paper`, m?.look.name === 'warm-paper' && m.features.length === 2, JSON.stringify(m?.features));
 }
 for (const f of fixtures.outOfLook) {
   check(`the ${f.run} page is not`, matchDefaultLook(f) === null);
@@ -53,7 +53,9 @@ for (const f of fixtures.outOfLook) {
   const base = fixtures.inLook[0];
   check('a pure white ground is not warm paper', matchDefaultLook({ ...base, ground: '#FFFFFF' }) === null);
   check('a sans display is not', matchDefaultLook({ ...base, display: 'Inter' }) === null);
-  check('a blue accent is not', matchDefaultLook({ ...base, accent: '#1E3A9E' }) === null);
+  check('the accent does not matter: cream + serif with a blue accent, or none, is still warm-paper', matchDefaultLook({ ...base, accent: '#1E3A9E' })?.look.name === 'warm-paper' && matchDefaultLook({ ground: base.ground, display: base.display })?.look.name === 'warm-paper');
+  check('a cool light grey is not cream', matchDefaultLook({ ...base, ground: '#F2F3F5' }) === null);
+  check('a dark ground is not', matchDefaultLook({ ...base, ground: '#161512' }) === null);
   check('an unknown display face never matches', matchDefaultLook({ ...base, display: 'Kiln Display' }) === null);
   check('a token reference (not a hex) never matches', matchDefaultLook({ ...base, ground: '$bg-primary' }) === null);
 }
@@ -66,7 +68,7 @@ for (const f of fixtures.outOfLook) {
     palette: { strategy: 'quiet', ground: '#D2AE82', ink: '#14204A', accent: '#1E3A9E' },
     type: { display: `Face ${i}`, body: 'Archivo' }, ...over,
   });
-  const warmPalette = { strategy: 'quiet' as const, ground: warm.ground, ink: '#2A201A', accent: warm.accent };
+  const warmPalette = { strategy: 'quiet' as const, ground: warm.ground, ink: '#2A201A', accent: warm.accent ?? '#A9471F' };
   const one = [c(0, { palette: warmPalette, type: { display: 'Fraunces', body: 'Inter' } }), c(1), c(2), c(3), c(4)];
   check('one candidate in warm-paper is allowed', validateCandidates(one).length === 0, validateCandidates(one).join(' | '));
   const two = [...one.slice(0, 4), c(4, { palette: warmPalette, type: { display: 'Lora', body: 'Inter' } })];
