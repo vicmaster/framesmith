@@ -89,6 +89,7 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   check('world evidence in the hero alone fails (the fs-3 case), naming the section', heroOnly.some((p) => p.includes('1 of 6 sections (Hero)') && p.includes('at least 3')), heroOnly.join(' | '));
   check('world evidence in half the sections holds', run([{ id: 'world', pass: true, evidence: ['hero-board', 'how-chip', 'files-chip'] }]).length === 0);
   check('the nav is not a section (under 120px)', !sections.some((s) => s.id === 'nav') && run([{ id: 'world', pass: true, evidence: ['nav', 'hero-board', 'how-chip'] }]).some((p) => p.includes('2 of 6')));
+  check('a page with no sections cannot pass world', checkEvidence([{ id: 'world', pass: true, evidence: ['hero-board'] }] as never, rects, [], sectionOf, 900).some((p) => p.includes('no sections')));
   check('a failing answer is not checked', run([{ id: 'world', pass: false, evidence: ['hero-board'] }]).length === 0);
 }
 {

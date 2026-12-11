@@ -359,7 +359,9 @@ export function checkEvidence(
     } else if (a.id === 'world') {
       const covered = new Set(a.evidence.filter(shown).map(sectionOf).filter((s): s is string => !!s && ids.includes(s)));
       const need = Math.ceil(sections.length / 2);
-      if (covered.size < need) {
+      if (sections.length === 0) {
+        problems.push(`world: the page has no sections to check it against (direct children of the root at least ${SECTION_MIN_HEIGHT}px tall); build it as sections, then review again.`);
+      } else if (covered.size < need) {
         problems.push(`world: the cited evidence is in ${covered.size} of ${sections.length} sections${covered.size ? ` (${ids.filter((s) => covered.has(s)).map(label).join(', ')})` : ''}; the idea must show in at least ${need}. Carry it into more sections, or answer false with a note.`);
       }
     }
