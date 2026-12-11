@@ -82,6 +82,26 @@ try {
   const neither = await call('canvas_set_type', { canvasId });
   check('canvas_set_type with neither type nor purpose is refused', neither.isError === true);
 
+  // Slice D — recording a review against the direction.
+  const all = ['first-screen', 'signature', 'world', 'refused'].map((id) => ({ id, pass: true }));
+  const ev0 = json(await call('canvas_evaluate', { canvasId, mode: 'fast' }));
+  check('canvas_evaluate returns the direction review checklist', ev0.directionReview?.checklist?.length === 4 && ev0.directionReview.status === 'missing', JSON.stringify(ev0.directionReview ?? null).slice(0, 200));
+  const hashBefore = json(await call('canvas_version', { canvasId })).versionHash;
+  const recorded = json(await call('design_direction', { canvasId, review: all }));
+  check('a complete review is recorded as passed', recorded.status === 'passed' && recorded.versionHashUnchanged === true);
+  check('...and the versionHash did not move', json(await call('canvas_version', { canvasId })).versionHash === hashBefore);
+  check('canvas_evaluate then reports it passed', json(await call('canvas_evaluate', { canvasId, mode: 'fast' })).directionReview?.status === 'passed');
+  const incomplete = await call('design_direction', { canvasId, review: all.slice(1) });
+  check('an incomplete review is refused', incomplete.isError === true && /first-screen/.test(text(incomplete)));
+  const noNote = await call('design_direction', { canvasId, review: all.map((a) => a.id === 'world' ? { id: a.id, pass: false } : a) });
+  check('a failing answer without a note is refused', noNote.isError === true && /needs a note/.test(text(noNote)));
+  const loneReview = await call('design_direction', { projectId, review: all });
+  check('review without canvasId is refused', loneReview.isError === true && /go together/.test(text(loneReview)));
+  const mixed = await call('design_direction', { canvasId, review: all, projectId });
+  check('a review mixed with project arguments is refused', mixed.isError === true);
+  const failedReview = json(await call('design_direction', { canvasId, review: all.map((a) => a.id === 'signature' ? { id: a.id, pass: false, note: 'the board is too small' } : a) }));
+  check('a failing review is recorded as failed, naming it', failedReview.status === 'failed' && failedReview.failed?.[0]?.id === 'signature');
+
   const cleared = json(await call('design_direction', { projectId, clear: true }));
   check('clear removes the record', cleared.direction === null && json(await call('design_direction', { projectId })).direction === null);
 

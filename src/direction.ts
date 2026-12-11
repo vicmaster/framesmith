@@ -238,3 +238,61 @@ export function moveDirectionsToRepo(repoDir: string, idMap: Map<string, string>
   }
   return { moved };
 }
+
+// ── Review against the direction (Phase 35 slice D) ─────────────────────────
+
+/** The four questions a build is reviewed against, in order. */
+export const REVIEW_IDS = ['first-screen', 'signature', 'world', 'refused'] as const;
+export type ReviewId = typeof REVIEW_IDS[number];
+
+export interface ReviewAnswer { id: ReviewId; pass: boolean; note?: string }
+
+/** Recorded on the canvas (metadata.directionReview), outside the version hash. */
+export interface DirectionReviewRecord {
+  /** The canvas's versionHash when the answers were given. */
+  hash: string;
+  /** The direction seed the answers were given against. */
+  seed: string;
+  /** The chosen candidate they were given against (a choose keeps the seed). */
+  chosen: number;
+  at: string;
+  answers: ReviewAnswer[];
+}
+
+export type ReviewStatus = 'missing' | 'stale' | 'passed' | 'failed';
+
+/** The checklist for a candidate: what the agent answers from a screenshot. */
+export function reviewChecklist(c: Candidate): { id: ReviewId; question: string }[] {
+  return [
+    { id: 'first-screen', question: `Does the first viewport show this: ${c.firstScreen}?` },
+    { id: 'signature', question: `Is the signature element present, and is it the strongest element on the page: ${c.signature}?` },
+    { id: 'world', question: `Would someone guess the page is built around this without being told: ${c.world}?` },
+    { id: 'refused', question: `Is the look this direction refuses absent: ${c.refuses}?` },
+  ];
+}
+
+/** Where a recorded review stands for the canvas as it is now. A review given
+ * for an older version, a new roll or another chosen candidate is stale. */
+export function reviewStatus(record: DirectionReviewRecord | undefined, hash: string, seed: string, chosen: number): ReviewStatus {
+  if (!record) return 'missing';
+  if (record.hash !== hash || record.seed !== seed || record.chosen !== chosen) return 'stale';
+  return record.answers.every((a) => a.pass) ? 'passed' : 'failed';
+}
+
+/** Every problem with a set of answers; empty when they can be recorded. */
+export function validateReview(answers: unknown): string[] {
+  if (!Array.isArray(answers)) return ['review must be an array of { id, pass, note? }'];
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  for (const [i, raw] of answers.entries()) {
+    const a = (raw ?? {}) as Record<string, unknown>;
+    if (!REVIEW_IDS.includes(a.id as ReviewId)) { problems.push(`review[${i}].id must be one of ${REVIEW_IDS.join(', ')}`); continue; }
+    if (seen.has(a.id as string)) problems.push(`review[${i}] answers "${a.id}" twice`);
+    seen.add(a.id as string);
+    if (typeof a.pass !== 'boolean') problems.push(`review[${i}].pass must be true or false`);
+    if (a.pass === false && (typeof a.note !== 'string' || !a.note.trim())) problems.push(`review[${i}] ("${a.id}") fails, so it needs a note saying what is wrong`);
+  }
+  const missing = REVIEW_IDS.filter((id) => !seen.has(id));
+  if (missing.length) problems.push(`answer every question: missing ${missing.join(', ')}`);
+  return problems;
+}

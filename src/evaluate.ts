@@ -1,4 +1,7 @@
-import { getDirection, matchDefaultLook } from './direction.js';
+import { getDirection, matchDefaultLook, reviewChecklist, reviewStatus, type ReviewId, type ReviewStatus } from './direction.js';
+import { canvasVersionHash } from './version.js';
+import { collectReferencedFamilies, SYSTEM_FAMILIES } from './fonts.js';
+import { classifyFamily, firstFamily } from './font-class.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
 import { getCanvasTokens } from './workspaces.js';
 import { renderToHtml, type RenderOptions } from './renderer.js';
@@ -120,6 +123,21 @@ export interface EvaluationResult {
    * brief.
    */
   facts?: { listed: string[]; exempted: { nodeId: string; text: string }[] };
+  /**
+   * Phase 35 slice D — present when the canvas's project has a design
+   * direction: the four questions the build is reviewed against (answered
+   * from a screenshot and recorded with design_direction { canvasId, review }),
+   * where the recorded review stands for this version, and whether it gates
+   * presenting (a marketing canvas) or is advisory (a product canvas).
+   */
+  directionReview?: {
+    status: ReviewStatus;
+    gates: boolean;
+    direction: { seed: string; chosen: number; name: string };
+    checklist: { id: ReviewId; question: string }[];
+    recordedAt?: string;
+    failed?: { id: ReviewId; note?: string }[];
+  };
   /**
    * Phase 30 slice B — always present: the canvas's declared type (or the
    * `web` default) and the rule ids the composed type + genre + preset
@@ -2071,6 +2089,60 @@ function tellAccentConsistency(ctx: ClicheCtx): EvaluationIssue[] {
 // page whose project has no direction at all (no-direction). On a product
 // canvas neither tell fires; a missing direction is one score-neutral
 // structure advisory instead, because a cliché finding blocks at any severity.
+// Phase 35 slice D — the review against the direction, plus the two facts
+// framesmith checks itself instead of asking: the faces the canvas renders are
+// the direction's (or system / mono faces), and on a product canvas it does not
+// sit in a default look the direction does not pin (a marketing canvas has the
+// default-look tell for that). Warnings on a marketing canvas, info on a
+// product one, which the review never gates.
+function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVariables): { report?: EvaluationResult['directionReview']; issues: EvaluationIssue[] } {
+  const { direction } = getDirection(canvas.projectId);
+  if (!direction) return { issues: [] };
+  const chosen = direction.candidates[direction.chosen];
+  const gates = canvas.metadata?.provenance?.purpose === 'marketing';
+  const record = canvas.metadata?.directionReview;
+  const status = reviewStatus(record, canvasVersionHash(canvas), direction.seed, direction.chosen);
+  const report: EvaluationResult['directionReview'] = {
+    status, gates,
+    direction: { seed: direction.seed, chosen: direction.chosen, name: chosen.name },
+    checklist: reviewChecklist(chosen),
+    ...(record ? { recordedAt: record.at } : {}),
+    ...(status === 'failed' ? { failed: record!.answers.filter((a) => !a.pass).map((a) => ({ id: a.id, ...(a.note ? { note: a.note } : {}) })) } : {}),
+  };
+
+  const severity = gates ? 'warning' : 'info';
+  const issues: EvaluationIssue[] = [];
+  const own = new Set([firstFamily(chosen.type.display), firstFamily(chosen.type.body)]);
+  const stray = collectReferencedFamilies(root, tokens).filter((f) => {
+    const name = firstFamily(f);
+    return !own.has(name) && !SYSTEM_FAMILIES.has(name) && classifyFamily(f) !== 'mono';
+  });
+  for (const face of stray) {
+    issues.push({
+      category: 'consistency', severity, nodeId: root.id, nodeName: root.name,
+      message: `The canvas renders "${face}", which is not one of its direction's faces (${chosen.type.display} + ${chosen.type.body}).`,
+      suggestion: `Use the direction's faces: generate_design_system with neither seed nor fonts writes them as the type roles. A mono face for figures or code is fine.`,
+    });
+  }
+  if (!gates) {
+    const colors = tokens.colors ?? {};
+    const fill = typeof root.fill === 'string' ? root.fill : undefined;
+    const match = matchDefaultLook({
+      ground: fill && /^#[0-9a-f]{6}$/i.test(fill) ? fill : colors['bg-primary'] ?? colors['background'] ?? colors['surface'],
+      display: tokens.typography?.['display']?.fontFamily ?? tokens.typography?.['heading']?.fontFamily,
+      accent: colors['accent'] ?? colors['primary'],
+    });
+    if (match && chosen.pinned?.look !== match.look.name) {
+      issues.push({
+        category: 'consistency', severity, nodeId: root.id, nodeName: root.name,
+        message: `The canvas sits in the "${match.look.name}" look (${match.look.label}), not its direction "${chosen.name}": ${match.features.join(', ')}.`,
+        suggestion: 'Build it in the project\'s direction: generate_design_system with neither seed nor fonts writes its ground, ink, accent and faces.',
+      });
+    }
+  }
+  return { report, issues };
+}
+
 function directionFindings(canvas: Canvas, root: SceneNode, tokens: DesignVariables): { cliche: EvaluationIssue[]; advisory: EvaluationIssue[] } {
   const marketing = canvas.metadata?.provenance?.purpose === 'marketing';
   const { direction, problem } = getDirection(canvas.projectId);
@@ -2991,13 +3063,16 @@ export async function evaluateCanvas(
       ...directionFindings(canvas, resolvedRoot, mergedTokens).advisory,
     ]));
   }
+  const review = directionReviewFor(canvas, resolvedRoot, mergedTokens);
   if (activeCategories.includes('consistency')) {
     const consistencyCtx = { rawEntries, tokens: mergedTokens };
     const consistency = options.mode === 'detailed' && detailedLayout
       ? checkConsistencyDetailed(entries, detailedLayout, consistencyCtx)
       : checkConsistency(entries, consistencyCtx);
-    results.set('consistency', withRuleIssues(consistency,
-      desktop && ruleOn.has('desktop-app-row-rhythm') ? checkRowRhythm(desktop, desktopTables) : []));
+    results.set('consistency', withRuleIssues(consistency, [
+      ...(desktop && ruleOn.has('desktop-app-row-rhythm') ? checkRowRhythm(desktop, desktopTables) : []),
+      ...review.issues,
+    ]));
   }
   if (activeCategories.includes('usability')) {
     const touch = ruleOn.has('mobile-touch-target') ? { floor: mobile.profile.touchTarget } : undefined;
@@ -3110,6 +3185,7 @@ export async function evaluateCanvas(
     ...(coverageReport ? { coverage: coverageReport } : {}),
     ...(genreReport ? { genre: genreReport } : {}),
     ...(factsReport ? { facts: factsReport } : {}),
+    ...(review.report ? { directionReview: review.report } : {}),
     surface,
     summary: generateSummary(overallScore, categories, allIssues),
     stats: {

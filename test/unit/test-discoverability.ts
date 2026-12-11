@@ -522,6 +522,15 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`fromDirection documented in ${label}`, src.includes('fromDirection'));
   }
   expect('groundInk documented in index.ts and README', indexSrc.includes('groundInk') && readme.includes('groundInk'));
+  // Slice D — the review: its field, its four question ids and its statuses.
+  const { REVIEW_IDS } = await import('../../src/direction.js');
+  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+    expect(`directionReview documented in ${label}`, src.includes('directionReview'));
+    const ids = REVIEW_IDS.filter((id: string) => !src.includes(`"${id}"`));
+    expect(`every review question id named in ${label}`, ids.length === 0, ids.join(', '));
+    const statuses = ['missing', 'stale', 'passed', 'failed'].filter((st) => !src.includes(`"${st}"`));
+    expect(`every review status named in ${label}`, statuses.length === 0, statuses.join(', '));
+  }
   const instructions = indexSrc.slice(indexSrc.indexOf('const INSTRUCTIONS'), indexSrc.indexOf('const WORKFLOW_CHEATSHEET'));
   expect('INSTRUCTIONS send a marketing page through design_direction', /marketing[^.]*design_direction|design_direction[^.]*marketing/i.test(instructions));
 }
