@@ -59,7 +59,19 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
   // A FRAGILE stress run blocks until a CLEAN run replaces it — an edit since
   // the run only changes what the agent is told to do, never the verdict.
   const fragile = stress && stress.warnings > 0 ? stress : undefined;
-  const ready = blocking === 0 && !fragile;
+  // Phase 35 slice D — a marketing page with a direction is ready only once
+  // its build has been reviewed against that direction, for this version.
+  const review = result.directionReview;
+  const reviewOpen = review?.gates === true && review.status !== 'passed';
+  const ready = blocking === 0 && !fragile && !reviewOpen;
+  const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — then record them with design_direction({ canvasId, review: [{ id, pass, note }] }) and re-run canvas_evaluate';
+  const reviewNote = !review || review.status === 'passed'
+    ? ''
+    : review.status === 'missing'
+      ? ` Review the build against its direction ("${review.direction.name}"): ${how}.`
+      : review.status === 'stale'
+        ? ` The direction review was given for an earlier version (or another direction) — review again: ${how}.`
+        : ` The direction review failed on ${review.failed!.map((f) => `${f.id}${f.note ? ` (${f.note})` : ''}`).join('; ')}. Fix those, then review again: ${how}.`;
 
   const optTail = optional ? ` ${optional} optional refinement(s) noted (info) — address if easy, not required.` : '';
   const belowBar = result.overallScore <= SCORE_BAR
@@ -73,13 +85,18 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
         ? ` The last canvas_stress run was FRAGILE (${fragile.warnings} layout break(s)) under the canvas's earlier type ("${fragile.ranAsType}") — re-run canvas_stress under the current type; only a CLEAN run clears this.`
         : ` The last canvas_stress run was FRAGILE (${fragile.warnings} layout break(s)) on an earlier version — re-run canvas_stress to confirm your changes fixed them; only a CLEAN run clears this.`;
 
+  const gateNote = reviewOpen ? reviewNote : '';
+  const advisoryNote = review && !review.gates && review.status !== 'passed' ? ` Optional on a product screen:${reviewNote}` : '';
+
   let base: string;
   if (ready) {
-    base = `READY TO PRESENT — ${result.overallScore}/100, no blocking issues.${optTail}${belowBar}`;
+    base = `READY TO PRESENT — ${result.overallScore}/100, no blocking issues.${optTail}${belowBar}${advisoryNote}`;
   } else if (blocking > 0) {
-    base = `NOT READY — ${result.overallScore}/100 with ${blocking} issue(s) to resolve${optional ? ` (+${optional} optional)` : ''}. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells.${stressNote} Do NOT show this design to the user yet.`;
+    base = `NOT READY — ${result.overallScore}/100 with ${blocking} issue(s) to resolve${optional ? ` (+${optional} optional)` : ''}. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells.${stressNote}${gateNote} Do NOT show this design to the user yet.`;
+  } else if (fragile) {
+    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but stress is not cleared.${stressNote}${gateNote} Then re-run canvas_evaluate. Do NOT show this design to the user yet.`;
   } else {
-    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but stress is not cleared.${stressNote} Then re-run canvas_evaluate. Do NOT show this design to the user yet.`;
+    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but this marketing page has not passed its direction review for this version.${gateNote} Do NOT show this design to the user yet.`;
   }
 
   return { directive: appendFeedbackDirective(base, openFeedback), ready, blocking, optional };

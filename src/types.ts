@@ -675,6 +675,10 @@ export interface Canvas {
      * trial length from the brief. honest-content does not flag text whose
      * figures are all listed. */
     facts?: string[];
+    /** Phase 35 slice D — the review against the project's direction
+     * (design_direction { canvasId, review }), with the versionHash and
+     * direction seed it was given for. */
+    directionReview?: import('./direction.js').DirectionReviewRecord;
     [key: string]: unknown;
   };
 }

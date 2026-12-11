@@ -254,6 +254,18 @@ export function setCanvasType(
   return { previous };
 }
 
+/** Phase 35 slice D — record the review against the direction in
+ * metadata.directionReview (outside the versionHash). Undefined when the
+ * canvas doesn't exist. */
+export function setCanvasDirectionReview(canvasId: string, record: import('./direction.js').DirectionReviewRecord): Canvas | undefined {
+  ensureFresh(canvasId);
+  const canvas = store.get(canvasId);
+  if (!canvas) return undefined;
+  canvas.metadata = { ...canvas.metadata, directionReview: record };
+  touchCanvas(canvasId);
+  return canvas;
+}
+
 /** Phase 35 — set (or clear, with null) what the canvas is for, in
  * metadata.provenance.purpose. Returns the prior value (null when none), or
  * undefined when the canvas doesn't exist. */
