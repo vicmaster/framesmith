@@ -2101,7 +2101,7 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
   const chosen = direction.candidates[direction.chosen];
   const gates = canvas.metadata?.provenance?.purpose === 'marketing';
   const record = canvas.metadata?.directionReview;
-  const status = reviewStatus(record, canvasVersionHash(canvas), direction.seed);
+  const status = reviewStatus(record, canvasVersionHash(canvas), direction.seed, direction.chosen);
   const report: EvaluationResult['directionReview'] = {
     status, gates,
     direction: { seed: direction.seed, chosen: direction.chosen, name: chosen.name },

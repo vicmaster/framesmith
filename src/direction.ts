@@ -253,6 +253,8 @@ export interface DirectionReviewRecord {
   hash: string;
   /** The direction seed the answers were given against. */
   seed: string;
+  /** The chosen candidate they were given against (a choose keeps the seed). */
+  chosen: number;
   at: string;
   answers: ReviewAnswer[];
 }
@@ -270,10 +272,10 @@ export function reviewChecklist(c: Candidate): { id: ReviewId; question: string 
 }
 
 /** Where a recorded review stands for the canvas as it is now. A review given
- * for an older version, or against another direction, is stale. */
-export function reviewStatus(record: DirectionReviewRecord | undefined, hash: string, seed: string): ReviewStatus {
+ * for an older version, a new roll or another chosen candidate is stale. */
+export function reviewStatus(record: DirectionReviewRecord | undefined, hash: string, seed: string, chosen: number): ReviewStatus {
   if (!record) return 'missing';
-  if (record.hash !== hash || record.seed !== seed) return 'stale';
+  if (record.hash !== hash || record.seed !== seed || record.chosen !== chosen) return 'stale';
   return record.answers.every((a) => a.pass) ? 'passed' : 'failed';
 }
 

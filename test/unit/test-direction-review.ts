@@ -49,7 +49,7 @@ function page(purpose: 'marketing' | 'product', display = 'Big Shoulders Display
 }
 const answers = (failing?: string) => REVIEW_IDS.map((id) => ({ id, pass: id !== failing, ...(id === failing ? { note: 'the board sits below the fold' } : {}) }));
 const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): DirectionReviewRecord =>
-  ({ hash: canvasVersionHash(canvas), seed, at: new Date().toISOString(), answers: answers(failing) });
+  ({ hash: canvasVersionHash(canvas), seed, chosen: 0, at: new Date().toISOString(), answers: answers(failing) });
 
 // ---- Checklist and validation (FR-D1, FR-D3) --------------------------------
 {
@@ -83,6 +83,12 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   setCanvasDirectionReview(canvas.id, record(canvas, '0000000000000000', 'first-screen'));
   r = await evaluateCanvas(canvas, { mode: 'fast' });
   check('failed when an answer fails, with its note', r.directionReview?.status === 'failed' && r.directionReview.failed?.[0]?.id === 'first-screen' && /below the fold/.test(r.directionReview.failed[0].note ?? ''));
+
+  setCanvasDirectionReview(canvas.id, record(canvas));
+  writeDirection(project.id, { ...direction(), chosen: 1, chosenBy: 'user' });
+  r = await evaluateCanvas(canvas, { mode: 'fast' });
+  check('stale once the user chooses another candidate (same seed)', r.directionReview?.status === 'stale');
+  writeDirection(project.id, direction());
 
   setCanvasDirectionReview(canvas.id, record(canvas));
   writeDirection(project.id, direction('0000000000000005'));

@@ -70,7 +70,7 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
     : review.status === 'missing'
       ? ` Review the build against its direction ("${review.direction.name}"): ${how}.`
       : review.status === 'stale'
-        ? ` The direction review was given for an earlier version (or another direction) — review again: ${how}.`
+        ? ` The direction review was given for an earlier version (or before a new roll or another chosen candidate) — review again: ${how}.`
         : ` The direction review failed on ${review.failed!.map((f) => `${f.id}${f.note ? ` (${f.note})` : ''}`).join('; ')}. Fix those, then review again: ${how}.`;
 
   const optTail = optional ? ` ${optional} optional refinement(s) noted (info) — address if easy, not required.` : '';
