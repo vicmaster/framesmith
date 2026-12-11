@@ -1564,14 +1564,15 @@ The loop framesmith is built around — start from taste, adapt, and polish to t
 
 1. Start the standalone viewer in a terminal tab: `npx -p framesmith framesmith-viewer`, and open its URL for live preview.
 2. `canvas_create` → get a canvas ID (share the viewer URL).
-3. Set the design system once — `generate_design_system` (seed + personality → the whole language: colors, fonts, type roles, radius/density, elevation, motion) is the fastest start; `workspace_set_design_system` / `apply_preset` / `set_variables` hand-author or adjust individual `$token`s.
-4. **`apply_structure`** → stamp a vetted page pattern (on a phone canvas, the mobile realisation of the same name), then adapt it with `batch_design` (real icons, controls, and components — not faked from frames). This is the starting point; a blank canvas is the slow, sloppy path.
-5. Watch the viewer auto-refresh as you design; `screenshot` to check the render.
-6. **`canvas_evaluate`** → read the `directive`. Resolve every warning and cliché tell (`canvas_autofix` for the mechanical subset, `batch_design` for the rest), then re-evaluate. Repeat until it says `READY` — only then present the design.
-7. **Final polish, when a provider is configured:** `canvas_evaluate({ mode: "llm" })` scores the render on the fixed five-axis rubric, `canvas_revise` addresses the failing axes, re-judge until it passes or `canvas_revise` stops. The heuristic gate is the floor; the critique loop is the ceiling. Treat it as the standard last step, not an optional extra. It never blocks presenting: if axes still fail when `canvas_revise` stops, present the design and name the failing axes. No API key? Codex or Claude Code can do it on the plan you already have ([how](#choosing-who-does-the-critique)). Without any of them the heuristic directive decides readiness either way, and the result says the critique was skipped.
-8. `screenshot_responsive` → confirm it holds at mobile / tablet / desktop.
-9. `canvas_diff` / `canvas_sync_from_url` / `canvas_check_drift` → compare versions, or check the shipped app hasn't drifted from the approved design — pixel-level or structural.
-10. `export` → save final designs to PNG/PDF.
+3. **Marketing page (landing, pricing)? Roll a direction first.** Ask product questions only, then `design_direction` with 5 to 7 candidates from the product's world; framesmith picks one by seed (show them if the user is there, else build the pick). `generate_design_system({ projectId, personality })` with neither `seed` nor `fonts` then writes its accent, faces, ground and ink, and the page is READY only after its build passes the review against the direction. Product screens skip this step.
+4. Set the design system once — `generate_design_system` (seed + personality → the whole language: colors, fonts, type roles, radius/density, elevation, motion) is the fastest start; `workspace_set_design_system` / `apply_preset` / `set_variables` hand-author or adjust individual `$token`s.
+5. **`apply_structure`** → stamp a vetted page pattern (on a phone canvas, the mobile realisation of the same name), then adapt it with `batch_design` (real icons, controls, and components — not faked from frames). This is the starting point; a blank canvas is the slow, sloppy path.
+6. Watch the viewer auto-refresh as you design; `screenshot` to check the render.
+7. **`canvas_evaluate`** → read the `directive`. Resolve every warning and cliché tell (`canvas_autofix` for the mechanical subset, `batch_design` for the rest), then re-evaluate. Repeat until it says `READY` — only then present the design.
+8. **Final polish, when a provider is configured:** `canvas_evaluate({ mode: "llm" })` scores the render on the fixed five-axis rubric, `canvas_revise` addresses the failing axes, re-judge until it passes or `canvas_revise` stops. The heuristic gate is the floor; the critique loop is the ceiling. Treat it as the standard last step, not an optional extra. It never blocks presenting: if axes still fail when `canvas_revise` stops, present the design and name the failing axes. No API key? Codex or Claude Code can do it on the plan you already have ([how](#choosing-who-does-the-critique)). Without any of them the heuristic directive decides readiness either way, and the result says the critique was skipped.
+9. `screenshot_responsive` → confirm it holds at mobile / tablet / desktop.
+10. `canvas_diff` / `canvas_sync_from_url` / `canvas_check_drift` → compare versions, or check the shipped app hasn't drifted from the approved design — pixel-level or structural.
+11. `export` → save final designs to PNG/PDF.
 
 ## Development
 
