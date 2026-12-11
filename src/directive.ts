@@ -64,14 +64,14 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
   const review = result.directionReview;
   const reviewOpen = review?.gates === true && review.status !== 'passed';
   const ready = blocking === 0 && !fragile && !reviewOpen;
-  const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — then record them with design_direction({ canvasId, review: [{ id, pass, note }] }) and re-run canvas_evaluate';
+  const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — citing for each passing first-screen, signature and world answer the node ids that show it (framesmith checks them against the rendered page: first-screen evidence in the first viewport, signature evidence rendered, world evidence in at least half of the sections), then record them with design_direction({ canvasId, review: [{ id, pass, note, evidence }] }) and re-run canvas_evaluate';
   const reviewNote = !review || review.status === 'passed'
     ? ''
     : review.status === 'missing'
       ? ` Review the build against its direction ("${review.direction.name}"): ${how}.`
       : review.status === 'stale'
         ? ` The direction review was given for an earlier version (or before a new roll or another chosen candidate) — review again: ${how}.`
-        : ` The direction review failed on ${review.failed!.map((f) => `${f.id}${f.note ? ` (${f.note})` : ''}`).join('; ')}. Fix those, then review again: ${how}.`;
+        : ` The direction review failed${review.failed?.length ? ` on ${review.failed.map((f) => `${f.id}${f.note ? ` (${f.note})` : ''}`).join('; ')}` : ''}${review.evidenceProblems?.length ? `${review.failed?.length ? ', and' : ''} on its evidence: ${review.evidenceProblems.join(' ')}` : ''}. Fix those, then review again: ${how}.`;
 
   const optTail = optional ? ` ${optional} optional refinement(s) noted (info) — address if easy, not required.` : '';
   const belowBar = result.overallScore <= SCORE_BAR
