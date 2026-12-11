@@ -1589,10 +1589,11 @@ npm run build
 | `npm run build` | Compile TypeScript to `dist/`. Required before the installed MCP server picks up changes — it loads `dist/index.js`. |
 | `npm run dev` | Run the server directly via `tsx` for local iteration. Does not affect the registered MCP server. |
 | `npm run viewer [port]` | Start the standalone viewer (default auto-picks from 3001). |
-| `npm test` | Run `test/unit`, every test that needs only Node (~2 min). Alias for `test:fast`. |
+| `npm test` | Run `test/unit`, every test that needs only Node (about a minute and a half). Alias for `test:fast`. |
 | `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs Chrome — `npx puppeteer browsers install chrome`. |
 | `npm run typecheck:tests` | Type-check the tests (`tsx` runs them without checking types). |
 | `npx tsx scripts/run-tests.ts <substring>` | Run just the tests whose path matches, such as `cliche` or `unit/`. |
+| `FRAMESMITH_TEST_JOBS=<n>` | How many tests run at once. By default unit tests run one per core minus one (up to 6) and browser/e2e tests half that (up to 3); `1` runs them one at a time. |
 | `npx tsx test/unit/test-cliche.ts` | Run a single test script directly, from the repo root. |
 
 The runner gives each test its own temp folder (`TMPDIR`) and removes it when the test ends, however it ends, so test runs leave nothing in the system temp dir. A test run directly removes the store `test/env.ts` made for it; other temp folders it makes stay until the system cleans them.
