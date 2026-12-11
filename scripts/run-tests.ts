@@ -117,7 +117,7 @@ function removeScratch(dir: string): void {
   try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* a file still held open; the OS temp cleaner gets it */ }
 }
 
-type Result = { test: string; ok: boolean; why: string; ms: number };
+type Result = { test: string; ok: boolean; why: string; ms: number; timedOut?: boolean; retried?: boolean };
 
 function run(test: string): Promise<Result> {
   const unit = test.startsWith('unit/');
@@ -146,7 +146,11 @@ function run(test: string): Promise<Result> {
       running.delete(child);
       removeScratch(scratch);
       const ms = Date.now() - started;
-      if (signal === 'SIGKILL') return done({ test, ok: false, why: `timed out after ${TIMEOUT_MS / 1000}s`, ms });
+      if (signal === 'SIGKILL') {
+        // The last lines it printed say where it stopped; without them a hang is a guess.
+        const tail = out.trimEnd().split('\n').slice(-8).map((l) => `        | ${l.slice(0, 200)}`).join('\n');
+        return done({ test, ok: false, timedOut: true, why: `timed out after ${TIMEOUT_MS / 1000}s${tail ? `, last output:\n${tail}` : ', with no output'}`, ms });
+      }
       if (code === 0) return done({ test, ok: true, why: '', ms });
 
       const first = out.split('\n').filter((l) => /^FAIL|Error|error TS/.test(l))[0] ?? `exit ${code}`;
@@ -188,6 +192,21 @@ console.log(`${selected.length} tests (${tier} tier)${filters.length ? ` matchin
 
 const started = Date.now();
 const results = [...await pool(unitTests, UNIT_JOBS), ...await pool(heavyTests, HEAVY_JOBS)];
+
+// Under parallel load a browser test now and then stops making progress until the
+// timeout kills it, then passes in seconds on its own (seen in about one parallel
+// full run in three; no render step was found to hang). A test that timed out while
+// others ran beside it gets one more run, alone. Passing then counts as passed but is
+// listed, so the flake stays visible; timing out again is a failure. Ordinary
+// failures are never retried.
+const parallel = UNIT_JOBS > 1 || HEAVY_JOBS > 1;
+const stuck = parallel ? results.filter((r) => r.timedOut) : [];
+if (stuck.length) console.log(`\nRetrying ${stuck.length} test(s) that timed out under parallel load, one at a time:`);
+for (const first of stuck) {
+  const again = await run(first.test);
+  console.log(again.ok ? `  ok    ${first.test}  ${(again.ms / 1000).toFixed(1)}s (on retry)` : `  FAIL  ${first.test}  ${again.why}`);
+  results[results.indexOf(first)] = again.ok ? { ...again, retried: true } : again;
+}
 const failures = results.filter((r) => !r.ok).sort((a, b) => a.test.localeCompare(b.test));
 if (root === join(REPO, 'test')) {
   for (const r of results) if (r.ok) lastTimes[r.test] = r.ms;
@@ -196,6 +215,8 @@ if (root === join(REPO, 'test')) {
 const passed = results.length - failures.length;
 
 console.log(`\n${passed}/${selected.length} passed in ${((Date.now() - started) / 1000).toFixed(0)}s`);
+const retried = results.filter((r) => r.retried);
+if (retried.length) console.log(`passed on retry after timing out under parallel load: ${retried.map((r) => r.test).join(', ')}`);
 const slowest = results.filter((r) => r.ok).sort((a, b) => b.ms - a.ms).slice(0, 5);
 if (results.length > 5) console.log(`slowest: ${slowest.map((r) => `${r.test} ${(r.ms / 1000).toFixed(1)}s`).join(', ')}`);
 if (tier === 'fast') {
