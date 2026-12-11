@@ -4,7 +4,8 @@
 # and downloading Chrome dominates that job's runtime — so the Node-only tests
 # (test/unit) run on their own and report in a couple of minutes, which is the
 # feedback that matters for almost every change. test/browser and test/e2e run
-# in the browser job. See docs/specs/CI-SPEC.md.
+# in the browser job. See docs/specs/CI-SPEC.md. The runner runs tests in
+# parallel, sized to the runner's cores (FRAMESMITH_TEST_JOBS overrides).
 #
 # No secrets are needed. The tests that would use an LLM API key skip when one
 # is absent, so this stays useful on pull requests from forks.
@@ -68,4 +69,6 @@ jobs:
           key: puppeteer-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
       - run: npm run build
-      - run: npm run test:full
+      # test/unit already ran in the build job; this job runs only what needs
+      # Chrome or the server, so it no longer repeats them.
+      - run: npx tsx scripts/run-tests.ts --full browser/ e2e/
