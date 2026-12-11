@@ -629,7 +629,7 @@ Given an open brief, framesmith produced the same cream, serif and terracotta la
 - [x] Slice B — the design system follows the direction: `generate_design_system` takes the direction's faces and colours, and no longer routes marketing pages to one fixed font pair
 - [x] Slice C — the default look is a tell: `default-look` and `no-direction` block marketing pages; faces are classed from a table, never guessed
 - [x] Slice D — review against the direction: `canvas_evaluate` returns a checklist from the direction, the agent answers it from a screenshot, and a marketing page is ready only when the answers pass for its current version
-- [ ] Slice E — agent surfaces across the phase, and an acceptance re-run of the experiment brief
+- [x] Slice E — agent surfaces across the phase, and an acceptance re-run on a new brief (a framesmith landing page): three unattended runs, three different worlds, each READY with a passed review and no default look
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-35-SPEC.md`](docs/specs/PHASE-35-SPEC.md). Deliberately out of scope: a built-in catalogue of concepts, a model call inside framesmith, default looks with no run that reproduces them, gating product screens, and the four bugs the experiment found (those ship as their own fix)._
 
