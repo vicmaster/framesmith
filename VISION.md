@@ -633,6 +633,16 @@ Given an open brief, framesmith produced the same cream, serif and terracotta la
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-35-SPEC.md`](docs/specs/PHASE-35-SPEC.md). Deliberately out of scope: a built-in catalogue of concepts, a model call inside framesmith, default looks with no run that reproduces them, gating product screens, and the four bugs the experiment found (those ship as their own fix)._
 
+### Phase 36 — Direction for every screen
+
+The same experiment on four product screens (a desktop editor, a store's product page, a dashboard and a phone app) found a reproducible generic look for each one, and framesmith landed in it too. A direction broke away in 7 of 8 runs, but three honest "no" answers from the review were ignored, because only marketing pages are gated. This phase applies the direction step to every canvas, and lets a project the user wants conventional say so in the user's words.
+
+- [ ] Slice A — one gate for every canvas: `no-direction`, `default-look` and the review apply whatever the purpose; a conventional project, recorded with the user's words, satisfies them
+- [ ] Slice B — regions for app screens: the review's coverage check steps into a sidebar-and-main layout until it finds the panels, so an app screen is judged region by region
+- [ ] Slice C — agent surfaces across the phase, and an acceptance re-run of the four product briefs, framesmith only, with no instruction to roll a direction
+
+_Full spec-driven breakdown in [`docs/specs/PHASE-36-SPEC.md`](docs/specs/PHASE-36-SPEC.md). Deliberately out of scope: new default looks for product screens (one brief each so far, and the desktop and dashboard ones are structural), a conventional project an agent picks by itself, and changes to the review's four questions._
+
 ### Continuous integration (infrastructure)
 
 Nothing runs on a pull request today: no workflow, no branch protection, no checks. That held because a single disciplined maintainer ran things by hand, but it has already failed silently — the repository has 102 test files and no `test` script to run them as a suite, and two tests were found failing at the v2.0.0 tag itself. The missing runner is the root cause; a pipeline that is red on its first run only teaches you to ignore the red X. Running the suite together for the first time turned up three failing tests, two of them red at the v2.0.0 tag itself; all three are fixed.
