@@ -2,9 +2,9 @@ import '../env.js';
 // Phase 35 slice D — the review against the direction: the checklist comes
 // from the chosen candidate; the status follows the recorded answers, the
 // canvas version and the direction; recording leaves the versionHash alone;
-// framesmith checks the faces (and, on a product canvas, the default look)
-// itself; and a marketing page is ready only once the review passed, while a
-// product screen is only advised.
+// framesmith checks the faces itself; and since Phase 36 every canvas whose
+// project has a direction is ready only once the review passed, while a
+// conventional project has nothing to review.
 //
 // Usage: npx tsx test/unit/test-direction-review.ts
 
@@ -106,7 +106,8 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
 {
   const canvas = page('marketing');
   let r = await evaluateCanvas(canvas, { mode: 'fast' });
-  check('directionReview is present when the project has a direction', r.directionReview?.checklist.length === 4 && r.directionReview.direction.name === 'Clay box 0');
+  const dr = r.directionReview;
+  check('directionReview is present when the project has a direction', dr?.gates === true && dr.checklist.length === 4 && dr.direction.name === 'Clay box 0');
   check('...missing before any review', r.directionReview?.status === 'missing' && r.directionReview.gates === true);
 
   const before = canvasVersionHash(canvas);
@@ -145,7 +146,7 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   const face = stray.issues.filter((i) => i.category === 'consistency' && /"Fraunces"/.test(i.message));
   check('a stray face on a marketing canvas is a consistency warning naming it', face.length === 1 && face[0].severity === 'warning');
   const product = await evaluateCanvas(page('product', 'Fraunces'), { mode: 'fast' });
-  check('...and an info on a product canvas', product.issues.some((i) => i.category === 'consistency' && i.severity === 'info' && /"Fraunces"/.test(i.message)));
+  check('...and a warning on a product canvas too (Phase 36)', product.issues.some((i) => i.category === 'consistency' && i.severity === 'warning' && /"Fraunces"/.test(i.message)));
 
   const mono = page('marketing');
   parseAndExecute(mono.root, `I("document", { type: "text", content: "1,204 pieces", fontFamily: "JetBrains Mono" })
@@ -156,11 +157,11 @@ I("document", { type: "text", content: "system", fontFamily: "system-ui" })`);
   const warm = page('product', 'Fraunces');
   warm.variables.colors = { ...warm.variables.colors, 'bg-primary': '#FDF5F2', accent: '#BA5830' };
   const w = await evaluateCanvas(warm, { mode: 'fast' });
-  check('a product canvas in warm-paper with a direction gets a consistency info', w.issues.some((i) => i.category === 'consistency' && i.severity === 'info' && /warm-paper/.test(i.message)));
+  check('a product canvas in warm-paper with a direction gets the default-look tell, once', w.issues.filter((i) => /warm-paper/.test(i.message)).length === 1 && w.issues.some((i) => i.tell === 'default-look'));
   const wm = page('marketing', 'Fraunces');
   wm.variables.colors = { ...wm.variables.colors, 'bg-primary': '#FDF5F2', accent: '#BA5830' };
   const wmr = await evaluateCanvas(wm, { mode: 'fast' });
-  check('...on a marketing canvas only the default-look tell reports it (no duplicate)', wmr.issues.filter((i) => /warm-paper/.test(i.message)).length === 1 && wmr.issues.some((i) => i.tell === 'default-look'));
+  check('...and so does a marketing canvas', wmr.issues.filter((i) => /warm-paper/.test(i.message)).length === 1 && wmr.issues.some((i) => i.tell === 'default-look'));
 }
 
 // ---- The gate (FR-D4) ---------------------------------------------------------
@@ -182,9 +183,13 @@ I("document", { type: "text", content: "system", fontFamily: "system-ui" })`);
   check('a failed review is not ready and names what failed', failed.ready === false && /failed on signature/.test(failed.directive));
 
   const product = page('product');
-  const pd = buildEvaluateDirective(await evaluateCanvas(product, { mode: 'fast' }));
-  check('a product canvas with no review is READY', pd.ready === true, pd.directive.slice(0, 200));
-  check('...and only advised to review', /Optional on a product screen/.test(pd.directive));
+  const pr = await evaluateCanvas(product, { mode: 'fast' });
+  const pd = buildEvaluateDirective(pr);
+  check('a product canvas with no review is not ready either (Phase 36)', pd.ready === false && pd.blocking === 0, pd.directive.slice(0, 200));
+  check('...its review gates', pr.directionReview?.gates === true);
+  check('...and the directive says "this canvas", not "marketing page"', /this canvas has not passed its direction review/.test(pd.directive) && !/Optional on a product screen/.test(pd.directive));
+  setCanvasDirectionReview(product.id, record(product));
+  check('once passed, a product canvas is READY', buildEvaluateDirective(await evaluateCanvas(product, { mode: 'fast' })).ready === true);
 }
 
 console.log(allPass ? '\nall passed' : '\nFAILED');

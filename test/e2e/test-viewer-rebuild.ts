@@ -346,6 +346,10 @@ try {
   const workspaceId = (Array.isArray(ws) ? ws : ws.workspaces)[0].id;
   const project = await tool('project_create', { workspaceId, name: 'framesmith viewer' });
   const projectId = project.id as string;
+  // Phase 36: the viewer rebuild uses the look its spec fixes (one seed, the
+  // technical personality), the conventional path, so the project records it.
+  const conv = await tool('design_direction', { projectId, conventional: { reason: '"keep the viewer in its amber technical system"' } });
+  check('design_direction records the project as conventional', conv.conventional?.reason !== undefined, JSON.stringify(conv).slice(0, 200));
   const ds = await tool('generate_design_system', { projectId, seed: '#B45309', personality: 'technical', baseSize: 14 });
   check('generate_design_system writes the project with the 14px pivot', ds.wroteTo?.layer === 'project' && ds.baseSize === 14, JSON.stringify(ds.wroteTo));
 

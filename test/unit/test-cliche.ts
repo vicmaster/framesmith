@@ -10,6 +10,11 @@ import { parseAndExecute } from '../../src/operations.js';
 import { evaluateCanvas, rgbToHsl, parseAlpha, type EvaluationIssue } from '../../src/evaluate.js';
 import type { Canvas } from '../../src/types.js';
 import { shutdown } from '../../src/screenshot.js';
+import { DEFAULT_PROJECT_ID } from '../../src/types.js';
+import { giveDirection } from '../direction-fixture.js';
+// Phase 36: this file tests the scaffold tells, not the direction step, so
+// its canvases build in a project with a direction.
+giveDirection(DEFAULT_PROJECT_ID);
 
 let passed = 0;
 let failed = 0;

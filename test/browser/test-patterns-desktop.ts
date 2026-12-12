@@ -37,7 +37,13 @@ import { computeLayout, shutdown, type LayoutRect } from '../../src/screenshot.j
 import { applyPerturbation, compareLayouts, PERTURBATION_NAMES } from '../../src/stress.js';
 import { generateDesignSystem, PERSONALITY_NAMES, type PersonalityName } from '../../src/design-language.js';
 import { getCanvasTokens } from '../../src/workspaces.js';
-import type { Canvas, SceneNode } from '../../src/types.js';
+import { DEFAULT_PROJECT_ID, type Canvas, type SceneNode } from '../../src/types.js';
+import { makeConventional } from '../direction-fixture.js';
+
+// Phase 36: this gate stamps under explicit personalities and seeds, whose
+// faces are not a direction's: the conventional path, so its project is
+// declared conventional and the scaffolds are judged on their own findings.
+makeConventional(DEFAULT_PROJECT_ID);
 
 const CATEGORIES = ['spacing', 'color', 'typography', 'structure', 'consistency', 'cliche', 'usability'];
 

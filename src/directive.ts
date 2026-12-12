@@ -59,10 +59,11 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
   // A FRAGILE stress run blocks until a CLEAN run replaces it — an edit since
   // the run only changes what the agent is told to do, never the verdict.
   const fragile = stress && stress.warnings > 0 ? stress : undefined;
-  // Phase 35 slice D — a marketing page with a direction is ready only once
-  // its build has been reviewed against that direction, for this version.
-  const review = result.directionReview;
-  const reviewOpen = review?.gates === true && review.status !== 'passed';
+  // Phase 35 slice D, every canvas since Phase 36 — a canvas whose project has
+  // a direction is ready only once its build has been reviewed against that
+  // direction, for this version. A conventional project has nothing to review.
+  const review = result.directionReview?.gates ? result.directionReview : undefined;
+  const reviewOpen = review !== undefined && review.status !== 'passed';
   const ready = blocking === 0 && !fragile && !reviewOpen;
   const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — citing for each passing first-screen, signature and world answer the node ids that show it (framesmith checks them against the rendered page: first-screen evidence in the first viewport, signature evidence rendered, world evidence in at least half of the sections), then record them with design_direction({ canvasId, review: [{ id, pass, note, evidence }] }) and re-run canvas_evaluate';
   const reviewNote = !review || review.status === 'passed'
@@ -86,17 +87,16 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
         : ` The last canvas_stress run was FRAGILE (${fragile.warnings} layout break(s)) on an earlier version — re-run canvas_stress to confirm your changes fixed them; only a CLEAN run clears this.`;
 
   const gateNote = reviewOpen ? reviewNote : '';
-  const advisoryNote = review && !review.gates && review.status !== 'passed' ? ` Optional on a product screen:${reviewNote}` : '';
 
   let base: string;
   if (ready) {
-    base = `READY TO PRESENT — ${result.overallScore}/100, no blocking issues.${optTail}${belowBar}${advisoryNote}`;
+    base = `READY TO PRESENT — ${result.overallScore}/100, no blocking issues.${optTail}${belowBar}`;
   } else if (blocking > 0) {
     base = `NOT READY — ${result.overallScore}/100 with ${blocking} issue(s) to resolve${optional ? ` (+${optional} optional)` : ''}. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells.${stressNote}${gateNote} Do NOT show this design to the user yet.`;
   } else if (fragile) {
     base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but stress is not cleared.${stressNote}${gateNote} Then re-run canvas_evaluate. Do NOT show this design to the user yet.`;
   } else {
-    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but this marketing page has not passed its direction review for this version.${gateNote} Do NOT show this design to the user yet.`;
+    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but this canvas has not passed its direction review for this version.${gateNote} Do NOT show this design to the user yet.`;
   }
 
   return { directive: appendFeedbackDirective(base, openFeedback), ready, blocking, optional };

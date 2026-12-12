@@ -15,19 +15,17 @@ import { setVariables, applyPresetTokens, getVariables, themeTokens, withDerived
 import { getCanvasTokens, createWorkspace, createProject, setWorkspaceDesignSystem } from '../../src/workspaces.js';
 import type { Canvas, SceneNode } from '../../src/types.js';
 import { DEFAULT_PROJECT_ID } from '../../src/types.js';
-import { writeDirection, type Candidate } from '../../src/direction.js';
+import { giveDirection, makeConventional } from '../direction-fixture.js';
 
-// Phase 35 — a marketing page's project needs a design direction (no-direction
-// blocks), and this gate checks the scaffolds, not that step: give every
-// project the gate builds in one, so a pattern is judged on its own tells.
-function giveDirection(projectId: string): void {
-  const candidates: Candidate[] = [0, 1, 2, 3, 4].map((i) => ({
-    name: `Gate ${i}`, world: `gate world ${i}`, thesis: 'gate', refuses: 'the generic look', signature: 'gate', firstScreen: 'gate',
-    palette: { strategy: 'quiet', ground: '#F7F7F5', ink: '#1A1A1A', accent: '#0E7490' }, type: { display: `Gate Face ${i}`, body: 'Inter' },
-  }));
-  writeDirection(projectId, { candidates, seed: '0000000000000000', chosen: 0, chosenBy: 'seed', at: new Date().toISOString() });
-}
+// Phase 35/36 — every canvas's project needs a design direction (no-direction
+// blocks), and this gate checks the scaffolds, not that step: the page loop
+// builds in a project with one, so a pattern is judged on its own tells.
 giveDirection(DEFAULT_PROJECT_ID);
+// The desktop-app gate stamps under explicit personalities and seeds, whose
+// faces are not a direction's: it is the conventional path, so its canvases
+// live in a project declared conventional.
+const desktopGateProject = createProject(createWorkspace('desktop-gate').id, 'desktop-gate')!.id;
+makeConventional(desktopGateProject);
 
 const BAR = 95; // every pattern must score STRICTLY above this (> 95)
 // Neutral default (applyStructure's seeded defaults) + every bundled preset.
@@ -217,7 +215,7 @@ function tintContrast(canvas: Canvas): number[] {
 
 /** A desktop-app canvas; a component goes under a root painted as a page is. */
 function appCanvas(name: string, component: boolean): Canvas {
-  const canvas = createCanvas(name, undefined, {}, { type: 'desktop-app' });
+  const canvas = createCanvas(name, desktopGateProject, {}, { type: 'desktop-app' });
   // A component stamp seeds only what it references, so the backdrop the
   // harness gives it defines its own token (the scaffold default): an
   // undefined $bg-primary is an unknown-token warning, and drew nothing.
@@ -270,7 +268,7 @@ async function desktopGate() {
     const ws = createWorkspace(`gate-ws-${s.name}`);
     setWorkspaceDesignSystem(ws.id, generateDesignSystem('#2563EB', 'technical').variables);
     const project = createProject(ws.id, `gate-p-${s.name}`)!;
-    giveDirection(project.id);
+    makeConventional(project.id);
     const inherited = createCanvas(`gate-${s.name}-inherited`, project.id, {}, { type: 'desktop-app' });
     if (component) inherited.root.fill = '$bg-primary';
     applyStructure(inherited, s.name, { replace: true, ...existing(inherited) });

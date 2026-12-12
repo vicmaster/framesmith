@@ -1,7 +1,7 @@
 // Phase 35 slice A — design_direction and canvas_set_type's purpose, driven
 // through the real MCP handlers over stdio: roll, read, choose, clear, the
-// refusals the handler adds on top of candidate validation, and the purpose
-// stamp a page structure leaves.
+// refusals the handler adds on top of candidate validation, the conventional
+// record (Phase 36), and the purpose stamp a page structure leaves.
 //
 // Usage: npx tsx test/e2e/test-design-direction.ts
 
@@ -117,6 +117,26 @@ try {
 
   const cleared = json(await call('design_direction', { projectId, clear: true }));
   check('clear removes the record', cleared.direction === null && json(await call('design_direction', { projectId })).direction === null);
+
+  // Phase 36 — a project the user wants conventional, on their word.
+  const blank = await call('design_direction', { projectId, conventional: { reason: '  ' } });
+  check('conventional with a blank reason is refused', blank.isError === true && /own words/.test(text(blank)));
+  const twoActions = await call('design_direction', { projectId, conventional: { reason: 'x' }, clear: true });
+  check('conventional with another action is refused', twoActions.isError === true && /only one of/.test(text(twoActions)));
+  const conv = json(await call('design_direction', { projectId, conventional: { reason: '"just make it look like a normal admin panel"' } }));
+  check('conventional is recorded with the user\'s words', conv.direction === null && conv.conventional?.reason === '"just make it look like a normal admin panel"' && typeof conv.conventional?.at === 'string', JSON.stringify(conv).slice(0, 300));
+  check('...and reads back', json(await call('design_direction', { projectId })).conventional?.reason?.includes('normal admin panel') === true);
+  const convEv = json(await call('canvas_evaluate', { canvasId, mode: 'fast' }));
+  check('canvas_evaluate reports it as the review status, gating nothing', convEv.directionReview?.status === 'conventional' && convEv.directionReview.gates === false && /normal admin panel/.test(convEv.directionReview.reason ?? ''), JSON.stringify(convEv.directionReview));
+  check('...with neither direction tell', !(convEv.issues ?? []).some((i: { tell?: string }) => i.tell === 'no-direction' || i.tell === 'default-look'));
+  const convReview = await call('design_direction', { canvasId, review: all });
+  check('a review in a conventional project is refused: nothing to review', convReview.isError === true && /conventional/.test(text(convReview)));
+  const convChoose = await call('design_direction', { projectId, choose: 1 });
+  check('choose in a conventional project is refused', convChoose.isError === true && /conventional/.test(text(convChoose)));
+  const reRolled = json(await call('design_direction', { projectId, candidates, seed: '0000000000000009' }));
+  check('rolling replaces the conventional record', reRolled.direction?.seed === '0000000000000009' && reRolled.conventional === undefined);
+  await call('design_direction', { projectId, conventional: { reason: 'standard look' } });
+  check('clear removes a conventional record too', json(await call('design_direction', { projectId, clear: true })).conventional === undefined && json(await call('design_direction', { projectId })).conventional === undefined);
 
   // canvas_bind's reply carries the directions it moved into the repo.
   await call('design_direction', { projectId, candidates, seed: '0000000000000009' });

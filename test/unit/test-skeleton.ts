@@ -13,6 +13,11 @@ import { applyStructure, listStructures } from '../../src/structures.js';
 import { evaluateCanvas } from '../../src/evaluate.js';
 import { parseAndExecute } from '../../src/operations.js';
 import type { SceneNode } from '../../src/types.js';
+import { DEFAULT_PROJECT_ID } from '../../src/types.js';
+import { giveDirection } from '../direction-fixture.js';
+// Phase 36: these gates test the scaffolds, not the direction step, so their
+// canvases build in a project with a direction.
+giveDirection(DEFAULT_PROJECT_ID);
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {

@@ -127,18 +127,26 @@ export interface EvaluationResult {
    * Phase 35 slice D — present when the canvas's project has a design
    * direction: the four questions the build is reviewed against (answered
    * from a screenshot and recorded with design_direction { canvasId, review }),
-   * where the recorded review stands for this version, and whether it gates
-   * presenting (a marketing canvas) or is advisory (a product canvas).
+   * where the recorded review stands for this version; it gates presenting on
+   * every canvas (Phase 36), or reads "conventional" when the user declared the
+   * project so.
    */
   directionReview?: {
     status: ReviewStatus;
-    gates: boolean;
+    /** True on every canvas whose project has a rolled direction (Phase 36). */
+    gates: true;
     direction: { seed: string; chosen: number; name: string };
     checklist: { id: ReviewId; question: string }[];
     recordedAt?: string;
     failed?: { id: ReviewId; note?: string }[];
     /** What the check of the cited evidence found (a review fails on these too). */
     evidenceProblems?: string[];
+  } | {
+    /** Phase 36: the user declared the project conventional; nothing to review. */
+    status: 'conventional';
+    gates: false;
+    reason: string;
+    recordedAt: string;
   };
   /**
    * Phase 30 slice B — always present: the canvas's declared type (or the
@@ -2085,27 +2093,24 @@ function tellAccentConsistency(ctx: ClicheCtx): EvaluationIssue[] {
   }];
 }
 
-// Phase 35 slice C — the direction tells. On a MARKETING canvas
-// (provenance.purpose), the generic look a model reaches for is a cliché tell
-// (default-look) unless the project's chosen direction pins it, and so is a
-// page whose project has no direction at all (no-direction). On a product
-// canvas neither tell fires; a missing direction is one score-neutral
-// structure advisory instead, because a cliché finding blocks at any severity.
-// Phase 35 slice D — the review against the direction, plus the two facts
+// Phase 35 slice C, widened to every canvas by Phase 36 — the direction tells.
+// The generic look a model reaches for is a cliché tell (default-look) unless
+// the project's chosen direction pins it, and so is a canvas whose project has
+// no direction at all (no-direction). A project the user declared conventional
+// (design_direction conventional) has neither: it chose the standard look in
+// the user's own words, and every other check still applies.
+// Phase 35 slice D — the review against the direction, plus the one fact
 // framesmith checks itself instead of asking: the faces the canvas renders are
-// the direction's (or system / mono faces), and on a product canvas it does not
-// sit in a default look the direction does not pin (a marketing canvas has the
-// default-look tell for that). Warnings on a marketing canvas, info on a
-// product one, which the review never gates.
+// the direction's (or system / mono faces).
 function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVariables): { report?: EvaluationResult['directionReview']; issues: EvaluationIssue[] } {
-  const { direction } = getDirection(canvas.projectId);
+  const { direction, conventional } = getDirection(canvas.projectId);
+  if (conventional) return { report: { status: 'conventional', gates: false, reason: conventional.conventional.reason, recordedAt: conventional.at }, issues: [] };
   if (!direction) return { issues: [] };
   const chosen = direction.candidates[direction.chosen];
-  const gates = canvas.metadata?.provenance?.purpose === 'marketing';
   const record = canvas.metadata?.directionReview;
   const status = reviewStatus(record, canvasVersionHash(canvas), direction.seed, direction.chosen);
   const report: EvaluationResult['directionReview'] = {
-    status, gates,
+    status, gates: true,
     direction: { seed: direction.seed, chosen: direction.chosen, name: chosen.name },
     checklist: reviewChecklist(chosen),
     ...(record ? { recordedAt: record.at } : {}),
@@ -2113,7 +2118,6 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
     ...(status === 'failed' && record!.evidenceProblems?.length ? { evidenceProblems: record!.evidenceProblems } : {}),
   };
 
-  const severity = gates ? 'warning' : 'info';
   const issues: EvaluationIssue[] = [];
   const own = new Set([firstFamily(chosen.type.display), firstFamily(chosen.type.body)]);
   const stray = collectReferencedFamilies(root, tokens).filter((f) => {
@@ -2122,53 +2126,29 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
   });
   for (const face of stray) {
     issues.push({
-      category: 'consistency', severity, nodeId: root.id, nodeName: root.name,
+      category: 'consistency', severity: 'warning', nodeId: root.id, nodeName: root.name,
       message: `The canvas renders "${face}", which is not one of its direction's faces (${chosen.type.display} + ${chosen.type.body}).`,
       suggestion: `Use the direction's faces: generate_design_system with neither seed nor fonts writes them as the type roles. A mono face for figures or code is fine.`,
     });
   }
-  if (!gates) {
-    const colors = tokens.colors ?? {};
-    const fill = typeof root.fill === 'string' ? root.fill : undefined;
-    const match = matchDefaultLook({
-      ground: fill && /^#[0-9a-f]{6}$/i.test(fill) ? fill : colors['bg-primary'] ?? colors['background'] ?? colors['surface'],
-      display: tokens.typography?.['display']?.fontFamily ?? tokens.typography?.['heading']?.fontFamily,
-      accent: colors['accent'] ?? colors['primary'],
-    });
-    if (match && chosen.pinned?.look !== match.look.name) {
-      issues.push({
-        category: 'consistency', severity, nodeId: root.id, nodeName: root.name,
-        message: `The canvas sits in the "${match.look.name}" look (${match.look.label}), not its direction "${chosen.name}": ${match.features.join(', ')}.`,
-        suggestion: 'Build it in the project\'s direction: generate_design_system with neither seed nor fonts writes its ground, ink, accent and faces.',
-      });
-    }
-  }
   return { report, issues };
 }
 
-function directionFindings(canvas: Canvas, root: SceneNode, tokens: DesignVariables): { cliche: EvaluationIssue[]; advisory: EvaluationIssue[] } {
-  const marketing = canvas.metadata?.provenance?.purpose === 'marketing';
-  const { direction, problem } = getDirection(canvas.projectId);
+function directionTells(canvas: Canvas, root: SceneNode, tokens: DesignVariables): EvaluationIssue[] {
+  const { direction, conventional, problem } = getDirection(canvas.projectId);
+  if (conventional) return [];
   const chosen = direction?.candidates[direction.chosen];
   const roll = 'Roll one with design_direction ({ projectId, candidates }): 5 to 7 candidates, each built around a different object or material from the product\'s world; framesmith picks one by seed. Then generate_design_system with neither seed nor fonts writes its palette and faces.';
-
-  if (!marketing) {
-    if (direction) return { cliche: [], advisory: [] };
-    return { cliche: [], advisory: [{
-      category: 'structure', severity: 'info', nodeId: root.id, nodeName: root.name,
-      message: problem ? `The project's design direction cannot be read: ${problem}` : 'The project has no design direction. Optional on a product screen; a marketing page needs one.',
-      suggestion: problem ? 'Fix or remove directions.json.' : roll,
-    }] };
-  }
+  const conventionalHow = 'If the user said in their own words that this project should look conventional, record that instead: design_direction({ projectId, conventional: { reason: <their words> } }).';
 
   const cliche: EvaluationIssue[] = [];
   if (!direction) {
     cliche.push({
       category: 'cliche', tell: 'no-direction', severity: 'warning', nodeId: root.id, nodeName: root.name,
       message: problem
-        ? `This marketing page's project direction cannot be read: ${problem}`
-        : 'This marketing page\'s project has no design direction, so nothing decided what the page is about before it was built.',
-      suggestion: problem ? 'Fix or remove directions.json, then re-evaluate.' : roll,
+        ? `This canvas's project direction cannot be read: ${problem}`
+        : 'This canvas\'s project has no design direction, so nothing decided what the design is about before it was built.',
+      suggestion: problem ? 'Fix or remove directions.json, then re-evaluate.' : `${roll} ${conventionalHow}`,
     });
   }
 
@@ -2181,13 +2161,13 @@ function directionFindings(canvas: Canvas, root: SceneNode, tokens: DesignVariab
   if (match && chosen?.pinned?.look !== match.look.name) {
     cliche.push({
       category: 'cliche', tell: 'default-look', severity: 'warning', nodeId: root.id, nodeName: root.name,
-      message: `This marketing page is in the "${match.look.name}" look a model reaches for when the brief leaves the aesthetic open (${match.look.label}): ${match.features.join(', ')}.`,
+      message: `This canvas is in the "${match.look.name}" look a model reaches for when the brief leaves the aesthetic open (${match.look.label}): ${match.features.join(', ')}.`,
       suggestion: chosen
         ? `Build it in the project's direction ("${chosen.name}"): generate_design_system with neither seed nor fonts writes its ground, ink, accent and faces. If the user asked for this look in their own words, pin it on the chosen candidate (design_direction, pinned: { look: "${match.look.name}", reason }).`
         : `${roll} If the user asked for this look in their own words, pin it on a candidate (pinned: { look: "${match.look.name}", reason }).`,
     });
   }
-  return { cliche, advisory: [] };
+  return cliche;
 }
 
 function checkCliche(
@@ -3062,8 +3042,6 @@ export async function evaluateCanvas(
       ...(ruleOn.has('mobile-artboard') ? checkArtboard(mobile, declared) : []),
       ...(ruleOn.has('desktop-app-artboard') ? checkDesktopArtboard(resolvedRoot, declared) : []),
       ...(desktop && ruleOn.has('desktop-app-primary-count') ? checkPrimaryCount(desktop) : []),
-      // Score-neutral: pushed as an issue with no penalty.
-      ...directionFindings(canvas, resolvedRoot, mergedTokens).advisory,
     ]));
   }
   const review = directionReviewFor(canvas, resolvedRoot, mergedTokens);
@@ -3150,8 +3128,7 @@ export async function evaluateCanvas(
       }
     }
     const facts = Array.isArray(canvas.metadata?.facts) ? canvas.metadata!.facts!.filter((f): f is string => typeof f === 'string') : [];
-    const directionTells = directionFindings(canvas, resolvedRoot, mergedTokens).cliche;
-    const { factExemptions, ...cliche } = checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds, facts, extra: directionTells });
+    const { factExemptions, ...cliche } = checkCliche(entries, rawEntries, mergedTokens, { relaxed, tableDescendantIds, facts, extra: directionTells(canvas, resolvedRoot, mergedTokens) });
     results.set('cliche', cliche);
     genreReport = buildGenreReport(resolvedGenre, relaxed, preset);
     if (facts.length) factsReport = { listed: facts, exempted: factExemptions };

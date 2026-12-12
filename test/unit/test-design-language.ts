@@ -13,6 +13,11 @@ import { applyStructure } from '../../src/structures.js';
 import { evaluateCanvas } from '../../src/evaluate.js';
 import { resolveVariables, setVariables } from '../../src/variables.js';
 import type { SceneNode } from '../../src/types.js';
+import { DEFAULT_PROJECT_ID } from '../../src/types.js';
+import { makeConventional } from '../direction-fixture.js';
+// Phase 36: the gate stamps under explicit personalities, whose faces are
+// not a direction's: the conventional path, so the project is declared so.
+makeConventional(DEFAULT_PROJECT_ID);
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {

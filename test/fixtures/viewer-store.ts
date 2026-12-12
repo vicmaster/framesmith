@@ -23,6 +23,7 @@ import { applyStructure } from '../../src/structures.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { addFeedback, resolveFeedback } from '../../src/feedback.js';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID, type Canvas } from '../../src/types.js';
+import { makeConventional } from '../direction-fixture.js';
 
 export interface ViewerStore {
   patternProjectId: string;
@@ -53,6 +54,9 @@ export function seedViewerStore(): ViewerStore {
   ensureDefaultWorkspaceAndProject();
   const pattern = createProject(DEFAULT_WORKSPACE_ID, 'Pattern library')!;
   const archivedProject = createProject(DEFAULT_WORKSPACE_ID, 'Archived work')!;
+  // Phase 36: the viewer's scores and chips are under test here, not the
+  // direction step, so every project the store seeds is conventional.
+  for (const id of [DEFAULT_PROJECT_ID, pattern.id, archivedProject.id]) makeConventional(id);
   const ids: Record<string, string> = {};
 
   for (const file of readdirSync(PATTERN_DIR).filter((f) => f.endsWith('.json')).sort()) {

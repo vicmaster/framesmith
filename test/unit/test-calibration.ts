@@ -12,6 +12,11 @@ import '../env.js';
 
 import { evaluateCanvas, type EvaluationIssue } from '../../src/evaluate.js';
 import type { Canvas, SceneNode } from '../../src/types.js';
+import { DEFAULT_PROJECT_ID } from '../../src/types.js';
+import { makeConventional } from '../direction-fixture.js';
+// Phase 36: calibration is about the dashboard findings, not the direction
+// step, so the project is declared conventional.
+makeConventional(DEFAULT_PROJECT_ID);
 
 function fakeCanvas(root: SceneNode, extras: Partial<Canvas> = {}): Canvas {
   return {
