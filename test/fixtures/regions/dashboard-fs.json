@@ -1,0 +1,762 @@
+{
+ "source": "dashboard/fs",
+ "size": {
+  "width": 1440,
+  "height": 900
+ },
+ "root": {
+  "id": "4mtfr8baqp",
+  "name": "Document",
+  "type": "document",
+  "fill": "$bg-primary",
+  "children": [
+   {
+    "id": "db-shell",
+    "name": "Shell",
+    "type": "frame",
+    "fill": "$bg-primary",
+    "children": [
+     {
+      "id": "db-sidebar",
+      "name": "Sidebar",
+      "type": "frame",
+      "fill": "$bg-surface",
+      "stroke": "$border",
+      "strokeWidth": 1,
+      "children": [
+       {
+        "id": "db-side-top",
+        "name": "Nav",
+        "type": "frame",
+        "children": [
+         {
+          "id": "db-brand",
+          "name": "Brand",
+          "type": "frame",
+          "children": [
+           {
+            "id": "db-brand-mark",
+            "name": "Mark",
+            "type": "frame",
+            "fill": "$accent"
+           }
+          ]
+         },
+         {
+          "id": "db-group-main",
+          "name": "Workspace",
+          "type": "frame",
+          "children": [
+           {
+            "id": "db-nav-1",
+            "name": "Overview",
+            "type": "frame",
+            "fill": "$bg-elevated"
+           },
+           {
+            "id": "db-nav-2",
+            "name": "Reports",
+            "type": "frame",
+            "fill": "transparent"
+           },
+           {
+            "id": "h_L36nUwuI",
+            "name": "Reports",
+            "type": "frame",
+            "fill": "transparent"
+           },
+           {
+            "id": "db-nav-3",
+            "name": "Inbox",
+            "type": "frame",
+            "fill": "transparent"
+           },
+           {
+            "id": "a3kBz7k13k",
+            "name": "Reports",
+            "type": "frame",
+            "fill": "transparent"
+           }
+          ]
+         },
+         {
+          "id": "db-group-org",
+          "name": "Organization",
+          "type": "frame",
+          "children": [
+           {
+            "id": "db-nav-4",
+            "name": "Members",
+            "type": "frame",
+            "fill": "transparent"
+           },
+           {
+            "id": "db-nav-5",
+            "name": "Settings",
+            "type": "frame",
+            "fill": "transparent"
+           },
+           {
+            "id": "xViyOQGgYQ",
+            "name": "Settings",
+            "type": "frame",
+            "fill": "transparent"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "db-account",
+        "name": "Account row",
+        "type": "frame",
+        "fill": "$bg-elevated",
+        "children": [
+         {
+          "id": "db-account-avatar",
+          "name": "Avatar",
+          "type": "frame",
+          "fill": "$accent-tint",
+          "stroke": "transparent",
+          "strokeWidth": 0
+         },
+         {
+          "id": "db-account-copy",
+          "name": "Identity",
+          "type": "frame"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "db-main",
+      "name": "Main",
+      "type": "frame",
+      "fill": "$bg-primary",
+      "children": [
+       {
+        "id": "db-topbar",
+        "name": "Topbar",
+        "type": "frame",
+        "children": [
+         {
+          "id": "PMP42HG46D",
+          "name": "Page heading",
+          "type": "frame"
+         },
+         {
+          "id": "db-topbar-actions",
+          "name": "Actions",
+          "type": "frame",
+          "children": [
+           {
+            "id": "db-search",
+            "name": "Search",
+            "type": "frame",
+            "fill": "$bg-surface",
+            "stroke": "$border",
+            "strokeWidth": 1
+           },
+           {
+            "id": "db-bell",
+            "name": "Notifications",
+            "type": "frame",
+            "fill": "$bg-surface",
+            "stroke": "$border",
+            "strokeWidth": 1
+           },
+           {
+            "id": "db-action",
+            "name": "Primary action",
+            "type": "frame",
+            "fill": "$accent"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "xoVEun478E",
+        "name": "Dashboard grid",
+        "type": "frame",
+        "children": [
+         {
+          "id": "y0wwY6i8qW",
+          "name": "Alerts card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "yL7Ct0h4Sw",
+            "name": "Alerts head",
+            "type": "frame"
+           },
+           {
+            "id": "Y40rvlyRDX",
+            "name": "Alert 1",
+            "type": "frame"
+           },
+           {
+            "id": "tsUPxZrdF8",
+            "name": "Alert 2",
+            "type": "frame"
+           },
+           {
+            "id": "fYRIbmB7AQ",
+            "name": "Alert 5",
+            "type": "frame"
+           },
+           {
+            "id": "8cVxhzyTYQ",
+            "name": "Alert 3",
+            "type": "frame"
+           },
+           {
+            "id": "RFUcRwTOkI",
+            "name": "Alert 4",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "5yyaMJlMtC",
+          "name": "Shifts card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "ssU9VhA7eA",
+            "name": "Shifts head",
+            "type": "frame"
+           },
+           {
+            "id": "ReBFCoP-fD",
+            "name": "Shift 1",
+            "type": "frame"
+           },
+           {
+            "id": "P-HEq5aj0Y",
+            "name": "Shift 2",
+            "type": "frame"
+           },
+           {
+            "id": "zu0eBMr13i",
+            "name": "Shift 3",
+            "type": "frame"
+           },
+           {
+            "id": "WOxjF_XFWA",
+            "name": "Shift 4",
+            "type": "frame"
+           },
+           {
+            "id": "uQl4cqkixX",
+            "name": "Shift 5",
+            "type": "frame"
+           },
+           {
+            "id": "peBHOxSVk0",
+            "type": "button"
+           }
+          ]
+         },
+         {
+          "id": "mf1guZFkFb",
+          "name": "Received card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "0ixvv-xfzt",
+            "name": "Received head",
+            "type": "frame"
+           },
+           {
+            "id": "sQkbly5RGr",
+            "name": "Received figure",
+            "type": "frame"
+           },
+           {
+            "id": "qlczIJijF0",
+            "name": "Source split bar",
+            "type": "frame"
+           },
+           {
+            "id": "_j5WKSBSFF",
+            "name": "Source rows",
+            "type": "frame"
+           },
+           {
+            "id": "J0Hwv4ntUn",
+            "name": "Received foot",
+            "type": "frame",
+            "fill": "$bg-elevated"
+           }
+          ]
+         },
+         {
+          "id": "KxIpZIpeab",
+          "name": "Distributed card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "TAXQSpEiM8",
+            "name": "Dist head",
+            "type": "frame"
+           },
+           {
+            "id": "_CF3HemfFk",
+            "name": "Dist figure",
+            "type": "frame"
+           },
+           {
+            "id": "bwlOG_AIcv",
+            "name": "Dist header row",
+            "type": "frame"
+           },
+           {
+            "id": "NubaYPEf79",
+            "name": "Dist row 1",
+            "type": "frame"
+           },
+           {
+            "id": "mmyiXM91_O",
+            "name": "Dist row 2",
+            "type": "frame"
+           },
+           {
+            "id": "NpW2kMeF1z",
+            "name": "Dist row 3",
+            "type": "frame"
+           },
+           {
+            "id": "lYhIqiteBp",
+            "name": "Dist row 4",
+            "type": "frame"
+           },
+           {
+            "id": "nCmra41UGt",
+            "name": "Dist row 5",
+            "type": "frame"
+           },
+           {
+            "id": "qTCSRnCPAm",
+            "name": "Dist row 6",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "Ta9vAX5fvF",
+          "name": "Inventory card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "k0hZTWQJuV",
+            "name": "Inv head",
+            "type": "frame"
+           },
+           {
+            "id": "SYFdlz26-M",
+            "name": "Inv Produce",
+            "type": "frame"
+           },
+           {
+            "id": "UdyGcc5XdH",
+            "name": "Inv Protein",
+            "type": "frame"
+           },
+           {
+            "id": "Czu5-voWLq",
+            "name": "Inv Dairy",
+            "type": "frame"
+           },
+           {
+            "id": "FNpD7NzovR",
+            "name": "Inv Shelf-stable",
+            "type": "frame"
+           },
+           {
+            "id": "HARsedahyy",
+            "name": "Storage strip",
+            "type": "frame",
+            "fill": "$bg-elevated"
+           }
+          ]
+         },
+         {
+          "id": "1iO_m_mKWr",
+          "name": "Use-by card",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "shadow": "$elevation.flat",
+          "children": [
+           {
+            "id": "D6FTzJZBJa",
+            "name": "Use head",
+            "type": "frame"
+           },
+           {
+            "id": "Uk-ty8a55k",
+            "name": "Use 1",
+            "type": "frame"
+           },
+           {
+            "id": "1VtqTFl03C",
+            "name": "Use 2",
+            "type": "frame"
+           },
+           {
+            "id": "YdxS0eBEVz",
+            "name": "Use 3",
+            "type": "frame"
+           },
+           {
+            "id": "AA81CYEFWE",
+            "name": "Use 4",
+            "type": "frame"
+           },
+           {
+            "id": "LQ8l35XQxJ",
+            "name": "Use 5",
+            "type": "frame"
+           },
+           {
+            "id": "ynsT6n4ZTG",
+            "name": "Use 6",
+            "type": "frame"
+           },
+           {
+            "id": "UGU352dc-o",
+            "name": "Use action",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "rects": {
+  "4mtfr8baqp": {
+   "width": 1440,
+   "height": 1640
+  },
+  "db-shell": {
+   "width": 1440,
+   "height": 1640
+  },
+  "db-sidebar": {
+   "width": 232,
+   "height": 1640
+  },
+  "db-side-top": {
+   "width": 206,
+   "height": 387
+  },
+  "db-brand": {
+   "width": 206,
+   "height": 34
+  },
+  "db-brand-mark": {
+   "width": 28,
+   "height": 28
+  },
+  "db-group-main": {
+   "width": 206,
+   "height": 194
+  },
+  "db-nav-1": {
+   "width": 206,
+   "height": 33
+  },
+  "db-nav-2": {
+   "width": 206,
+   "height": 33
+  },
+  "h_L36nUwuI": {
+   "width": 206,
+   "height": 33
+  },
+  "db-nav-3": {
+   "width": 206,
+   "height": 34
+  },
+  "a3kBz7k13k": {
+   "width": 206,
+   "height": 33
+  },
+  "db-group-org": {
+   "width": 206,
+   "height": 123
+  },
+  "db-nav-4": {
+   "width": 206,
+   "height": 33
+  },
+  "db-nav-5": {
+   "width": 206,
+   "height": 33
+  },
+  "xViyOQGgYQ": {
+   "width": 206,
+   "height": 33
+  },
+  "db-account": {
+   "width": 206,
+   "height": 51
+  },
+  "db-account-avatar": {
+   "width": 28,
+   "height": 28
+  },
+  "db-account-copy": {
+   "width": 134,
+   "height": 39
+  },
+  "db-main": {
+   "width": 1208,
+   "height": 1640
+  },
+  "db-topbar": {
+   "width": 1160,
+   "height": 52
+  },
+  "PMP42HG46D": {
+   "width": 408,
+   "height": 52
+  },
+  "db-topbar-actions": {
+   "width": 460,
+   "height": 36
+  },
+  "db-search": {
+   "width": 240,
+   "height": 36
+  },
+  "db-bell": {
+   "width": 36,
+   "height": 36
+  },
+  "db-action": {
+   "width": 124,
+   "height": 33
+  },
+  "xoVEun478E": {
+   "width": 1160,
+   "height": 1515
+  },
+  "y0wwY6i8qW": {
+   "width": 767,
+   "height": 568
+  },
+  "yL7Ct0h4Sw": {
+   "width": 729,
+   "height": 26
+  },
+  "Y40rvlyRDX": {
+   "width": 729,
+   "height": 84
+  },
+  "tsUPxZrdF8": {
+   "width": 729,
+   "height": 84
+  },
+  "fYRIbmB7AQ": {
+   "width": 729,
+   "height": 84
+  },
+  "8cVxhzyTYQ": {
+   "width": 729,
+   "height": 84
+  },
+  "RFUcRwTOkI": {
+   "width": 729,
+   "height": 72
+  },
+  "5yyaMJlMtC": {
+   "width": 375,
+   "height": 568
+  },
+  "ssU9VhA7eA": {
+   "width": 337,
+   "height": 46
+  },
+  "ReBFCoP-fD": {
+   "width": 337,
+   "height": 76
+  },
+  "P-HEq5aj0Y": {
+   "width": 337,
+   "height": 76
+  },
+  "zu0eBMr13i": {
+   "width": 337,
+   "height": 76
+  },
+  "WOxjF_XFWA": {
+   "width": 337,
+   "height": 76
+  },
+  "uQl4cqkixX": {
+   "width": 337,
+   "height": 76
+  },
+  "peBHOxSVk0": {
+   "width": 337,
+   "height": 32
+  },
+  "mf1guZFkFb": {
+   "width": 375,
+   "height": 424
+  },
+  "0ixvv-xfzt": {
+   "width": 337,
+   "height": 46
+  },
+  "sQkbly5RGr": {
+   "width": 337,
+   "height": 35
+  },
+  "qlczIJijF0": {
+   "width": 337,
+   "height": 10
+  },
+  "_j5WKSBSFF": {
+   "width": 337,
+   "height": 173
+  },
+  "J0Hwv4ntUn": {
+   "width": 337,
+   "height": 36
+  },
+  "KxIpZIpeab": {
+   "width": 767,
+   "height": 424
+  },
+  "TAXQSpEiM8": {
+   "width": 729,
+   "height": 64
+  },
+  "_CF3HemfFk": {
+   "width": 729,
+   "height": 53
+  },
+  "bwlOG_AIcv": {
+   "width": 729,
+   "height": 30
+  },
+  "NubaYPEf79": {
+   "width": 729,
+   "height": 40
+  },
+  "mmyiXM91_O": {
+   "width": 729,
+   "height": 40
+  },
+  "NpW2kMeF1z": {
+   "width": 729,
+   "height": 40
+  },
+  "lYhIqiteBp": {
+   "width": 729,
+   "height": 40
+  },
+  "nCmra41UGt": {
+   "width": 729,
+   "height": 40
+  },
+  "qTCSRnCPAm": {
+   "width": 729,
+   "height": 40
+  },
+  "Ta9vAX5fvF": {
+   "width": 767,
+   "height": 488
+  },
+  "k0hZTWQJuV": {
+   "width": 729,
+   "height": 58
+  },
+  "SYFdlz26-M": {
+   "width": 729,
+   "height": 76
+  },
+  "UdyGcc5XdH": {
+   "width": 729,
+   "height": 76
+  },
+  "Czu5-voWLq": {
+   "width": 729,
+   "height": 76
+  },
+  "FNpD7NzovR": {
+   "width": 729,
+   "height": 76
+  },
+  "HARsedahyy": {
+   "width": 729,
+   "height": 54
+  },
+  "1iO_m_mKWr": {
+   "width": 375,
+   "height": 488
+  },
+  "D6FTzJZBJa": {
+   "width": 337,
+   "height": 58
+  },
+  "Uk-ty8a55k": {
+   "width": 337,
+   "height": 58
+  },
+  "1VtqTFl03C": {
+   "width": 337,
+   "height": 58
+  },
+  "YdxS0eBEVz": {
+   "width": 337,
+   "height": 58
+  },
+  "AA81CYEFWE": {
+   "width": 337,
+   "height": 58
+  },
+  "LQ8l35XQxJ": {
+   "width": 337,
+   "height": 58
+  },
+  "ynsT6n4ZTG": {
+   "width": 337,
+   "height": 58
+  },
+  "UGU352dc-o": {
+   "width": 337,
+   "height": 44
+  }
+ }
+}

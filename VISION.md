@@ -638,7 +638,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-35-SPEC.md`](docs/specs/PHASE-
 The same experiment on four product screens (a desktop editor, a store's product page, a dashboard and a phone app) found a reproducible generic look for each one, and framesmith landed in it too. A direction broke away in 7 of 8 runs, but three honest "no" answers from the review were ignored, because only marketing pages are gated. This phase applies the direction step to every canvas, and lets a project the user wants conventional say so in the user's words.
 
 - [x] Slice A — one gate for every canvas: `no-direction`, `default-look` and the review apply whatever the purpose; a conventional project, recorded with the user's words, satisfies them
-- [ ] Slice B — regions for app screens: the review's coverage check steps into a sidebar-and-main layout until it finds the panels, so an app screen is judged region by region
+- [x] Slice B — regions for app screens: the review's coverage check steps into a sidebar-and-main layout until it finds the panels, so an app screen is judged region by region
 - [ ] Slice C — agent surfaces across the phase, and an acceptance re-run of the four product briefs, framesmith only, with no instruction to roll a direction
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-36-SPEC.md`](docs/specs/PHASE-36-SPEC.md). Deliberately out of scope: new default looks for product screens (one brief each so far, and the desktop and dashboard ones are structural), a conventional project an agent picks by itself, and changes to the review's four questions._

@@ -65,7 +65,7 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
   const review = result.directionReview?.gates ? result.directionReview : undefined;
   const reviewOpen = review !== undefined && review.status !== 'passed';
   const ready = blocking === 0 && !fragile && !reviewOpen;
-  const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — citing for each passing first-screen, signature and world answer the node ids that show it (framesmith checks them against the rendered page: first-screen evidence in the first viewport, signature evidence rendered, world evidence in at least half of the sections), then record them with design_direction({ canvasId, review: [{ id, pass, note, evidence }] }) and re-run canvas_evaluate';
+  const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — citing for each passing first-screen, signature and world answer the node ids that show it (framesmith checks them against the rendered page: first-screen evidence in the first viewport, signature evidence rendered, world evidence in at least half of the regions: a page\'s sections, or an app screen\'s sidebar and panels), then record them with design_direction({ canvasId, review: [{ id, pass, note, evidence }] }) and re-run canvas_evaluate';
   const reviewNote = !review || review.status === 'passed'
     ? ''
     : review.status === 'missing'
