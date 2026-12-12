@@ -8,7 +8,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/unit/test-direction-review.ts
 
-import { createCanvas, setCanvasDirectionReview } from '../../src/scene-graph.js';
+import { createCanvas, addVariant, deleteCanvas, setCanvasDirectionReview } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, createProject } from '../../src/workspaces.js';
 import { writeDirection, validateReview, reviewChecklist, checkEvidence, REVIEW_IDS, type Candidate, type DirectionReviewRecord, type EvidenceRect } from '../../src/direction.js';
@@ -192,6 +192,36 @@ I("document", { type: "text", content: "system", fontFamily: "system-ui" })`);
   check('...and the directive says "this canvas", not "marketing page"', /this canvas has not passed its direction review/.test(pd.directive) && !/Optional on a product screen/.test(pd.directive));
   setCanvasDirectionReview(product.id, record(product));
   check('once passed, a product canvas is READY', buildEvaluateDirective(await evaluateCanvas(product, { mode: 'fast' })).ready === true);
+}
+
+// ---- State variants inherit their base's review (Phase 36 slice C) -----------
+{
+  const base = page('product');
+  const variant = addVariant(base.id, 'empty').canvas;
+  const vr = await evaluateCanvas(variant, { mode: 'fast' });
+  const vrr = vr.directionReview;
+  check('a state variant reports its base screen\'s review, naming the base', vrr?.gates === true && vrr.status === 'missing' && vrr.inheritedFrom?.canvasId === base.id, JSON.stringify(vrr?.gates ? vrr.inheritedFrom : vrr));
+  const vd = buildEvaluateDirective(vr);
+  check('...not ready while the base has no passed review, told to review the base', vd.ready === false && vd.directive.includes(`(${base.id}): review and record it on that canvas`), vd.directive.slice(0, 300));
+
+  setCanvasDirectionReview(base.id, record(base));
+  const after = await evaluateCanvas(variant, { mode: 'fast' });
+  check('once the base passes, the variant passes too, with no review of its own', after.directionReview?.status === 'passed' && variant.metadata?.directionReview === undefined && buildEvaluateDirective(after).ready === true, buildEvaluateDirective(after).directive.slice(0, 200));
+
+  parseAndExecute(variant.root, `I("document", { type: "text", content: "Add your first recording", fontSize: 16, color: "$text-primary" })`);
+  check('editing the variant does not stale it: the base\'s version is what was reviewed', (await evaluateCanvas(variant, { mode: 'fast' })).directionReview?.status === 'passed');
+
+  parseAndExecute(base.root, `I("document", { type: "text", content: "Changed", fontSize: 16, color: "$text-primary" })`);
+  check('editing the base stales the variant with it', (await evaluateCanvas(variant, { mode: 'fast' })).directionReview?.status === 'stale');
+
+  const drifted = addVariant(base.id, 'loading').canvas;
+  drifted.variables.typography = { ...drifted.variables.typography, display: { ...drifted.variables.typography!['display'], fontFamily: 'Fraunces' } };
+  const stray = await evaluateCanvas(drifted, { mode: 'fast' });
+  check('the face check still runs on the variant itself: a stray face there is a warning', stray.issues.some((i) => i.category === 'consistency' && i.severity === 'warning' && /"Fraunces"/.test(i.message)));
+
+  deleteCanvas(base.id);
+  const orphan = await evaluateCanvas(variant, { mode: 'fast' });
+  check('a variant whose base is gone stands alone: its own (missing) review', orphan.directionReview?.gates === true && orphan.directionReview.inheritedFrom === undefined && orphan.directionReview.status === 'missing');
 }
 
 console.log(allPass ? '\nall passed' : '\nFAILED');

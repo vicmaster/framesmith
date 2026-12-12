@@ -115,6 +115,14 @@ try {
   const failedReview = json(await call('design_direction', { canvasId, review: all.map((a) => a.id === 'signature' ? { id: a.id, pass: false, note: 'the board is too small' } : a) }));
   check('a failing review is recorded as failed, naming it', failedReview.status === 'failed' && failedReview.failed?.[0]?.id === 'signature');
 
+  // Phase 36 slice C — a state variant inherits its base's review, so recording one on it is refused.
+  const variant = json(await call('canvas_add_variant', { canvasId, state: 'empty' }));
+  const variantId = variant.canvasId ?? variant.canvas?.id ?? variant.id;
+  const onVariant = await call('design_direction', { canvasId: variantId, review: all });
+  check('a review recorded on a state variant is refused, pointing at the base', onVariant.isError === true && text(onVariant).includes(canvasId) && /inherits its base screen's review/.test(text(onVariant)), text(onVariant).slice(0, 200));
+  const variantEv = json(await call('canvas_evaluate', { canvasId: variantId, mode: 'fast' }));
+  check('...and canvas_evaluate on the variant names the base it inherits from', variantEv.directionReview?.inheritedFrom?.canvasId === canvasId, JSON.stringify(variantEv.directionReview ?? null).slice(0, 200));
+
   const cleared = json(await call('design_direction', { projectId, clear: true }));
   check('clear removes the record', cleared.direction === null && json(await call('design_direction', { projectId })).direction === null);
 

@@ -547,6 +547,8 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`the conventional record documented in ${label}`, /conventional: \{ reason/.test(src) || src.includes('`conventional` | `{ reason }`'));
     expect(`the conventional record needs the user's own words in ${label}`, /conventional[^\n]*own words|own words[^\n]*conventional/i.test(src));
     expect(`the "conventional" review status named in ${label}`, src.includes('status: "conventional"'));
+    // Slice C — a state variant inherits its base screen's review.
+    expect(`inherited variant reviews documented in ${label}`, src.includes('inheritedFrom') && /variant[^\n]*inherits its base/.test(src));
     // Slice B — the world check counts regions, and no surface still describes the old section rule.
     expect(`the review's regions documented in ${label}`, /half of the (page's )?(\*\*)?regions/.test(src) && src.includes('120px tall and wide'));
     expect(`${label} no longer describes world coverage as root children at least 120px tall`, !/half of the page's sections \(the root's direct children/.test(src));

@@ -1,5 +1,6 @@
 import { getDirection, matchDefaultLook, reviewChecklist, reviewStatus, type ReviewId, type ReviewStatus } from './direction.js';
 import { canvasVersionHash } from './version.js';
+import { ensureFresh, getCanvas } from './scene-graph.js';
 import { collectReferencedFamilies, SYSTEM_FAMILIES } from './fonts.js';
 import { classifyFamily, firstFamily } from './font-class.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
@@ -141,6 +142,8 @@ export interface EvaluationResult {
     failed?: { id: ReviewId; note?: string }[];
     /** What the check of the cited evidence found (a review fails on these too). */
     evidenceProblems?: string[];
+    /** A state variant's review is its base screen's: this names the base. */
+    inheritedFrom?: { canvasId: string; name: string };
   } | {
     /** Phase 36: the user declared the project conventional; nothing to review. */
     status: 'conventional';
@@ -2107,10 +2110,17 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
   if (conventional) return { report: { status: 'conventional', gates: false, reason: conventional.conventional.reason, recordedAt: conventional.at }, issues: [] };
   if (!direction) return { issues: [] };
   const chosen = direction.candidates[direction.chosen];
-  const record = canvas.metadata?.directionReview;
-  const status = reviewStatus(record, canvasVersionHash(canvas), direction.seed, direction.chosen);
+  // A state variant (empty, loading, error) is a version of its base screen,
+  // not a design of its own: its review is the base's, for the base's current
+  // version. An empty state cannot show a signature drawn from data. The tells
+  // and the face check below still run on the variant itself.
+  const base = reviewBase(canvas);
+  const reviewed = base ?? canvas;
+  const record = reviewed.metadata?.directionReview;
+  const status = reviewStatus(record, canvasVersionHash(reviewed), direction.seed, direction.chosen);
   const report: EvaluationResult['directionReview'] = {
     status, gates: true,
+    ...(base ? { inheritedFrom: { canvasId: base.id, name: base.name } } : {}),
     direction: { seed: direction.seed, chosen: direction.chosen, name: chosen.name },
     checklist: reviewChecklist(chosen),
     ...(record ? { recordedAt: record.at } : {}),
@@ -2132,6 +2142,16 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
     });
   }
   return { report, issues };
+}
+
+/** The base screen whose review a state variant inherits, while the base
+ * exists and sits in the same project; undefined for any other canvas. */
+function reviewBase(canvas: Canvas): Canvas | undefined {
+  const of = canvas.metadata?.variant?.of;
+  if (!of || of === canvas.id) return undefined;
+  ensureFresh(of);
+  const base = getCanvas(of);
+  return base && base.projectId === canvas.projectId ? base : undefined;
 }
 
 function directionTells(canvas: Canvas, root: SceneNode, tokens: DesignVariables): EvaluationIssue[] {
