@@ -127,8 +127,9 @@ export interface EvaluationResult {
    * Phase 35 slice D — present when the canvas's project has a design
    * direction: the four questions the build is reviewed against (answered
    * from a screenshot and recorded with design_direction { canvasId, review }),
-   * where the recorded review stands for this version, and whether it gates
-   * presenting (a marketing canvas) or is advisory (a product canvas).
+   * where the recorded review stands for this version; it gates presenting on
+   * every canvas (Phase 36), or reads "conventional" when the user declared the
+   * project so.
    */
   directionReview?: {
     status: ReviewStatus;

@@ -1,6 +1,7 @@
 // Phase 35 slice A: the direction record.
 //
-// On a marketing page the agent writes several candidate directions, each
+// Before building any screen (Phase 36: every screen, not only marketing
+// pages) the agent writes several candidate directions, each
 // built around one object or material from the product's world, and framesmith
 // picks one by seed, so the model's favourite look does not win by default. The
 // record lives per project in its own `directions.json` (beside workspace.json
