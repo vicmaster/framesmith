@@ -533,7 +533,22 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`every review status named in ${label}`, statuses.length === 0, statuses.join(', '));
   }
   const instructions = indexSrc.slice(indexSrc.indexOf('const INSTRUCTIONS'), indexSrc.indexOf('const WORKFLOW_CHEATSHEET'));
-  expect('INSTRUCTIONS send a marketing page through design_direction', /marketing[^.]*design_direction|design_direction[^.]*marketing/i.test(instructions));
+  // Phase 36 — every project goes through design_direction, not only marketing pages.
+  expect('INSTRUCTIONS send every new project through design_direction', /Every new project starts from a design direction/.test(instructions) && instructions.includes('design_direction'));
+  expect('INSTRUCTIONS no longer exempt product screens', !/Product screens \(dashboards, settings, forms\) skip/.test(instructions));
+}
+
+// ── Phase 36 slice A: one gate for every canvas ─────────────────────────────
+// The conventional record (its parameter, its review status) reaches every
+// surface, the surfaces say it needs the user's own words, and none still
+// says the direction gate is for marketing canvases only.
+{
+  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+    expect(`the conventional record documented in ${label}`, /conventional: \{ reason/.test(src) || src.includes('`conventional` | `{ reason }`'));
+    expect(`the conventional record needs the user's own words in ${label}`, /conventional[^\n]*own words|own words[^\n]*conventional/i.test(src));
+    expect(`the "conventional" review status named in ${label}`, src.includes('status: "conventional"'));
+    expect(`${label} no longer limits the direction tells to marketing canvases`, !/both only on a canvas whose `provenance\.purpose` is|on a product canvas it is advice|on a product screen the review is advice|Neither fires on a product canvas/.test(src));
+  }
 }
 
 let allPass = true;

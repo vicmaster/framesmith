@@ -2,10 +2,11 @@ import '../env.js';
 // Phase 35 slice C — the default look is a tell. The face table classes
 // every face the generator ships and never guesses; the warm-paper look
 // matches the two experiment pages that landed in it and neither that didn't;
-// default-look and no-direction fire on marketing canvases only (blocking),
-// a product canvas gets one score-neutral advisory; a pin from the user
-// silences default-look; and a roll may hold at most one unpinned candidate in
-// a default look (the FR-A2 check that needed this table).
+// default-look and no-direction fire on every canvas, whatever its purpose
+// (Phase 36, blocking); a pin from the user silences default-look, and a
+// project the user declared conventional gets neither; and a roll may hold at
+// most one unpinned candidate in a default look (the FR-A2 check that needed
+// this table).
 //
 // Usage: npx tsx test/unit/test-default-look.ts
 
@@ -108,11 +109,12 @@ const evaluate = (canvas: Canvas) => evaluateCanvas(canvas, { mode: 'fast' });
   check('...each suggestion points to design_direction', look[0]?.suggestion?.includes('design_direction') === true && tells(r.issues, 'no-direction')[0]?.suggestion?.includes('design_direction') === true);
 
   const product = await evaluate(page(bare.id, 'product'));
-  check('a product canvas in the same look gets neither tell', tells(product.issues, 'default-look').length === 0 && tells(product.issues, 'no-direction').length === 0);
-  const advisory = product.issues.filter((i) => i.category === 'structure' && /no design direction/.test(i.message));
-  check('...only one structure info advisory', advisory.length === 1 && advisory[0].severity === 'info');
+  check('a product canvas in the same look gets both tells (Phase 36)', tells(product.issues, 'default-look').length === 1 && tells(product.issues, 'no-direction').length === 1);
+  check('...and is not ready', buildEvaluateDirective(product).ready === false);
+  check('...with no score-neutral advisory left over', !product.issues.some((i) => i.category === 'structure' && /no design direction/.test(i.message)));
+  check('...and no-direction offers the conventional record for the user\'s word', /conventional: \{ reason/.test(tells(product.issues, 'no-direction')[0]?.suggestion ?? ''));
   const unstamped = await evaluate(page(bare.id));
-  check('a canvas with no purpose reads as product', tells(unstamped.issues, 'default-look').length === 0 && tells(unstamped.issues, 'no-direction').length === 0);
+  check('a canvas with no purpose is gated too', tells(unstamped.issues, 'default-look').length === 1 && tells(unstamped.issues, 'no-direction').length === 1);
 
   const unknownFace = warmSystem();
   unknownFace.typography = { ...unknownFace.typography, display: { ...unknownFace.typography!['display'], fontFamily: 'Kiln Display' } };
@@ -129,7 +131,8 @@ const evaluate = (canvas: Canvas) => evaluateCanvas(canvas, { mode: 'fast' });
   check('with a direction there is no no-direction', tells(r.issues, 'no-direction').length === 0);
   check('...but a page still built in warm-paper gets default-look, naming the direction', tells(r.issues, 'default-look').length === 1 && /"D0"/.test(tells(r.issues, 'default-look')[0].suggestion ?? ''));
   const product = await evaluate(page(directed.id, 'product'));
-  check('a product canvas with a direction gets no advisory', !product.issues.some((i) => /no design direction/.test(i.message)));
+  check('a product canvas with a direction has no no-direction', tells(product.issues, 'no-direction').length === 0);
+  check('...and a warm-paper one gets default-look like a marketing page', tells(product.issues, 'default-look').length === 1);
 
   candidates[0] = { ...candidates[0], pinned: { look: 'warm-paper', reason: '"I want it to feel like our paper bags"' } };
   writeDirection(directed.id, { candidates, seed: '0000000000000000', chosen: 0, chosenBy: 'seed', at: new Date().toISOString() });

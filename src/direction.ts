@@ -112,6 +112,21 @@ export interface Direction {
   at: string;
 }
 
+/** Phase 36: a project the user wants to look conventional, recorded with
+ * their words. It stands in for a direction: no roll, no review, no
+ * default-look tell. Only the user's own words make one. */
+export interface Conventional {
+  conventional: { reason: string };
+  at: string;
+}
+
+/** What directions.json holds per project. */
+export type DirectionEntry = Direction | Conventional;
+
+export function isConventional(entry: DirectionEntry): entry is Conventional {
+  return 'conventional' in entry && !!entry.conventional;
+}
+
 const HEX = /^#[0-9a-f]{6}$/i;
 const SEED = /^[0-9a-f]{16}$/i;
 const TEXT_FIELDS = ['name', 'world', 'thesis', 'refuses', 'signature', 'firstScreen'] as const;
@@ -202,25 +217,30 @@ export function directionsPath(): string {
 
 /** The file's entries keyed by project id, or why they cannot be read. A
  * missing file is no directions. */
-export function readDirections(path = directionsPath()): { entries: Record<string, Direction>; problem?: string } {
+export function readDirections(path = directionsPath()): { entries: Record<string, DirectionEntry>; problem?: string } {
   if (!existsSync(path)) return { entries: {} };
   try {
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf-8'));
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('it does not hold a JSON object');
-    return { entries: parsed as Record<string, Direction> };
+    return { entries: parsed as Record<string, DirectionEntry> };
   } catch (err) {
     return { entries: {}, problem: `${path} cannot be read (${(err as Error).message}). Fix or remove it; framesmith will not overwrite it.` };
   }
 }
 
-export function getDirection(projectId: string): { direction?: Direction; problem?: string } {
+/** The project's rolled direction, or its conventional record, or why the
+ * file cannot be read. */
+export function getDirection(projectId: string): { direction?: Direction; conventional?: Conventional; problem?: string } {
   const { entries, problem } = readDirections();
-  return problem ? { problem } : { direction: entries[projectId] };
+  if (problem) return { problem };
+  const entry = entries[projectId];
+  if (!entry) return {};
+  return isConventional(entry) ? { conventional: entry } : { direction: entry };
 }
 
 /** Store (or, with null, remove) a project's direction. Throws instead of
  * overwriting a file it cannot read. */
-export function writeDirection(projectId: string, direction: Direction | null, path = directionsPath()): void {
+export function writeDirection(projectId: string, direction: DirectionEntry | null, path = directionsPath()): void {
   const { entries, problem } = readDirections(path);
   if (problem) throw new Error(problem);
   if (direction) entries[projectId] = direction;

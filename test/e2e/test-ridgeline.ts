@@ -94,6 +94,11 @@ try {
   const c = await tool('canvas_create', { name: 'Ridgeline — Today', type: 'mobile' });
   const id = c.canvasId as string;
   check('canvas_create declares a 390×844 mobile canvas', c.type === 'mobile' && c.width === 390 && c.height === 844, JSON.stringify({ type: c.type, width: c.width, height: c.height }));
+  // Phase 36: this journey builds a look the brief spells out (one seed, the
+  // soft personality), the conventional path, so the project records it as the
+  // user would ask for it.
+  const conv = await tool('design_direction', { projectId: c.projectId, conventional: { reason: '"use our green #277350 with the soft personality"' } });
+  check('design_direction records the project as conventional', conv.conventional?.reason !== undefined, JSON.stringify(conv).slice(0, 200));
 
   const ds = await tool('generate_design_system', { canvasId: id, seed: '#277350', personality: 'soft' });
   check('generate_design_system pivots on the phone body size', ds.baseSizeSource === 'mobile', `${ds.baseSize}px from ${ds.baseSizeSource}`);
