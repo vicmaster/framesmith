@@ -1,0 +1,1597 @@
+{
+ "source": "mobile/fsd-1",
+ "size": {
+  "width": 390,
+  "height": 844
+ },
+ "root": {
+  "id": "DoAYplsdRs",
+  "name": "Document",
+  "type": "document",
+  "fill": "$bg-primary",
+  "children": [
+   {
+    "id": "A0Xx8HEzlQ",
+    "type": "status-bar"
+   },
+   {
+    "id": "B4SdTFHi1l",
+    "name": "Header",
+    "type": "frame",
+    "children": [
+     {
+      "id": "i-mBqwadMh",
+      "name": "Titles",
+      "type": "frame"
+     },
+     {
+      "id": "oqa_9Rzxg3",
+      "name": "Past trips",
+      "type": "button"
+     }
+    ]
+   },
+   {
+    "id": "LC19xfQ4hF",
+    "name": "Household",
+    "type": "frame",
+    "children": [
+     {
+      "id": "FHTGC-H1Jw",
+      "name": "Chip Ana",
+      "type": "frame",
+      "fill": "$bg-surface",
+      "stroke": "$border",
+      "strokeWidth": 1,
+      "children": [
+       {
+        "id": "z0JpZjDlS7",
+        "name": "Av",
+        "type": "frame",
+        "fill": "$bg-primary"
+       }
+      ]
+     },
+     {
+      "id": "23gDqyP2s-",
+      "name": "Chip Leo",
+      "type": "frame",
+      "fill": "$bg-surface",
+      "stroke": "$border-strong",
+      "strokeWidth": 1,
+      "children": [
+       {
+        "id": "pahLW4PNVv",
+        "name": "Av",
+        "type": "frame",
+        "fill": "$accent"
+       }
+      ]
+     },
+     {
+      "id": "TFnj3LLT7R",
+      "name": "Chip Mateo",
+      "type": "frame",
+      "fill": "$bg-surface",
+      "stroke": "$border",
+      "strokeWidth": 1,
+      "children": [
+       {
+        "id": "TpV0OxHA9k",
+        "name": "Av",
+        "type": "frame",
+        "fill": "$bg-primary"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "wr7LXrL8Ol",
+    "name": "Receipt",
+    "type": "frame",
+    "children": [
+     {
+      "id": "bDRA34hCQ6",
+      "name": "Torn edge",
+      "type": "path",
+      "fill": "$bg-surface",
+      "stroke": "$border",
+      "strokeWidth": 1
+     },
+     {
+      "id": "esuXB_py4h",
+      "name": "Paper",
+      "type": "frame",
+      "fill": "$bg-surface",
+      "shadows": [
+       {}
+      ],
+      "children": [
+       {
+        "id": "YilCLQtnRt",
+        "name": "Tally",
+        "type": "frame",
+        "children": [
+         {
+          "id": "xno_f6JQGs",
+          "name": "Receipt head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "JHKEc2rGGS",
+            "name": "Trip line",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "i7VkajCz9c",
+          "name": "Items line",
+          "type": "frame",
+          "children": [
+           {
+            "id": "y2JsUyZRM4",
+            "name": "Leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "A3L1z9N4HV",
+          "name": "Left line",
+          "type": "frame",
+          "children": [
+           {
+            "id": "yEB_nxjuyl",
+            "name": "Leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "d44m0XNZI1",
+          "name": "Picked line",
+          "type": "frame",
+          "children": [
+           {
+            "id": "8n8kcmE2ju",
+            "name": "Leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "C38h-qxpJL",
+          "name": "Ticks",
+          "type": "frame",
+          "children": [
+           {
+            "id": "nSJIclnzxs",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "sKFDMZMHQE",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "aPXB_MJkxZ",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "EMnOxskoiH",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "P3txEokQdY",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "d34ZzR6vd8",
+            "type": "frame",
+            "fill": "$accent"
+           },
+           {
+            "id": "iNsS5rTJie",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "HdcWPeGpKA",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "GPBpwWlyRl",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "0jYaigbieZ",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "ALaEBa01Xz",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "hDeqySMlLB",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "CYk3hILUL8",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "QTsQCRV-TO",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "utICXX5M6w",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "pJOCXh2OGn",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "F0NfTRn4O9",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "ekCroZ-XFL",
+            "type": "frame",
+            "fill": "$neutral-200"
+           },
+           {
+            "id": "K0r0-XJs9X",
+            "type": "frame",
+            "fill": "$neutral-200"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "l31EB5KttM",
+        "name": "Aisle Produce",
+        "type": "frame",
+        "children": [
+         {
+          "id": "-Nl5KbUhS3",
+          "name": "Aisle 01 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "wEypSib2c_",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "XP4GaJc_9v",
+          "name": "Row Limes",
+          "type": "frame",
+          "children": [
+           {
+            "id": "8SHAAVKSn6",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "7EcGRoVrNi",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "FKkFn_pjXF",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "_fqjTXH5MA",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "dT32RXIVL2",
+          "name": "Row Cilantro",
+          "type": "frame",
+          "children": [
+           {
+            "id": "QjFOef7USv",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "yGF9yY2O8U",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "ZPVqrhmdha",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "UneOrlScRA",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "xzB_qeZSda",
+          "name": "Row Bananas",
+          "type": "frame",
+          "children": [
+           {
+            "id": "IW_bs23RxG",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "P5C0v6FMqX",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "JSvTwUsjbE",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "CV6NKYDgcB",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "16Qfn7AeQ8",
+          "name": "Row Avocados",
+          "type": "frame",
+          "children": [
+           {
+            "id": "fYy1xghVG2",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "oCAeSAj7ZX",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "3BybznU418",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "hb-zggRQbD",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "oC5iL8zfMS",
+          "name": "Row Baby spinach",
+          "type": "frame",
+          "children": [
+           {
+            "id": "t9V8OVgZqM",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "LS87-jqG-O",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "2vY-CK3jxi",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "G2sF7vbLTR",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "sHovct-gd5",
+        "name": "Aisle Bakery",
+        "type": "frame",
+        "children": [
+         {
+          "id": "QIP-ZNJVzw",
+          "name": "Aisle 02 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "ntxZlX_a5H",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "3HFQVKVip9",
+          "name": "Row Corn tortillas",
+          "type": "frame",
+          "children": [
+           {
+            "id": "HpNx6zklZ-",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "esJGK3u5t4",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "0fYqw7-33J",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "-a8WR9ACMY",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "zQsGkQGcb_",
+          "name": "Row Sourdough loaf",
+          "type": "frame",
+          "children": [
+           {
+            "id": "FAyt5IOI8f",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "HBn0iNTsok",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "Icg_23LyZZ",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "Upx4guu9rW",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "F6tAHlWqnP",
+        "name": "Aisle Dairy & eggs",
+        "type": "frame",
+        "children": [
+         {
+          "id": "WMIvaiIw7k",
+          "name": "Aisle 05 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "yawHiLhf1M",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "RVfuwmNhRI",
+          "name": "Row Eggs",
+          "type": "frame",
+          "children": [
+           {
+            "id": "rLfzqqmxL3",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "hbThC16sBt",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "KCzmoOknhP",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "QxcQVqDsHP",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "EgNwou5VtD",
+          "name": "Row Greek yogurt",
+          "type": "frame",
+          "children": [
+           {
+            "id": "oVpaZUbAfr",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "1wTD5ruj3L",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "toFGZEz_gR",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "-nMnw1c7_R",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "pJNjRx0ZKr",
+          "name": "Row Oat milk",
+          "type": "frame",
+          "children": [
+           {
+            "id": "0U7vtVx--E",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "di_DhYVsAu",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "72U7GN0Gzq",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "-L6u-UzuxJ",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "X8VIreQmK7",
+          "name": "Row Sharp cheddar",
+          "type": "frame",
+          "children": [
+           {
+            "id": "NKdmGXesLB",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "ArkquLTUhh",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "TO_3kfGdbf",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "80WVOANGOk",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "RZ2CaAG9CK",
+        "name": "Aisle Pantry",
+        "type": "frame",
+        "children": [
+         {
+          "id": "zKBVsQN0om",
+          "name": "Aisle 07 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "IJevC9Iwob",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "-J4lBxjreb",
+          "name": "Row Peanut butter",
+          "type": "frame",
+          "children": [
+           {
+            "id": "tJ90em-XwZ",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "_mPswDAkFG",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "pC0UwKB8Ic",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "UoLAupQCK-",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "05iboqRwlE",
+          "name": "Row Black beans",
+          "type": "frame",
+          "children": [
+           {
+            "id": "A81gLaG6mV",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "pH5wOTq6s2",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "uOjwgm6oDU",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "z1utCm5xyg",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "9_q7ZMm39Z",
+          "name": "Row Jasmine rice",
+          "type": "frame",
+          "children": [
+           {
+            "id": "IjWTNIpqP-",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "qhj7a6RCJn",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "diSEYa---t",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "kSzan1wpZV",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "Cq1PSiY3eQ",
+        "name": "Aisle Frozen",
+        "type": "frame",
+        "children": [
+         {
+          "id": "XfjU4PhoG_",
+          "name": "Aisle 09 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "tHN3LR6qw7",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "nvyPHdEvAU",
+          "name": "Row Frozen pizza",
+          "type": "frame",
+          "children": [
+           {
+            "id": "6WIVMCqBid",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "FBGjDqgTQh",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "ab1xLmHv4R",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "qsuJ99V13u",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "PbkTHVOveS",
+          "name": "Row Mixed berries",
+          "type": "frame",
+          "children": [
+           {
+            "id": "vs0B6VsgMw",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "_yw1xtc2NT",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "3iwJvYP7me",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "LrVR4fR3V8",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "Byneq06A0Z",
+        "name": "Aisle Household",
+        "type": "frame",
+        "children": [
+         {
+          "id": "Trp3zoSEm3",
+          "name": "Aisle 12 head",
+          "type": "frame",
+          "children": [
+           {
+            "id": "bijO4QIsn6",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "SaRK8GuxEM",
+          "name": "Row Dish soap",
+          "type": "frame",
+          "children": [
+           {
+            "id": "QP32wX_qC5",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "ME8lu09XYw",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "LrlsbeJ27b",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "HJTGCd5MFI",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "mROwAAH65F",
+          "name": "Row Paper towels",
+          "type": "frame",
+          "children": [
+           {
+            "id": "0pmYObNyu7",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "JR4Uva9abp",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "x5YeIyDEsL",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "gN94OTpMqe",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "WfXq40TcX6",
+          "name": "Row Toothpaste",
+          "type": "frame",
+          "children": [
+           {
+            "id": "oRgZr25YCZ",
+            "name": "Tick target",
+            "type": "frame"
+           },
+           {
+            "id": "TlpKlexXGw",
+            "name": "Name",
+            "type": "frame"
+           },
+           {
+            "id": "-GrKX29hcb",
+            "name": "Leader",
+            "type": "frame"
+           },
+           {
+            "id": "aJkJ5fFJl-",
+            "name": "Right",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "YSpOiUCMCN",
+        "name": "Bar spacer",
+        "type": "frame"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "X7Euyfkwib",
+    "name": "Quick add",
+    "type": "frame",
+    "fill": "$bg-primary",
+    "children": [
+     {
+      "id": "2PjP8AqO5K",
+      "name": "Add row",
+      "type": "frame",
+      "children": [
+       {
+        "id": "TXvUMeuxZP",
+        "name": "Add field",
+        "type": "text-input"
+       },
+       {
+        "id": "P8gK-6aHS7",
+        "name": "Add button",
+        "type": "button"
+       }
+      ]
+     },
+     {
+      "id": "X1P7GERkJG",
+      "name": "Home spacer",
+      "type": "frame"
+     }
+    ]
+   },
+   {
+    "id": "EBZ3RW8MuT",
+    "type": "home-indicator"
+   }
+  ]
+ },
+ "rects": {
+  "DoAYplsdRs": {
+   "width": 390,
+   "height": 1771
+  },
+  "A0Xx8HEzlQ": {
+   "width": 390,
+   "height": 47
+  },
+  "B4SdTFHi1l": {
+   "width": 358,
+   "height": 51
+  },
+  "i-mBqwadMh": {
+   "width": 302,
+   "height": 51
+  },
+  "oqa_9Rzxg3": {
+   "width": 44,
+   "height": 44
+  },
+  "LC19xfQ4hF": {
+   "width": 358,
+   "height": 38
+  },
+  "FHTGC-H1Jw": {
+   "width": 79,
+   "height": 38
+  },
+  "z0JpZjDlS7": {
+   "width": 28,
+   "height": 28
+  },
+  "23gDqyP2s-": {
+   "width": 113,
+   "height": 38
+  },
+  "pahLW4PNVv": {
+   "width": 28,
+   "height": 28
+  },
+  "TFnj3LLT7R": {
+   "width": 94,
+   "height": 38
+  },
+  "TpV0OxHA9k": {
+   "width": 28,
+   "height": 28
+  },
+  "wr7LXrL8Ol": {
+   "width": 358,
+   "height": 1561
+  },
+  "bDRA34hCQ6": {
+   "width": 358,
+   "height": 6
+  },
+  "esuXB_py4h": {
+   "width": 358,
+   "height": 1555
+  },
+  "YilCLQtnRt": {
+   "width": 324,
+   "height": 228
+  },
+  "xno_f6JQGs": {
+   "width": 324,
+   "height": 59
+  },
+  "JHKEc2rGGS": {
+   "width": 163,
+   "height": 21
+  },
+  "i7VkajCz9c": {
+   "width": 324,
+   "height": 21
+  },
+  "y2JsUyZRM4": {
+   "width": 195,
+   "height": 2
+  },
+  "A3L1z9N4HV": {
+   "width": 324,
+   "height": 21
+  },
+  "yEB_nxjuyl": {
+   "width": 204,
+   "height": 2
+  },
+  "d44m0XNZI1": {
+   "width": 324,
+   "height": 40
+  },
+  "8n8kcmE2ju": {
+   "width": 199,
+   "height": 2
+  },
+  "C38h-qxpJL": {
+   "width": 324,
+   "height": 10
+  },
+  "nSJIclnzxs": {
+   "width": 15,
+   "height": 10
+  },
+  "sKFDMZMHQE": {
+   "width": 15,
+   "height": 10
+  },
+  "aPXB_MJkxZ": {
+   "width": 15,
+   "height": 10
+  },
+  "EMnOxskoiH": {
+   "width": 15,
+   "height": 10
+  },
+  "P3txEokQdY": {
+   "width": 15,
+   "height": 10
+  },
+  "d34ZzR6vd8": {
+   "width": 15,
+   "height": 10
+  },
+  "iNsS5rTJie": {
+   "width": 15,
+   "height": 10
+  },
+  "HdcWPeGpKA": {
+   "width": 15,
+   "height": 10
+  },
+  "GPBpwWlyRl": {
+   "width": 15,
+   "height": 10
+  },
+  "0jYaigbieZ": {
+   "width": 15,
+   "height": 10
+  },
+  "ALaEBa01Xz": {
+   "width": 15,
+   "height": 10
+  },
+  "hDeqySMlLB": {
+   "width": 15,
+   "height": 10
+  },
+  "CYk3hILUL8": {
+   "width": 15,
+   "height": 10
+  },
+  "QTsQCRV-TO": {
+   "width": 15,
+   "height": 10
+  },
+  "utICXX5M6w": {
+   "width": 15,
+   "height": 10
+  },
+  "pJOCXh2OGn": {
+   "width": 15,
+   "height": 10
+  },
+  "F0NfTRn4O9": {
+   "width": 15,
+   "height": 10
+  },
+  "ekCroZ-XFL": {
+   "width": 15,
+   "height": 10
+  },
+  "K0r0-XJs9X": {
+   "width": 15,
+   "height": 10
+  },
+  "l31EB5KttM": {
+   "width": 324,
+   "height": 295
+  },
+  "-Nl5KbUhS3": {
+   "width": 324,
+   "height": 47
+  },
+  "wEypSib2c_": {
+   "width": 141,
+   "height": 1
+  },
+  "XP4GaJc_9v": {
+   "width": 324,
+   "height": 48
+  },
+  "8SHAAVKSn6": {
+   "width": 44,
+   "height": 48
+  },
+  "7EcGRoVrNi": {
+   "width": 73,
+   "height": 26
+  },
+  "FKkFn_pjXF": {
+   "width": 171,
+   "height": 2
+  },
+  "_fqjTXH5MA": {
+   "width": 35,
+   "height": 21
+  },
+  "dT32RXIVL2": {
+   "width": 324,
+   "height": 48
+  },
+  "QjFOef7USv": {
+   "width": 44,
+   "height": 48
+  },
+  "yGF9yY2O8U": {
+   "width": 116,
+   "height": 26
+  },
+  "ZPVqrhmdha": {
+   "width": 125,
+   "height": 2
+  },
+  "UneOrlScRA": {
+   "width": 38,
+   "height": 21
+  },
+  "xzB_qeZSda": {
+   "width": 324,
+   "height": 48
+  },
+  "IW_bs23RxG": {
+   "width": 44,
+   "height": 48
+  },
+  "P5C0v6FMqX": {
+   "width": 66,
+   "height": 26
+  },
+  "JSvTwUsjbE": {
+   "width": 176,
+   "height": 2
+  },
+  "CV6NKYDgcB": {
+   "width": 38,
+   "height": 21
+  },
+  "16Qfn7AeQ8": {
+   "width": 324,
+   "height": 48
+  },
+  "fYy1xghVG2": {
+   "width": 44,
+   "height": 48
+  },
+  "oCAeSAj7ZX": {
+   "width": 98,
+   "height": 26
+  },
+  "3BybznU418": {
+   "width": 126,
+   "height": 2
+  },
+  "hb-zggRQbD": {
+   "width": 56,
+   "height": 21
+  },
+  "oC5iL8zfMS": {
+   "width": 324,
+   "height": 48
+  },
+  "t9V8OVgZqM": {
+   "width": 44,
+   "height": 48
+  },
+  "LS87-jqG-O": {
+   "width": 100,
+   "height": 26
+  },
+  "2vY-CK3jxi": {
+   "width": 142,
+   "height": 2
+  },
+  "G2sF7vbLTR": {
+   "width": 38,
+   "height": 21
+  },
+  "sHovct-gd5": {
+   "width": 324,
+   "height": 151
+  },
+  "QIP-ZNJVzw": {
+   "width": 324,
+   "height": 47
+  },
+  "ntxZlX_a5H": {
+   "width": 153,
+   "height": 1
+  },
+  "3HFQVKVip9": {
+   "width": 324,
+   "height": 48
+  },
+  "HpNx6zklZ-": {
+   "width": 44,
+   "height": 48
+  },
+  "esJGK3u5t4": {
+   "width": 98,
+   "height": 26
+  },
+  "0fYqw7-33J": {
+   "width": 143,
+   "height": 2
+  },
+  "-a8WR9ACMY": {
+   "width": 38,
+   "height": 21
+  },
+  "zQsGkQGcb_": {
+   "width": 324,
+   "height": 48
+  },
+  "FAyt5IOI8f": {
+   "width": 44,
+   "height": 48
+  },
+  "HBn0iNTsok": {
+   "width": 113,
+   "height": 26
+  },
+  "Icg_23LyZZ": {
+   "width": 131,
+   "height": 2
+  },
+  "Upx4guu9rW": {
+   "width": 35,
+   "height": 21
+  },
+  "F6tAHlWqnP": {
+   "width": 324,
+   "height": 247
+  },
+  "WMIvaiIw7k": {
+   "width": 324,
+   "height": 47
+  },
+  "yawHiLhf1M": {
+   "width": 101,
+   "height": 1
+  },
+  "RVfuwmNhRI": {
+   "width": 324,
+   "height": 48
+  },
+  "rLfzqqmxL3": {
+   "width": 44,
+   "height": 48
+  },
+  "hbThC16sBt": {
+   "width": 94,
+   "height": 26
+  },
+  "KCzmoOknhP": {
+   "width": 148,
+   "height": 2
+  },
+  "QxcQVqDsHP": {
+   "width": 38,
+   "height": 21
+  },
+  "EgNwou5VtD": {
+   "width": 324,
+   "height": 48
+  },
+  "oVpaZUbAfr": {
+   "width": 44,
+   "height": 48
+  },
+  "1wTD5ruj3L": {
+   "width": 137,
+   "height": 26
+  },
+  "toFGZEz_gR": {
+   "width": 87,
+   "height": 2
+  },
+  "-nMnw1c7_R": {
+   "width": 56,
+   "height": 21
+  },
+  "pJNjRx0ZKr": {
+   "width": 324,
+   "height": 48
+  },
+  "0U7vtVx--E": {
+   "width": 44,
+   "height": 48
+  },
+  "di_DhYVsAu": {
+   "width": 91,
+   "height": 26
+  },
+  "72U7GN0Gzq": {
+   "width": 151,
+   "height": 2
+  },
+  "-L6u-UzuxJ": {
+   "width": 38,
+   "height": 21
+  },
+  "X8VIreQmK7": {
+   "width": 324,
+   "height": 48
+  },
+  "NKdmGXesLB": {
+   "width": 44,
+   "height": 48
+  },
+  "ArkquLTUhh": {
+   "width": 106,
+   "height": 26
+  },
+  "TO_3kfGdbf": {
+   "width": 118,
+   "height": 2
+  },
+  "80WVOANGOk": {
+   "width": 56,
+   "height": 21
+  },
+  "RZ2CaAG9CK": {
+   "width": 324,
+   "height": 199
+  },
+  "zKBVsQN0om": {
+   "width": 324,
+   "height": 47
+  },
+  "IJevC9Iwob": {
+   "width": 156,
+   "height": 1
+  },
+  "-J4lBxjreb": {
+   "width": 324,
+   "height": 48
+  },
+  "tJ90em-XwZ": {
+   "width": 44,
+   "height": 48
+  },
+  "_mPswDAkFG": {
+   "width": 98,
+   "height": 26
+  },
+  "pC0UwKB8Ic": {
+   "width": 70,
+   "height": 2
+  },
+  "UoLAupQCK-": {
+   "width": 112,
+   "height": 25
+  },
+  "05iboqRwlE": {
+   "width": 324,
+   "height": 48
+  },
+  "A81gLaG6mV": {
+   "width": 44,
+   "height": 48
+  },
+  "pH5wOTq6s2": {
+   "width": 114,
+   "height": 26
+  },
+  "uOjwgm6oDU": {
+   "width": 128,
+   "height": 2
+  },
+  "z1utCm5xyg": {
+   "width": 38,
+   "height": 21
+  },
+  "9_q7ZMm39Z": {
+   "width": 324,
+   "height": 48
+  },
+  "IjWTNIpqP-": {
+   "width": 44,
+   "height": 48
+  },
+  "qhj7a6RCJn": {
+   "width": 122,
+   "height": 26
+  },
+  "diSEYa---t": {
+   "width": 123,
+   "height": 2
+  },
+  "kSzan1wpZV": {
+   "width": 35,
+   "height": 21
+  },
+  "Cq1PSiY3eQ": {
+   "width": 324,
+   "height": 151
+  },
+  "XfjU4PhoG_": {
+   "width": 324,
+   "height": 47
+  },
+  "tHN3LR6qw7": {
+   "width": 154,
+   "height": 1
+  },
+  "nvyPHdEvAU": {
+   "width": 324,
+   "height": 48
+  },
+  "6WIVMCqBid": {
+   "width": 44,
+   "height": 48
+  },
+  "FBGjDqgTQh": {
+   "width": 118,
+   "height": 26
+  },
+  "ab1xLmHv4R": {
+   "width": 106,
+   "height": 2
+  },
+  "qsuJ99V13u": {
+   "width": 56,
+   "height": 21
+  },
+  "PbkTHVOveS": {
+   "width": 324,
+   "height": 48
+  },
+  "vs0B6VsgMw": {
+   "width": 44,
+   "height": 48
+  },
+  "_yw1xtc2NT": {
+   "width": 103,
+   "height": 26
+  },
+  "3iwJvYP7me": {
+   "width": 139,
+   "height": 2
+  },
+  "LrVR4fR3V8": {
+   "width": 38,
+   "height": 21
+  },
+  "Byneq06A0Z": {
+   "width": 324,
+   "height": 199
+  },
+  "Trp3zoSEm3": {
+   "width": 324,
+   "height": 47
+  },
+  "bijO4QIsn6": {
+   "width": 115,
+   "height": 1
+  },
+  "SaRK8GuxEM": {
+   "width": 324,
+   "height": 48
+  },
+  "QP32wX_qC5": {
+   "width": 44,
+   "height": 48
+  },
+  "ME8lu09XYw": {
+   "width": 76,
+   "height": 26
+  },
+  "LrlsbeJ27b": {
+   "width": 166,
+   "height": 2
+  },
+  "HJTGCd5MFI": {
+   "width": 38,
+   "height": 21
+  },
+  "mROwAAH65F": {
+   "width": 324,
+   "height": 48
+  },
+  "0pmYObNyu7": {
+   "width": 44,
+   "height": 48
+  },
+  "JR4Uva9abp": {
+   "width": 95,
+   "height": 26
+  },
+  "x5YeIyDEsL": {
+   "width": 149,
+   "height": 2
+  },
+  "gN94OTpMqe": {
+   "width": 35,
+   "height": 21
+  },
+  "WfXq40TcX6": {
+   "width": 324,
+   "height": 48
+  },
+  "oRgZr25YCZ": {
+   "width": 44,
+   "height": 48
+  },
+  "TlpKlexXGw": {
+   "width": 82,
+   "height": 26
+  },
+  "-GrKX29hcb": {
+   "width": 141,
+   "height": 2
+  },
+  "aJkJ5fFJl-": {
+   "width": 56,
+   "height": 21
+  },
+  "YSpOiUCMCN": {
+   "width": 324,
+   "height": 64
+  },
+  "X7Euyfkwib": {
+   "width": 390,
+   "height": 99
+  },
+  "2PjP8AqO5K": {
+   "width": 358,
+   "height": 44
+  },
+  "TXvUMeuxZP": {
+   "width": 306,
+   "height": 44
+  },
+  "P8gK-6aHS7": {
+   "width": 44,
+   "height": 44
+  },
+  "X1P7GERkJG": {
+   "width": 358,
+   "height": 34
+  },
+  "EBZ3RW8MuT": {
+   "width": 390,
+   "height": 34
+  }
+ },
+ "worldEvidence": [
+  "bDRA34hCQ6",
+  "esuXB_py4h",
+  "wr7LXrL8Ol"
+ ]
+}

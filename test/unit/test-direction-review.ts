@@ -68,7 +68,8 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
 
 // ---- Checking the evidence against the page ----------------------------------
 {
-  // A 900px viewport over a page of six 400px sections plus a 64px nav.
+  // A 900px viewport over a page of six 400px sections plus a 64px nav (as
+  // findRegions returns them for a scrolling page: its sections).
   const rects = new Map<string, EvidenceRect>([
     ['nav', { y: 0, width: 1440, height: 64 }],
     ...['hero', 'how', 'catches', 'files', 'proof', 'faq'].map((id, i) => [id, { y: 64 + i * 400, width: 1440, height: 400 }] as [string, EvidenceRect]),
@@ -78,7 +79,7 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   ]);
   const sections = ['hero', 'how', 'catches', 'files', 'proof', 'faq'].map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
   const parent: Record<string, string> = { 'hero-board': 'hero', swatches: 'hero', 'how-chip': 'how', 'files-chip': 'files', 'proof-chip': 'proof', below: 'files', hidden: 'catches' };
-  const sectionOf = (id: string) => parent[id] ?? id;
+  const sectionOf = (id: string) => [parent[id] ?? id];
   const run = (a: { id: string; pass: boolean; evidence?: string[] }[]) => checkEvidence(a as never, rects, sections, sectionOf, 900);
 
   check('first-screen evidence inside the first viewport holds', run([{ id: 'first-screen', pass: true, evidence: ['hero-board'] }]).length === 0);
@@ -86,10 +87,11 @@ const record = (canvas: Canvas, seed = '0000000000000000', failing?: string): Di
   check('signature evidence that renders holds', run([{ id: 'signature', pass: true, evidence: ['hero-board'] }]).length === 0);
   check('signature evidence with no size fails, naming it', run([{ id: 'signature', pass: true, evidence: ['hidden'] }]).some((p) => p.includes('hidden')));
   const heroOnly = run([{ id: 'world', pass: true, evidence: ['hero-board', 'swatches'] }]);
-  check('world evidence in the hero alone fails (the fs-3 case), naming the section', heroOnly.some((p) => p.includes('1 of 6 sections (Hero)') && p.includes('at least 3')), heroOnly.join(' | '));
+  check('world evidence in the hero alone fails (the fs-3 case), naming the region', heroOnly.some((p) => p.includes('1 of 6 regions (Hero)') && p.includes('at least 3')), heroOnly.join(' | '));
+  check('...and names the regions it is missing from', heroOnly.some((p) => p.includes('Not in: How, Catches, Files, Proof, Faq')), heroOnly.join(' | '));
   check('world evidence in half the sections holds', run([{ id: 'world', pass: true, evidence: ['hero-board', 'how-chip', 'files-chip'] }]).length === 0);
   check('the nav is not a section (under 120px)', !sections.some((s) => s.id === 'nav') && run([{ id: 'world', pass: true, evidence: ['nav', 'hero-board', 'how-chip'] }]).some((p) => p.includes('2 of 6')));
-  check('a page with no sections cannot pass world', checkEvidence([{ id: 'world', pass: true, evidence: ['hero-board'] }] as never, rects, [], sectionOf, 900).some((p) => p.includes('no sections')));
+  check('a page with no regions cannot pass world', checkEvidence([{ id: 'world', pass: true, evidence: ['hero-board'] }] as never, rects, [], sectionOf, 900).some((p) => p.includes('no regions')));
   check('a failing answer is not checked', run([{ id: 'world', pass: false, evidence: ['hero-board'] }]).length === 0);
 }
 {

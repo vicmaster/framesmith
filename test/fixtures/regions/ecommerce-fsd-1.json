@@ -1,0 +1,1104 @@
+{
+ "source": "ecommerce/fsd-1",
+ "size": {
+  "width": 1440,
+  "height": 900
+ },
+ "root": {
+  "id": "duBuRZu98x",
+  "name": "Document",
+  "type": "document",
+  "fill": "$bg-primary",
+  "children": [
+   {
+    "id": "HEtI9aqkBW",
+    "name": "Header",
+    "type": "frame",
+    "children": [
+     {
+      "id": "nr30OutP4y",
+      "name": "Header top",
+      "type": "frame",
+      "children": [
+       {
+        "id": "6Ob2tqUlmH",
+        "name": "Brand",
+        "type": "frame"
+       },
+       {
+        "id": "YKmTRa5F9G",
+        "name": "Actions",
+        "type": "frame",
+        "children": [
+         {
+          "id": "xdHaF41uIN",
+          "name": "Search btn",
+          "type": "button"
+         },
+         {
+          "id": "WMg3fAvUHP",
+          "name": "Account btn",
+          "type": "button"
+         },
+         {
+          "id": "dX4_-sw2dl",
+          "name": "Cart btn",
+          "type": "button"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "I_4HBWA1eA",
+      "name": "Nav",
+      "type": "frame",
+      "children": [
+       {
+        "id": "cMwVDmOMnM",
+        "name": "Nav coffee",
+        "type": "link"
+       },
+       {
+        "id": "ACT6votZyM",
+        "name": "Nav subs",
+        "type": "link"
+       },
+       {
+        "id": "yQgOwxIJVv",
+        "name": "Nav brew",
+        "type": "link"
+       },
+       {
+        "id": "gM35L4hIl6",
+        "name": "Nav shop",
+        "type": "link"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "gFSn-2kDxh",
+    "name": "Hero",
+    "type": "frame",
+    "children": [
+     {
+      "id": "6DUQYIv1lZ",
+      "name": "Breadcrumb",
+      "type": "frame",
+      "children": [
+       {
+        "id": "CjvWR9qEsZ",
+        "name": "Crumb coffee",
+        "type": "link"
+       },
+       {
+        "id": "oTafZ2YTTx",
+        "name": "Crumb colombia",
+        "type": "link"
+       }
+      ]
+     },
+     {
+      "id": "VNKaWrFEBS",
+      "name": "Hero grid",
+      "type": "frame",
+      "children": [
+       {
+        "id": "f2s5gxb3fE",
+        "name": "Letter board",
+        "type": "frame",
+        "fill": "$board",
+        "stroke": "$board-frame",
+        "strokeWidth": 14,
+        "shadow": "$elevation.floating",
+        "children": [
+         {
+          "id": "MyKc8eG2Xa",
+          "name": "Board top",
+          "type": "frame"
+         },
+         {
+          "id": "S3CRQtmVsF",
+          "name": "Board name",
+          "type": "frame"
+         },
+         {
+          "id": "N1M42iOOdV",
+          "name": "Board rows",
+          "type": "frame",
+          "children": [
+           {
+            "id": "NMhyNVBen9",
+            "name": "Row country",
+            "type": "frame"
+           },
+           {
+            "id": "1vGLLOe7Wa",
+            "name": "Row producer",
+            "type": "frame"
+           },
+           {
+            "id": "WffRDfEfbC",
+            "name": "Row roast level",
+            "type": "frame"
+           },
+           {
+            "id": "Mkgg7qu3su",
+            "name": "Row notes",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "l511fHhHfq",
+          "name": "Board prices",
+          "type": "frame",
+          "children": [
+           {
+            "id": "8crjzFKIk5",
+            "name": "Price 250",
+            "type": "frame"
+           },
+           {
+            "id": "f5UZzZOsiD",
+            "name": "Price 1kg",
+            "type": "frame"
+           },
+           {
+            "id": "4U3ttPpFkn",
+            "name": "Price subscribe",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "IszQsgCVbr",
+          "name": "Row roast",
+          "type": "frame",
+          "children": [
+           {
+            "id": "qdej3XYuLb",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "VZphT3PeSy",
+        "name": "Buy box",
+        "type": "frame",
+        "children": [
+         {
+          "id": "oMy418ON7a",
+          "name": "Intro",
+          "type": "frame",
+          "children": [
+           {
+            "id": "u_k1i8zUPp",
+            "name": "Price row",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "83KlD4jXMg",
+          "name": "Roast note",
+          "type": "frame",
+          "fill": "$accent-tint"
+         },
+         {
+          "id": "_k81nI3cRQ",
+          "name": "Size group",
+          "type": "frame",
+          "children": [
+           {
+            "id": "UN7lzYP0YA",
+            "name": "Size 250",
+            "type": "frame",
+            "fill": "$accent-tint",
+            "stroke": "$accent",
+            "strokeWidth": 1
+           },
+           {
+            "id": "g7mv5h1yft",
+            "name": "Size 1kg",
+            "type": "frame",
+            "stroke": "$border",
+            "strokeWidth": 1
+           }
+          ]
+         },
+         {
+          "id": "dnLUw0EoBU",
+          "name": "Grind group",
+          "type": "frame",
+          "children": [
+           {
+            "id": "csKahvnA8h",
+            "name": "Grind options",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "Q_k_3oX3ha",
+          "name": "Purchase group",
+          "type": "frame",
+          "children": [
+           {
+            "id": "9Q14lHX_gW",
+            "name": "One-time",
+            "type": "frame",
+            "stroke": "$border",
+            "strokeWidth": 1
+           },
+           {
+            "id": "nLV4FPM9U1",
+            "name": "Subscribe",
+            "type": "frame",
+            "fill": "$accent-tint",
+            "stroke": "$accent",
+            "strokeWidth": 1
+           }
+          ]
+         },
+         {
+          "id": "3lhE_2HvgU",
+          "name": "Add row",
+          "type": "frame",
+          "children": [
+           {
+            "id": "Oeq-i-IDt9",
+            "name": "Add controls",
+            "type": "frame"
+           },
+           {
+            "id": "CHq2H8OiDJ",
+            "name": "Assurances",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "id": "KGSJjINlP7",
+        "name": "Cup profile",
+        "type": "frame",
+        "stroke": "$border",
+        "strokeWidth": 1,
+        "children": [
+         {
+          "id": "9Rq5oDwy2J",
+          "name": "Cup profile head",
+          "type": "frame"
+         },
+         {
+          "id": "8kpTUGTM8p",
+          "name": "Profile acidity",
+          "type": "frame",
+          "children": [
+           {
+            "id": "_lwmUfwsHS",
+            "name": "tiles",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "CtALHP7MCz",
+          "name": "Profile sweetness",
+          "type": "frame",
+          "children": [
+           {
+            "id": "6UFLJdMIll",
+            "name": "tiles",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "RawnC5TRwF",
+          "name": "Profile body",
+          "type": "frame",
+          "children": [
+           {
+            "id": "Oigzb6xgC0",
+            "name": "tiles",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "XygL2tM7E_",
+    "name": "Origin",
+    "type": "frame",
+    "children": [
+     {
+      "id": "SLsQylcBLU",
+      "name": "Origin grid",
+      "type": "frame",
+      "children": [
+       {
+        "id": "H0v_FzlS0v",
+        "name": "Origin text",
+        "type": "frame"
+       },
+       {
+        "id": "uWpVvv8wMg",
+        "name": "Lot board",
+        "type": "frame",
+        "fill": "$board",
+        "stroke": "$board-frame",
+        "strokeWidth": 14,
+        "shadow": "$elevation.floating",
+        "children": [
+         {
+          "id": "UcY_bVhgZS",
+          "name": "Row farm",
+          "type": "frame",
+          "children": [
+           {
+            "id": "xQMdYS6GMj",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "cMiFkwQdO1",
+          "name": "Row variety",
+          "type": "frame",
+          "children": [
+           {
+            "id": "AAXtmJ_hvP",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "x_a900krmx",
+          "name": "Row process",
+          "type": "frame",
+          "children": [
+           {
+            "id": "oxcseUmEk-",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "yb7uHAiQuZ",
+          "name": "Lot harvest",
+          "type": "frame",
+          "children": [
+           {
+            "id": "IJsd4B3cXx",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "mZVcRKaCN0",
+          "name": "Lot fermentation",
+          "type": "frame",
+          "children": [
+           {
+            "id": "QAnJP2rv_y",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "65jvgucn49",
+          "name": "Lot drying",
+          "type": "frame",
+          "children": [
+           {
+            "id": "G7Yu7q1D3E",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "l4eTeh7QuJ",
+          "name": "Lot farm size",
+          "type": "frame",
+          "children": [
+           {
+            "id": "wxYB4pxm6V",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "LYCszv8ycz",
+          "name": "Lot coordinates",
+          "type": "frame",
+          "children": [
+           {
+            "id": "fLRlaZTfZA",
+            "name": "leader",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "kauFKv8Fsa",
+    "name": "Tasting",
+    "type": "frame",
+    "fill": "$board",
+    "children": [
+     {
+      "id": "QNf82cABB6",
+      "name": "Tasting inner",
+      "type": "frame",
+      "children": [
+       {
+        "id": "RZtWEvq5_E",
+        "name": "Tasting head",
+        "type": "frame"
+       },
+       {
+        "id": "Hj0I5LYzIT",
+        "name": "Notes grid",
+        "type": "frame",
+        "children": [
+         {
+          "id": "pq2lIUt0Kz",
+          "name": "Note plum",
+          "type": "frame"
+         },
+         {
+          "id": "YdKA13UTYv",
+          "name": "Note panela",
+          "type": "frame"
+         },
+         {
+          "id": "CllS5vBfUq",
+          "name": "Note cocoa",
+          "type": "frame"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mEhgCbAPep",
+    "name": "Brewing",
+    "type": "frame",
+    "children": [
+     {
+      "id": "KNNLmvI7wT",
+      "name": "Brewing inner",
+      "type": "frame",
+      "children": [
+       {
+        "id": "6jOGU7r42o",
+        "name": "Brewing head",
+        "type": "frame"
+       },
+       {
+        "id": "NAxhXqJGF4",
+        "name": "Freshness",
+        "type": "frame",
+        "stroke": "$border",
+        "strokeWidth": 1,
+        "children": [
+         {
+          "id": "ialM6fvjHZ",
+          "name": "Step order",
+          "type": "frame"
+         },
+         {
+          "id": "tMbOPFTqIk",
+          "name": "Step roast",
+          "type": "frame"
+         },
+         {
+          "id": "z0bmO06kZ1",
+          "name": "Step filter",
+          "type": "frame"
+         },
+         {
+          "id": "9TD8Nw2nWG",
+          "name": "Step espresso",
+          "type": "frame"
+         }
+        ]
+       },
+       {
+        "id": "nN3vi-0H9p",
+        "name": "Recipes",
+        "type": "frame",
+        "children": [
+         {
+          "id": "frlxU8tkyS",
+          "name": "Recipe pour-over",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "children": [
+           {
+            "id": "wtMxGNwrRw",
+            "name": "rh",
+            "type": "frame"
+           },
+           {
+            "id": "i3G_N3Y__9",
+            "name": "rrows",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "qj_q0ECtmj",
+          "name": "Recipe french press",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "children": [
+           {
+            "id": "qA_QQALrsQ",
+            "name": "rh",
+            "type": "frame"
+           },
+           {
+            "id": "2ToIEVjFSH",
+            "name": "rrows",
+            "type": "frame"
+           }
+          ]
+         },
+         {
+          "id": "xPRyGdIVZ0",
+          "name": "Recipe espresso",
+          "type": "frame",
+          "fill": "$bg-surface",
+          "children": [
+           {
+            "id": "VDEU9Z9buf",
+            "name": "rh",
+            "type": "frame"
+           },
+           {
+            "id": "dIuDRiVjEE",
+            "name": "rrows",
+            "type": "frame"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "r5TcQhC7GM",
+    "name": "Footer",
+    "type": "frame",
+    "fill": "$board",
+    "children": [
+     {
+      "id": "ZC0-T9s9mE",
+      "name": "Footer inner",
+      "type": "frame",
+      "children": [
+       {
+        "id": "vlEeWvYKTa",
+        "name": "Footer brand",
+        "type": "frame"
+       },
+       {
+        "id": "avEQeXqZ_O",
+        "name": "Footer links",
+        "type": "frame",
+        "children": [
+         {
+          "id": "IIs4L8qC8V",
+          "type": "link"
+         },
+         {
+          "id": "Q3lEbzIz2e",
+          "type": "link"
+         },
+         {
+          "id": "9BoXHhbvT3",
+          "type": "link"
+         },
+         {
+          "id": "dlwN8tUpva",
+          "type": "link"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "rects": {
+  "duBuRZu98x": {
+   "width": 1440,
+   "height": 3552
+  },
+  "HEtI9aqkBW": {
+   "width": 1440,
+   "height": 109
+  },
+  "nr30OutP4y": {
+   "width": 1320,
+   "height": 64
+  },
+  "6Ob2tqUlmH": {
+   "width": 78,
+   "height": 31
+  },
+  "YKmTRa5F9G": {
+   "width": 193,
+   "height": 44
+  },
+  "xdHaF41uIN": {
+   "width": 44,
+   "height": 44
+  },
+  "WMg3fAvUHP": {
+   "width": 44,
+   "height": 44
+  },
+  "dX4_-sw2dl": {
+   "width": 95,
+   "height": 44
+  },
+  "I_4HBWA1eA": {
+   "width": 1320,
+   "height": 44
+  },
+  "cMwVDmOMnM": {
+   "width": 44,
+   "height": 24
+  },
+  "ACT6votZyM": {
+   "width": 91,
+   "height": 24
+  },
+  "yQgOwxIJVv": {
+   "width": 81,
+   "height": 24
+  },
+  "gM35L4hIl6": {
+   "width": 61,
+   "height": 24
+  },
+  "gFSn-2kDxh": {
+   "width": 1440,
+   "height": 1276
+  },
+  "6DUQYIv1lZ": {
+   "width": 1320,
+   "height": 24
+  },
+  "CjvWR9qEsZ": {
+   "width": 44,
+   "height": 24
+  },
+  "oTafZ2YTTx": {
+   "width": 62,
+   "height": 24
+  },
+  "VNKaWrFEBS": {
+   "width": 1320,
+   "height": 1112
+  },
+  "f2s5gxb3fE": {
+   "width": 747,
+   "height": 752
+  },
+  "MyKc8eG2Xa": {
+   "width": 639,
+   "height": 42
+  },
+  "S3CRQtmVsF": {
+   "width": 639,
+   "height": 151
+  },
+  "N1M42iOOdV": {
+   "width": 639,
+   "height": 225
+  },
+  "NMhyNVBen9": {
+   "width": 639,
+   "height": 57
+  },
+  "1vGLLOe7Wa": {
+   "width": 639,
+   "height": 57
+  },
+  "WffRDfEfbC": {
+   "width": 639,
+   "height": 57
+  },
+  "Mkgg7qu3su": {
+   "width": 639,
+   "height": 56
+  },
+  "l511fHhHfq": {
+   "width": 639,
+   "height": 189
+  },
+  "8crjzFKIk5": {
+   "width": 639,
+   "height": 56
+  },
+  "f5UZzZOsiD": {
+   "width": 639,
+   "height": 56
+  },
+  "4U3ttPpFkn": {
+   "width": 639,
+   "height": 61
+  },
+  "IszQsgCVbr": {
+   "width": 639,
+   "height": 47
+  },
+  "qdej3XYuLb": {
+   "width": 340,
+   "height": 2
+  },
+  "VZphT3PeSy": {
+   "width": 533,
+   "height": 1080
+  },
+  "oMy418ON7a": {
+   "width": 533,
+   "height": 191
+  },
+  "u_k1i8zUPp": {
+   "width": 533,
+   "height": 46
+  },
+  "83KlD4jXMg": {
+   "width": 533,
+   "height": 69
+  },
+  "_k81nI3cRQ": {
+   "width": 533,
+   "height": 194
+  },
+  "UN7lzYP0YA": {
+   "width": 533,
+   "height": 77
+  },
+  "g7mv5h1yft": {
+   "width": 533,
+   "height": 77
+  },
+  "dnLUw0EoBU": {
+   "width": 533,
+   "height": 103
+  },
+  "csKahvnA8h": {
+   "width": 533,
+   "height": 44
+  },
+  "Q_k_3oX3ha": {
+   "width": 533,
+   "height": 256
+  },
+  "9Q14lHX_gW": {
+   "width": 533,
+   "height": 58
+  },
+  "nLV4FPM9U1": {
+   "width": 533,
+   "height": 159
+  },
+  "3lhE_2HvgU": {
+   "width": 533,
+   "height": 118
+  },
+  "Oeq-i-IDt9": {
+   "width": 533,
+   "height": 54
+  },
+  "CHq2H8OiDJ": {
+   "width": 533,
+   "height": 49
+  },
+  "KGSJjINlP7": {
+   "width": 747,
+   "height": 320
+  },
+  "9Rq5oDwy2J": {
+   "width": 665,
+   "height": 31
+  },
+  "8kpTUGTM8p": {
+   "width": 665,
+   "height": 66
+  },
+  "_lwmUfwsHS": {
+   "width": 130,
+   "height": 22
+  },
+  "CtALHP7MCz": {
+   "width": 665,
+   "height": 66
+  },
+  "6UFLJdMIll": {
+   "width": 130,
+   "height": 22
+  },
+  "RawnC5TRwF": {
+   "width": 665,
+   "height": 50
+  },
+  "Oigzb6xgC0": {
+   "width": 130,
+   "height": 22
+  },
+  "XygL2tM7E_": {
+   "width": 1440,
+   "height": 736
+  },
+  "SLsQylcBLU": {
+   "width": 1320,
+   "height": 575
+  },
+  "H0v_FzlS0v": {
+   "width": 630,
+   "height": 315
+  },
+  "uWpVvv8wMg": {
+   "width": 630,
+   "height": 575
+  },
+  "UcY_bVhgZS": {
+   "width": 522,
+   "height": 57
+  },
+  "xQMdYS6GMj": {
+   "width": 292,
+   "height": 2
+  },
+  "cMiFkwQdO1": {
+   "width": 522,
+   "height": 57
+  },
+  "AAXtmJ_hvP": {
+   "width": 210,
+   "height": 2
+  },
+  "x_a900krmx": {
+   "width": 522,
+   "height": 57
+  },
+  "oxcseUmEk-": {
+   "width": 317,
+   "height": 2
+  },
+  "yb7uHAiQuZ": {
+   "width": 522,
+   "height": 57
+  },
+  "IJsd4B3cXx": {
+   "width": 217,
+   "height": 2
+  },
+  "mZVcRKaCN0": {
+   "width": 522,
+   "height": 57
+  },
+  "QAnJP2rv_y": {
+   "width": 286,
+   "height": 2
+  },
+  "65jvgucn49": {
+   "width": 522,
+   "height": 57
+  },
+  "G7Yu7q1D3E": {
+   "width": 196,
+   "height": 2
+  },
+  "l4eTeh7QuJ": {
+   "width": 522,
+   "height": 57
+  },
+  "wxYB4pxm6V": {
+   "width": 268,
+   "height": 2
+  },
+  "LYCszv8ycz": {
+   "width": 522,
+   "height": 56
+  },
+  "fLRlaZTfZA": {
+   "width": 220,
+   "height": 2
+  },
+  "kauFKv8Fsa": {
+   "width": 1440,
+   "height": 468
+  },
+  "QNf82cABB6": {
+   "width": 1320,
+   "height": 307
+  },
+  "RZtWEvq5_E": {
+   "width": 720,
+   "height": 100
+  },
+  "Hj0I5LYzIT": {
+   "width": 1320,
+   "height": 166
+  },
+  "pq2lIUt0Kz": {
+   "width": 440,
+   "height": 166
+  },
+  "YdKA13UTYv": {
+   "width": 440,
+   "height": 166
+  },
+  "CllS5vBfUq": {
+   "width": 440,
+   "height": 166
+  },
+  "mEhgCbAPep": {
+   "width": 1440,
+   "height": 760
+  },
+  "KNNLmvI7wT": {
+   "width": 1320,
+   "height": 599
+  },
+  "6jOGU7r42o": {
+   "width": 720,
+   "height": 100
+  },
+  "NAxhXqJGF4": {
+   "width": 1320,
+   "height": 92
+  },
+  "ialM6fvjHZ": {
+   "width": 330,
+   "height": 90
+  },
+  "tMbOPFTqIk": {
+   "width": 330,
+   "height": 90
+  },
+  "z0bmO06kZ1": {
+   "width": 330,
+   "height": 90
+  },
+  "9TD8Nw2nWG": {
+   "width": 330,
+   "height": 90
+  },
+  "nN3vi-0H9p": {
+   "width": 1320,
+   "height": 327
+  },
+  "frlxU8tkyS": {
+   "width": 420,
+   "height": 327
+  },
+  "wtMxGNwrRw": {
+   "width": 360,
+   "height": 44
+  },
+  "i3G_N3Y__9": {
+   "width": 360,
+   "height": 121
+  },
+  "qj_q0ECtmj": {
+   "width": 420,
+   "height": 327
+  },
+  "qA_QQALrsQ": {
+   "width": 360,
+   "height": 44
+  },
+  "2ToIEVjFSH": {
+   "width": 360,
+   "height": 121
+  },
+  "xPRyGdIVZ0": {
+   "width": 420,
+   "height": 327
+  },
+  "VDEU9Z9buf": {
+   "width": 360,
+   "height": 44
+  },
+  "dIuDRiVjEE": {
+   "width": 360,
+   "height": 121
+  },
+  "r5TcQhC7GM": {
+   "width": 1440,
+   "height": 204
+  },
+  "ZC0-T9s9mE": {
+   "width": 1320,
+   "height": 83
+  },
+  "vlEeWvYKTa": {
+   "width": 420,
+   "height": 83
+  },
+  "avEQeXqZ_O": {
+   "width": 530,
+   "height": 24
+  },
+  "IIs4L8qC8V": {
+   "width": 138,
+   "height": 24
+  },
+  "Q3lEbzIz2e": {
+   "width": 162,
+   "height": 24
+  },
+  "9BoXHhbvT3": {
+   "width": 68,
+   "height": 24
+  },
+  "dlwN8tUpva": {
+   "width": 72,
+   "height": 24
+  }
+ },
+ "worldEvidence": [
+  "f2s5gxb3fE",
+  "uWpVvv8wMg",
+  "Hj0I5LYzIT",
+  "nN3vi-0H9p"
+ ]
+}

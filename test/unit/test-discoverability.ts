@@ -547,6 +547,9 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`the conventional record documented in ${label}`, /conventional: \{ reason/.test(src) || src.includes('`conventional` | `{ reason }`'));
     expect(`the conventional record needs the user's own words in ${label}`, /conventional[^\n]*own words|own words[^\n]*conventional/i.test(src));
     expect(`the "conventional" review status named in ${label}`, src.includes('status: "conventional"'));
+    // Slice B — the world check counts regions, and no surface still describes the old section rule.
+    expect(`the review's regions documented in ${label}`, /half of the (page's )?(\*\*)?regions/.test(src) && src.includes('120px tall and wide'));
+    expect(`${label} no longer describes world coverage as root children at least 120px tall`, !/half of the page's sections \(the root's direct children/.test(src));
     expect(`${label} no longer limits the direction tells to marketing canvases`, !/both only on a canvas whose `provenance\.purpose` is|on a product canvas it is advice|on a product screen the review is advice|Neither fires on a product canvas/.test(src));
   }
 }

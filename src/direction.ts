@@ -284,9 +284,13 @@ export interface ReviewAnswer { id: ReviewId; pass: boolean; note?: string; evid
  * absence, which the default-look check reads mechanically. */
 export const EVIDENCE_IDS: ReviewId[] = ['first-screen', 'signature', 'world'];
 
-/** A section is a direct child of the page root at least this tall, so a
- * slim nav bar does not count. */
-export const SECTION_MIN_HEIGHT = 120;
+/** A region renders at least this tall AND this wide, so a slim nav bar, a
+ * toolbar or a thin icon rail does not count. */
+export const REGION_MIN_SIZE = 120;
+/** Below this many regions, the review steps into a dominant one. */
+export const REGION_TARGET = 3;
+/** How many levels it steps down at most. */
+export const REGION_MAX_STEPS = 3;
 
 /** Recorded on the canvas (metadata.directionReview), outside the version hash. */
 export interface DirectionReviewRecord {
@@ -348,24 +352,86 @@ export function validateReview(answers: unknown): string[] {
 /** A rendered box, as computeLayout reports it (y from the top of the page). */
 export interface EvidenceRect { y: number; width: number; height: number }
 
+/** The parts of a node tree findRegions and regionIndex read. */
+export interface RegionNode {
+  id: string; name?: string; type?: string; children?: RegionNode[];
+  fill?: unknown; stroke?: unknown; strokeWidth?: unknown; shadow?: unknown; shadows?: unknown; src?: unknown;
+}
+
+/** Whether a node paints a surface of its own over `ground` (the fill of the
+ * nearest ancestor that has one): a different fill, a stroke, a shadow or a
+ * picture. A layout wrapper that repeats the page fill paints nothing. */
+function paintsSurface(n: RegionNode, ground: unknown): boolean {
+  if (n.type === 'image' || typeof n.src === 'string') return true;
+  if (n.fill !== undefined && n.fill !== null && n.fill !== 'transparent' && JSON.stringify(n.fill) !== JSON.stringify(ground)) return true;
+  if (n.stroke !== undefined && n.stroke !== null && n.strokeWidth !== 0) return true;
+  return (Array.isArray(n.shadows) && n.shadows.length > 0) || (typeof n.shadow === 'string' && n.shadow !== '');
+}
+
+/** The regions the world evidence is counted against (Phase 36 slice B).
+ *  1. Start with the root's direct children that render at least
+ *     REGION_MIN_SIZE tall and wide.
+ *  2. While there are fewer than REGION_TARGET, replace the largest with its
+ *     own children that clear the same floor (at most REGION_MAX_STEPS times;
+ *     never with nothing). With one or two regions the largest always holds at
+ *     least half of their area, so it is the one the layout is about.
+ * A scrolling page with three or more sections is its sections, as before; an
+ * app shell's sidebar and main pane become the sidebar plus the main pane's
+ * panels. Returned in document order. */
+export function findRegions(root: RegionNode, rects: Map<string, { width: number; height: number }>): { id: string; name?: string }[] {
+  const area = (n: RegionNode) => { const r = rects.get(n.id); return r ? r.width * r.height : 0; };
+  const qualifies = (n: RegionNode) => { const r = rects.get(n.id); return !!r && r.width >= REGION_MIN_SIZE && r.height >= REGION_MIN_SIZE; };
+  let regions = (root.children ?? []).filter(qualifies);
+  for (let step = 0; step < REGION_MAX_STEPS && regions.length < REGION_TARGET; step++) {
+    const largest = regions.reduce<RegionNode | undefined>((best, n) => (!best || area(n) > area(best) ? n : best), undefined);
+    if (!largest) break;
+    const inner = (largest.children ?? []).filter(qualifies);
+    if (!inner.length) break;
+    regions = regions.flatMap((n) => (n === largest ? inner : [n]));
+  }
+  return regions.map((n) => ({ id: n.id, ...(n.name ? { name: n.name } : {}) }));
+}
+
+/** The regions each node's evidence covers: a node inside a region (the
+ * region itself included) covers that region, and a node that wraps regions
+ * covers every region inside it ONLY when it paints a surface of its own (the
+ * receipt paper a whole list is printed on), never a layout wrapper (an app
+ * shell, a panes row) that would make the check trivial. The canvas root
+ * covers nothing. A node outside every region that covers none is not in the
+ * map. */
+export function regionIndex(regions: { id: string }[], root: RegionNode): Map<string, string[]> {
+  const want = new Set(regions.map((r) => r.id));
+  const index = new Map<string, string[]>();
+  // Returns the regions in n's subtree, as seen from outside every region.
+  (function walk(n: RegionNode, ground: unknown, inside?: string): string[] {
+    const isRegion = want.has(n.id);
+    const here = isRegion ? n.id : inside;
+    const childGround = n.fill !== undefined && n.fill !== null && n.fill !== 'transparent' ? n.fill : ground;
+    const below = (n.children ?? []).flatMap((c) => walk(c, childGround, here));
+    const covers = here ? [here] : n !== root && paintsSurface(n, ground) ? below : [];
+    if (covers.length) index.set(n.id, covers);
+    return isRegion ? [n.id] : here ? [] : below;
+  })(root, undefined);
+  return index;
+}
+
 /** Check the evidence the passing answers cite against the rendered page.
- * `rects` holds every rendered node by id, `sections` the root's direct
- * children at least SECTION_MIN_HEIGHT tall (in order), and `sectionOf` maps a
- * node id to the root child it sits in. Returns the problems; empty when every
- * claim holds:
+ * `rects` holds every rendered node by id, `regions` the page's regions (in
+ * order, from findRegions), and `regionOf` maps a node id to the regions its
+ * evidence covers (regionIndex). Returns the problems; empty when every claim holds:
  *  - first-screen: some cited node is rendered and starts inside the first
  *    viewport (y < viewportHeight);
  *  - signature: every cited node is rendered (non-zero size);
- *  - world: the cited nodes sit in at least half of the sections. */
+ *  - world: the cited nodes sit in at least half of the regions. */
 export function checkEvidence(
   answers: ReviewAnswer[],
   rects: Map<string, EvidenceRect>,
-  sections: { id: string; name?: string }[],
-  sectionOf: (id: string) => string | undefined,
+  regions: { id: string; name?: string }[],
+  regionOf: (id: string) => string[] | undefined,
   viewportHeight: number,
 ): string[] {
-  const ids = sections.map((s) => s.id);
-  const label = (id: string) => sections.find((s) => s.id === id)?.name ?? id;
+  const ids = regions.map((s) => s.id);
+  const label = (id: string) => regions.find((s) => s.id === id)?.name ?? id;
   const problems: string[] = [];
   const shown = (id: string) => { const r = rects.get(id); return !!r && r.width > 0 && r.height > 0; };
   for (const a of answers) {
@@ -378,12 +444,13 @@ export function checkEvidence(
     } else if (a.id === 'signature') {
       if (missing.length) problems.push(`signature: ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not rendered on the page.`);
     } else if (a.id === 'world') {
-      const covered = new Set(a.evidence.filter(shown).map(sectionOf).filter((s): s is string => !!s && ids.includes(s)));
-      const need = Math.ceil(sections.length / 2);
-      if (sections.length === 0) {
-        problems.push(`world: the page has no sections to check it against (direct children of the root at least ${SECTION_MIN_HEIGHT}px tall); build it as sections, then review again.`);
+      const covered = new Set(a.evidence.filter(shown).flatMap((id) => regionOf(id) ?? []).filter((s) => ids.includes(s)));
+      const need = Math.ceil(regions.length / 2);
+      if (regions.length === 0) {
+        problems.push(`world: the page has no regions to check it against (blocks at least ${REGION_MIN_SIZE}px tall and wide: page sections, or an app's sidebar and panels); build it in regions, then review again.`);
       } else if (covered.size < need) {
-        problems.push(`world: the cited evidence is in ${covered.size} of ${sections.length} sections${covered.size ? ` (${ids.filter((s) => covered.has(s)).map(label).join(', ')})` : ''}; the idea must show in at least ${need}. Carry it into more sections, or answer false with a note.`);
+        const missed = ids.filter((s) => !covered.has(s)).map(label);
+        problems.push(`world: the cited evidence is in ${covered.size} of ${regions.length} regions${covered.size ? ` (${ids.filter((s) => covered.has(s)).map(label).join(', ')})` : ''}; the idea must show in at least ${need}. Not in: ${missed.join(', ')}. Carry it into more regions, or answer false with a note.`);
       }
     }
   }
