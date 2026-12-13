@@ -34,7 +34,7 @@ Here is what happens next:
 2. **It rolls a direction.** Several concepts, each built around an object or material from your product's world. framesmith picks one by seed, so the model's own favourite look doesn't win by default. You can choose another.
 3. **It builds from a vetted pattern**, in a design system generated from that direction: real icons, fonts, form controls, charts and components.
 4. **It holds itself to the bar.** `canvas_evaluate` scores the screen, catches the tells of machine-made UI, demands empty and loading states, and checks the build against its direction. The agent fixes everything and presents only when the verdict is `READY`.
-5. **You review it in the viewer**, leave comments pinned to elements, and the agent addresses them.
+5. **You review it in the viewer.** The agent gives you a link to the canvas in your browser, where you leave comments pinned to elements, and the agent addresses them.
 
 ## What you get
 

@@ -20,7 +20,7 @@ Open pull requests against `master`. CI runs the Node-only tests and the browser
 | `npm run dev` | Run the server directly via `tsx` for local iteration. Does not affect the registered MCP server. |
 | `npm run viewer [port]` | Start the standalone viewer (default auto-picks from 3001). |
 | `npm test` | Run `test/unit`, every test that needs only Node (about a minute and a half). Alias for `test:fast`. |
-| `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs a Chrome, Chromium or Edge, found the same way the server finds one (see `FRAMESMITH_CHROME_PATH` below). |
+| `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs a Chrome, Chromium or Edge, found the same way the server finds one (see `FRAMESMITH_CHROME_PATH` in [docs/REFERENCE.md](docs/REFERENCE.md#environment-variables)). |
 | `npm run typecheck:tests` | Type-check the tests (`tsx` runs them without checking types). |
 | `npx tsx scripts/run-tests.ts <substring>` | Run just the tests whose path matches, such as `cliche` or `unit/`. |
 | `FRAMESMITH_TEST_JOBS=<n>` | How many tests run at once. By default unit tests run one per core minus one (up to 6) and browser/e2e tests half that (up to 3); `1` runs them one at a time. A test that times out while others run beside it gets one more run alone; passing then counts, but it is listed as passed on retry. |

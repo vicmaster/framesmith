@@ -1,6 +1,6 @@
 # Installing framesmith
 
-framesmith is an MCP server. It needs Node 22.12 or newer, and a Chrome, Chromium or Edge for screenshots (it uses the one you have; with none, it downloads Chrome once).
+framesmith is an MCP server. It needs Node 22.12 or newer, and a Chrome, Chromium or Edge for screenshots. You don't need to install one: framesmith uses the one you have. On a machine with none, the first render downloads Chrome by itself, once (about 200 MB, into `~/.framesmith/browsers/`), without asking. Offline, that render fails with an error that says to install Chrome or set `FRAMESMITH_CHROME_PATH`.
 
 ## One command
 
@@ -31,7 +31,7 @@ Every client gets the same server: `npx -y framesmith`. When framesmith finds an
 
 - It backs the file up first, next to it, as `<file>.framesmith-backup-<date>-<time>`.
 - It changes only the `framesmith` entry. Your other servers and settings stay as they were.
-- A file that is not strict JSON (comments, trailing commas) is left untouched: framesmith prints the snippet to paste instead.
+- A file that is not strict JSON (comments, trailing commas) is left untouched, with no backup since nothing changed: framesmith prints the snippet to paste instead, and `install` exits `1` because that client is not set up yet.
 - A client whose config is not where framesmith expects is reported, with the snippet, never guessed.
 - Running it again changes nothing when framesmith is already set up.
 
@@ -73,7 +73,7 @@ Removes only the `framesmith` entries, from the clients you pick (`--client`, `-
 
 ## By hand
 
-Any MCP client that runs stdio servers can run framesmith: point it at `npx -y framesmith`. Here is the block for each client.
+Any MCP client that runs stdio servers can run framesmith: point it at `npx -y framesmith`. Here is the block for each client. If the file already exists, add the `framesmith` entry inside the servers object that is already there; don't replace the file, or you lose your other servers.
 
 ### Claude Code
 
@@ -121,9 +121,9 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 }
 ```
 
-### VS Code + MCP extension
+### VS Code
 
-Add to `.vscode/mcp.json` (project-scoped) or your global MCP settings:
+Add to `mcp.json` in your VS Code user folder for every project (`~/Library/Application Support/Code/User/mcp.json` on macOS, `~/.config/Code/User/mcp.json` on Linux, `%APPDATA%\Code\User\mcp.json` on Windows; this is the file `npx framesmith install` edits), or to `.vscode/mcp.json` in one project. VS Code calls the list `servers`, not `mcpServers`:
 
 ```json
 {
