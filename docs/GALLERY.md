@@ -2,6 +2,22 @@
 
 Screens built end-to-end by agents with framesmith.
 
+## Built from a direction
+
+These three were built in unattended runs while testing direction for every screen (December 2026). Each agent got a brief of about 200 words and the instruction to use framesmith, and nothing about directions. Each rolled six candidates from its product's world, framesmith picked one by seed, and the agent built the screen, designed its states, and stopped only when every gate passed, with the direction review answered from the rendered page.
+
+![Cadence, a podcast episode editor built as a desktop app in framesmith, on a deep green-charcoal ground with ridged, foam-like lanes: a chapter list and a cleanup panel (38 filler words, 6 long pauses) on the left, a transcript in the middle with struck-through cuts marked in red, show notes and an export panel with a loudness meter on the right, and below them a timeline of four audio tracks with lime-bright waveforms, chapter markers and a playhead.](framesmith-cadence.png?v=1)
+
+> **Cadence**, a podcast episode editor, declared `desktop-app`. The six candidates were a tape deck, an on-air lamp, a script desk, a mixing desk, a foam booth and a cassette J-card; the seed picked "Foam Booth": acoustic foam wedges lining a home recording closet, a deep green-charcoal ground (#2E3A36), a lime accent (#C6F25E), Sora and Work Sans. Its signature is the ridged lane behind each lime waveform. It scores 100, and its empty, loading and error states inherit its passed review.
+
+![The product page of Marrow, a coffee roaster, built in framesmith on a hessian-coloured ground: the coffee's origin as a stencilled sack label (CAFÉ DE COLOMBIA, NET 70 KG, a huge blue HUILA, FINCA LA ESPERANZA, lot, process, altitude and harvest, next roast Tue 15 Dec) beside a buy box with the price, bag size, grind and purchase options as selectable cards, a delivery interval, and an Add to cart button.](framesmith-marrow.png?v=1)
+
+> **Marrow**, a coffee roaster's product page. The candidates were a roast log, a kraft bag, a cupping sheet, a jute sack, a coffee cherry and a contour map, across four palette strategies; the seed picked "Jute sack": the stencilled green-coffee export sack, a hessian ground (#E4D8BF), a sack-print blue (#1F4E8C), Big Shoulders Stencil Display and Work Sans. The direction refused a cream paper ground with a serif display, the look a model reaches for on its own. It scores 99, with designed cart-open and error states.
+
+![Three phone screens of Tandem, a shared grocery list built in framesmith, side by side: the home screen, where a drenched red band shaped like a hand basket fills with yellow slots as items are picked (9 of 23) above the items still on the shelf, grouped by aisle; the empty state, which reads A fresh week with a Copy last week's list button; and the loading state with placeholder rows.](framesmith-tandem.png?v=1)
+
+> **Tandem**, a grocery list a household shares, declared `mobile`, shown with its empty and loading states. The candidates were an aisle sign, a till receipt, a shelf tag, a red hand basket, a chalk specials board and a kraft bag; the seed picked "Red Basket": a drenched red ground (#D7263D), a yellow accent (#FFD166), Bricolage Grotesque and Figtree. The screen is the basket: the red band holds what is in it, and the list below is what is still on the shelf. It took four blind review rounds to pass: two found only "a generic red grocery app", then "a toolbox". All three screens score 100.
+
 ## What an agent actually ships
 
 Every screen below was built end-to-end by an agent with framesmith's own vocabulary — one `generate_design_system` call each (a seed color + a personality), stamped patterns, real controls, and every quality gate cleared (score ≥ 95, stress-tested, both themes, and every state the evaluator demands designed):
