@@ -6,7 +6,7 @@
 
 import '../env.js';
 import { createServer } from 'node:net';
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { getCanvas } from '../../src/scene-graph.js';
 import { startViewer } from '../../src/viewer.js';
 import { seedViewerStore } from '../fixtures/viewer-store.js';
@@ -26,7 +26,7 @@ const port = await new Promise<number>((resolve) => {
 await startViewer(port);
 const base = `http://127.0.0.1:${port}`;
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 const errors: string[] = [];

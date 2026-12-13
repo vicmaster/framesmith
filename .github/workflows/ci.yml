@@ -1,9 +1,9 @@
 # Runs the test suite on every pull request and on pushes to master.
 #
 # Two jobs, split by cost. Roughly a third of the suite drives a real browser,
-# and downloading Chrome dominates that job's runtime — so the Node-only tests
-# (test/unit) run on their own and report in a couple of minutes, which is the
-# feedback that matters for almost every change. test/browser and test/e2e run
+# which dominates that job's runtime — so the Node-only tests (test/unit) run on
+# their own and report in a couple of minutes, which is the feedback that
+# matters for almost every change. test/browser and test/e2e run
 # in the browser job. See docs/specs/CI-SPEC.md. The runner runs tests in
 # parallel, sized to the runner's cores (FRAMESMITH_TEST_JOBS overrides).
 #
@@ -32,9 +32,6 @@ jobs:
         # The lower bound is what package.json's `engines` field claims, so the
         # claim stays honest; the upper is what development actually runs on.
         node: ['22.12', '24']
-    env:
-      # This job never launches a browser, and Chrome is ~150MB of the install.
-      PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,14 +56,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      # `puppeteer` (not puppeteer-core) is a dependency, so its postinstall
-      # fetches the pinned Chrome build here. Cached across runs by version, so
-      # only a Puppeteer bump pays the download again.
-      - name: Cache Puppeteer's Chrome
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/puppeteer
-          key: puppeteer-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      # framesmith depends on puppeteer-core, which downloads no browser: the
+      # tests render with the Chrome the runner image already has
+      # (/usr/bin/google-chrome), found the way a user's machine is.
       - run: npm ci
       - run: npm run build
       # test/unit already ran in the build job; this job runs only what needs

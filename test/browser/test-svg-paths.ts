@@ -12,7 +12,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-svg-paths.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -99,7 +99,7 @@ const TRIANGLE = 'M 12 2 L 22 22 L 2 22 Z';
 }
 
 // --- 9. Browser parses the SVG path successfully ---
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const html = render({ id: 'tri', type: 'path', width: 100, height: 100, d: TRIANGLE, fill: '#f59e0b' });
   const page = await browser.newPage();

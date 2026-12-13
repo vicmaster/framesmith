@@ -8,7 +8,8 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-viewer-surface-browser.ts
 
-import puppeteer, { type Page } from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
+import type { Page } from 'puppeteer-core';
 
 const sg = await import('../../src/scene-graph.js');
 const ws = await import('../../src/workspaces.js');
@@ -56,7 +57,7 @@ async function thumbs(page: Page) {
   }));
 }
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });

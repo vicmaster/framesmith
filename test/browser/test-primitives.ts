@@ -7,7 +7,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-primitives.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import { resolveVariables } from '../../src/variables.js';
 import { evaluateCanvas } from '../../src/evaluate.js';
@@ -127,7 +127,7 @@ function renderResolved(node: SceneNode, vars: DesignVariables = {}): string {
     ],
   };
   const html = renderToHtml(resolveVariables(root, THEME), 400, 80);
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'domcontentloaded' });

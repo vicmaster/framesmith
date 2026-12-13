@@ -7,7 +7,8 @@
 
 import '../env.js';
 import { createServer } from 'node:net';
-import puppeteer, { type Page } from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
+import type { Page } from 'puppeteer-core';
 import { getCanvas, touchCanvas } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { listFeedback, resolveFeedback } from '../../src/feedback.js';
@@ -27,7 +28,7 @@ const port = await new Promise<number>((resolve) => {
 });
 await startViewer(port);
 const base = `http://127.0.0.1:${port}`;
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 const errors: string[] = [];
@@ -148,7 +149,7 @@ check('an edit updates the score without a reload', after !== before && await pa
 await open(store.ids['editorial-longform']);
 await page.setRequestInterception(true);
 let failNext = true;
-const onRequest = (req: import('puppeteer').HTTPRequest) => {
+const onRequest = (req: import('puppeteer-core').HTTPRequest) => {
   if (failNext && req.url().endsWith('/inspector')) { failNext = false; req.respond({ status: 500, body: 'boom' }); }
   else req.continue();
 };

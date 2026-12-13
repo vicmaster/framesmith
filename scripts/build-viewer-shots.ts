@@ -16,7 +16,8 @@ import '../test/env.js';
 import { createServer } from 'node:net';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import puppeteer, { type Page } from 'puppeteer';
+import { launchChrome } from '../src/browser.js';
+import type { Page } from 'puppeteer-core';
 import { listCanvases, unarchiveCanvas } from '../src/scene-graph.js';
 import { startViewer } from '../src/viewer.js';
 import { resolveFamily } from '../src/fonts.js';
@@ -38,7 +39,7 @@ const port = await new Promise<number>((done) => {
 await startViewer(port);
 const base = `http://127.0.0.1:${port}`;
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

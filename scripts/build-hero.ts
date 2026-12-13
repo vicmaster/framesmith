@@ -8,7 +8,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../src/browser.js';
 import { renderToHtml } from '../src/renderer.js';
 import { heroRoot } from '../benchmark/corpus/hero.js';
 
@@ -19,7 +19,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const OUTPUT = resolve(here, '..', 'docs', 'hero.png');
 
 const html = renderToHtml(heroRoot, WIDTH, HEIGHT);
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE });

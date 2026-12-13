@@ -1,18 +1,11 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import puppeteer, { type Browser, type Page } from 'puppeteer';
+import puppeteer, { type Browser, type Page } from 'puppeteer-core';
+import { FIXES, findBrowser, type Place } from './browser.js';
 
 /** The one Chrome every render shares, from the moment it starts launching: a
  * render that arrives meanwhile waits for it instead of starting its own. */
 let browser: Promise<Browser> | null = null;
-
-/** Chrome binary override. FRAMESMITH_CHROME_PATH wins so users can point the MCP
- * server at a specific Chrome without disturbing other Puppeteer consumers;
- * PUPPETEER_EXECUTABLE_PATH is passed through explicitly because env-based config
- * isn't picked up when the server is launched by an MCP client with a stripped env. */
-function chromeExecutablePath(): string | undefined {
-  return process.env.FRAMESMITH_CHROME_PATH || process.env.PUPPETEER_EXECUTABLE_PATH || undefined;
-}
 
 async function getBrowser(): Promise<Browser> {
   const current = browser;
@@ -28,22 +21,22 @@ async function getBrowser(): Promise<Browser> {
 }
 
 async function launchBrowser(): Promise<Browser> {
-  const executablePath = chromeExecutablePath();
+  // Its own message already names every place it looked.
+  const place: Place = await findBrowser();
   try {
     return await puppeteer.launch({
       headless: true,
-      executablePath,
+      executablePath: place.path,
       args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'],
     });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     throw new Error(
       `Failed to launch Chrome for rendering.\n` +
-      `Tried: ${executablePath ?? 'the Puppeteer-managed Chrome (~/.cache/puppeteer)'}\n` +
-      `Fixes, in order:\n` +
-      `  1. Install the managed browser: npx puppeteer browsers install chrome\n` +
-      `  2. Or point at an existing Chrome: set FRAMESMITH_CHROME_PATH (or PUPPETEER_EXECUTABLE_PATH) in the MCP server's env config — note MCP clients often launch servers with a minimal env, so set it in the server config, not your shell profile.\n` +
-      `  3. macOS: if the binary was quarantined, run: xattr -dr com.apple.quarantine <chrome dir>\n` +
+      `Tried: ${place.path} (${place.label})\n` +
+      `If that browser is old, update it, or point FRAMESMITH_CHROME_PATH at a newer one.\n` +
+      `macOS: if the binary was quarantined, run: xattr -dr com.apple.quarantine <the .app folder>\n` +
+      `${FIXES}\n` +
       `Underlying error: ${detail}`,
     );
   }

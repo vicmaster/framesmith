@@ -7,7 +7,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-viewer-compare.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderDetailPage } from '../../src/viewer.js';
 import type { Canvas } from '../../src/types.js';
 
@@ -51,7 +51,7 @@ for (const c of markupChecks) {
 
 // Runtime check: load the HTML in puppeteer, simulate clicking Compare, assert
 // that the compare grid becomes visible and the single iframe hides.
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });

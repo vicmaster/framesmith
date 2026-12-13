@@ -7,7 +7,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-auto-relative.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -89,7 +89,7 @@ const cases: Case[] = [
   },
 ];
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 let allPass = true;
 
 try {

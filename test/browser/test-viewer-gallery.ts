@@ -6,7 +6,8 @@
 
 import '../env.js';
 import { createServer } from 'node:net';
-import puppeteer, { type Page } from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
+import type { Page } from 'puppeteer-core';
 import { getCanvas, listCanvases, touchCanvas, addVariant, setCanvasGenre, setCanvasType } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { startViewer } from '../../src/viewer.js';
@@ -28,7 +29,7 @@ const port = await new Promise<number>((resolve) => {
 await startViewer(port);
 const url = `http://127.0.0.1:${port}/project/${store.patternProjectId}`;
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 const errors: string[] = [];

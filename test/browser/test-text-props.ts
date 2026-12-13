@@ -7,7 +7,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-text-props.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -40,7 +40,7 @@ function render(node: SceneNode): string {
 }
 
 // --- 3. Browser computes the values (quotes survived escaping) ---
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const html = render({
     id: 'label', type: 'text', content: 'Active users', fontSize: 12,

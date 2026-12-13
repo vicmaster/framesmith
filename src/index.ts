@@ -20,6 +20,7 @@ import { resolveVariables, setVariables, getVariables, applyPresetTokens, withou
 import { renderToHtml, type RenderOptions } from './renderer.js';
 import { ensureFontsForRender, bodyFontFamilyFromTokens, resolveFamily, warmFamilies, resolveStylesheetUrl, isStylesheetUrl, collectReferencedFamilies, unverifiedFamiliesInOps } from './fonts.js';
 import { takeScreenshot, computeLayout, exportToFile, takeResponsiveScreenshots, computeDiff, shutdown } from './screenshot.js';
+import { takeDownloadNote } from './browser.js';
 import { listPresets, getPreset, registerPreset } from './presets.js';
 import { listStructures, applyStructure, computeDiversificationHint } from './structures.js';
 import { parseDesignMd } from './design-md-parser.js';
@@ -75,6 +76,8 @@ Use the whole toolkit by default — a real UI uses these, so a good design must
 Icons & typography: two bundled icon sets render by name via the icon node type — Lucide ({ type: "icon", icon: "search" }) and Material Symbols (icon: "material:check", optional iconStyle outlined/rounded/sharp, "-fill" suffix for filled variants; multi-word names keep Material's underscores, e.g. "material:chevron_right", where Lucide uses hyphens, "chevron-right") — a name that resolves in neither set renders an empty slot and canvas_evaluate flags it as a structure warning; never fake icons with Unicode glyphs. Text nodes support letterSpacing / textTransform / fontVariationSettings — use textTransform: "uppercase" instead of baking casing into content. Input controls (toggle / checkbox / radio / select) are real node types ({ type: "toggle", checked: true }) styled from design tokens — never fake a control from frames + ellipses.
 
 Fonts load by name: set fontFamily in a typography token (or on a node) and the renderer resolves it from Google Fonts automatically (cached in ~/.framesmith/fonts/ — offline after first use). typography.body.fontFamily becomes the document default. Generic shorthands "mono" / "sans" render as CSS monospace / sans-serif — no registration, no network. batch_design warns immediately when a call writes a fontFamily nothing can serve yet (not cached / not registered / not generic) — heed it, and heed "Font warnings" in screenshot results: a warned family is rendering in the fallback stack, not the face you named. set_fonts is only needed for non-Google sources; with a css2 stylesheet URL, the family label you pass is the family that gets registered.
+
+Rendering needs a browser: framesmith uses an installed Chrome, Chromium or Edge, and on a machine with none the first render downloads Chrome once (the call takes a minute or two longer, and the next screenshot, export or evaluate result carries a one-time "Browser:" item saying so). If a render fails with "Failed to launch Chrome for rendering", the error lists every place framesmith looked and the fix: pass it to the user, who installs Chrome or sets FRAMESMITH_CHROME_PATH in this server's config.
 
 Charts are data-driven: { type: "chart", kind: "line"|"bar"|"donut"|"sparkline", series: [{ data, stroke, strokeDasharray?, area?, points?, highlight?, barGradient? }], gridlines, xLabels } does all the coordinate math — multi-series in one node, domains auto from data, dashed = projected / solid = actual, highlight: [i] (or a lone index i) renders the selected bar solid over muted siblings. Donuts are data-bound too: kind "donut" + segments: [{ value, color: "$chart-1", label }] + centerValue/centerLabel render the ring and its center figure (legend rows stay YOUR composition). kind "sparkline" is the KPI-card mini-trend: axis-free, latest point emphasized by default. Never hand-compute SVG path coordinates, fake a donut with conic gradients, or hand-place sparkline bars; editing a value is a one-prop edit.
 
@@ -1031,9 +1034,15 @@ async function renderForCritique(canvas: Canvas, signal: AbortSignal): Promise<s
   return takeScreenshot(renderToHtml(resolved, width, height, canvas, renderOpts), { width, height, scale: 1 });
 }
 
-/** Warnings as an extra content item — empty array when there's nothing to say. */
-function fontWarningContent(warnings: string[]): { type: 'text'; text: string }[] {
-  return warnings.length ? [{ type: 'text' as const, text: `Font warnings:\n- ${warnings.join('\n- ')}` }] : [];
+/** Notes a render leaves as extra content items: font warnings, and, once,
+ * that framesmith downloaded Chrome for it (Phase 37 slice A). Empty when
+ * there's nothing to say. */
+function renderNotes(fontWarnings: string[]): { type: 'text'; text: string }[] {
+  const download = takeDownloadNote();
+  return [
+    ...(fontWarnings.length ? [{ type: 'text' as const, text: `Font warnings:\n- ${fontWarnings.join('\n- ')}` }] : []),
+    ...(download ? [{ type: 'text' as const, text: download }] : []),
+  ];
 }
 
 /** Write-time font warm-up (spec FR-A2): resolving when the token is declared
@@ -1079,7 +1088,7 @@ server.tool(
           data: base64,
           mimeType: 'image/png',
         },
-        ...fontWarningContent(fontWarnings),
+        ...renderNotes(fontWarnings),
       ],
     };
   }
@@ -1134,7 +1143,7 @@ server.tool(
     const html = renderToHtml(resolved, w, h, canvas, renderOpts);
     const layout = await computeLayout(html, nodeId, maxDepth, { width: w, height: h });
 
-    return { content: [{ type: 'text', text: JSON.stringify(layout, null, 2) }, ...fontWarningContent(fontWarnings)] };
+    return { content: [{ type: 'text', text: JSON.stringify(layout, null, 2) }, ...renderNotes(fontWarnings)] };
   }
 );
 
@@ -1661,7 +1670,7 @@ server.tool(
 
     // versionHash ties the exported artifact to the exact design it rendered
     // (Phase 23 slice A — an approval screenshot is checkable later).
-    return { content: [{ type: 'text', text: JSON.stringify({ exported: exportedFiles, versionHash: canvasVersionHash(canvas) }, null, 2) }, ...fontWarningContent(fontWarnings)] };
+    return { content: [{ type: 'text', text: JSON.stringify({ exported: exportedFiles, versionHash: canvasVersionHash(canvas) }, null, 2) }, ...renderNotes(fontWarnings)] };
   }
 );
 
@@ -1707,7 +1716,7 @@ server.tool(
           data: r.data,
           mimeType: 'image/png' as const,
         })),
-        ...fontWarningContent(fontWarnings),
+        ...renderNotes(fontWarnings),
       ],
     };
   }
@@ -1756,7 +1765,7 @@ server.tool(
             changePercent: diff.changePercent,
           }, null, 2),
         },
-        ...fontWarningContent([...new Set([...prep1.fontWarnings, ...prep2.fontWarnings])]),
+        ...renderNotes([...new Set([...prep1.fontWarnings, ...prep2.fontWarnings])]),
       ],
     };
   }
@@ -2113,7 +2122,7 @@ The design-of-record becomes a living contract: run this after deploys, or wire 
               ? 'In sync — the live page matches the design-of-record.'
               : `Drifted ${diff.changePercent}% — red regions in the diff image show where the shipped app diverges from the approved design.`,
           }, null, 2) },
-          ...fontWarningContent(fontWarnings),
+          ...renderNotes(fontWarnings),
         ],
       };
     } catch (err) {
@@ -2512,7 +2521,7 @@ REPEATED FINDINGS FOLD in this result: three or more warnings or infos sharing a
     const { directive } = buildEvaluateDirective(result, openFeedback, stress && { ...stress, ...(sameType ? {} : { ranAsType: stressRun!.type }) });
 
     return {
-      content: [{ type: 'text', text: JSON.stringify({ ...result, issues: foldIssues(result.issues), ...(llmNote ? { llmNote } : {}), ...(openFeedback > 0 ? { openFeedback } : {}), ...(stress ? { stress } : {}), directive }, null, 2) }, ...fontWarningContent(detailedRender?.fontWarnings ?? [])],
+      content: [{ type: 'text', text: JSON.stringify({ ...result, issues: foldIssues(result.issues), ...(llmNote ? { llmNote } : {}), ...(openFeedback > 0 ? { openFeedback } : {}), ...(stress ? { stress } : {}), directive }, null, 2) }, ...renderNotes(detailedRender?.fontWarnings ?? [])],
     };
   }
 );
@@ -2655,7 +2664,7 @@ Finding kinds: clip (content cut off — INFO when a designed text-overflow elli
             verdict,
           }, null, 2) },
           ...images,
-          ...fontWarningContent(fontWarnings),
+          ...renderNotes(fontWarnings),
         ],
       };
     } catch (err) {

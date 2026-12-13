@@ -7,7 +7,8 @@
 
 import '../env.js';
 import { createServer } from 'node:net';
-import puppeteer, { type Page } from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
+import type { Page } from 'puppeteer-core';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject } from '../../src/workspaces.js';
 import { createCanvas, archiveCanvas } from '../../src/scene-graph.js';
 import { parseAndExecute } from '../../src/operations.js';
@@ -24,7 +25,7 @@ function check(name: string, cond: boolean, extra?: string) {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? ` — ${extra}` : ''}`);
 }
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 const focused = (p: Page) => p.evaluate(() => {
   const el = document.activeElement as HTMLElement | null;

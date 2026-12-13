@@ -11,7 +11,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-custom-fonts.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { Canvas, SceneNode } from '../../src/types.js';
 
@@ -104,7 +104,7 @@ const expect = (name: string, ok: boolean, detail?: string) => checks.push({ nam
 }
 
 // --- 7. Browser parses the @font-face rule successfully ---
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const canvas = makeCanvas([
     { family: 'ParseCheck', url: 'data:font/woff2;base64,AAAA', weight: 500 },
