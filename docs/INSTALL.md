@@ -73,10 +73,101 @@ Removes only the `framesmith` entries, from the clients you pick (`--client`, `-
 
 ## By hand
 
-Any MCP client that runs stdio servers can run framesmith. Point it at:
+Any MCP client that runs stdio servers can run framesmith: point it at `npx -y framesmith`. Here is the block for each client.
 
-```
-npx -y framesmith
+### Claude Code
+
+```bash
+claude mcp add --scope user framesmith -- npx -y framesmith
 ```
 
-The README's [Installation](../README.md#installation) section has the config block for each client.
+### Codex
+
+Add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.framesmith]
+command = "npx"
+args = ["-y", "framesmith"]
+```
+
+### Cursor
+
+Add to `~/.cursor/mcp.json` (or per-project `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### VS Code + MCP extension
+
+Add to `.vscode/mcp.json` (project-scoped) or your global MCP settings:
+
+```json
+{
+  "servers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Gemini CLI
+
+Add to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Zed
+
+Add to `~/.config/zed/settings.json`:
+
+```json
+{
+  "context_servers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Any other MCP-compatible client
+
+framesmith speaks standard stdio MCP. Point your client at `npx -y framesmith` using whatever config shape your client expects.
+
+> **Optional:** set `FRAMESMITH_VIEWER_URL=http://localhost:3001` in the MCP server env to pin it to a long-lived standalone viewer process — see [Running the viewer](VIEWER.md#running-the-viewer).

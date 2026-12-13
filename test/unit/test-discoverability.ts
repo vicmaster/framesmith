@@ -25,15 +25,18 @@ const checks: Check[] = [];
 const expect = (name: string, ok: boolean, detail?: string) => checks.push({ name, ok, detail });
 
 const indexSrc = readFileSync('src/index.ts', 'utf-8');
-const readme = readFileSync('README.md', 'utf-8');
+// Phase 37 slice C moved the reference out of the README into docs/: these are
+// the docs a person reads (the README itself now only sells and links).
+const humanDocs = ['docs/REFERENCE.md', 'docs/INSTALL.md', 'docs/VIEWER.md', 'docs/AI-PROVIDERS.md']
+  .map((f) => readFileSync(f, 'utf-8')).join('\n');
 const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 
-// ── 1. every MCP tool is documented in the README Tools section ──────────────
+// ── 1. every MCP tool is documented in docs/REFERENCE.md ──────────────
 {
   const tools = [...indexSrc.matchAll(/server\.tool\(\s*\n?\s*'([a-z_]+)'/g)].map((m) => m[1]);
   expect('tool registrations found', tools.length >= 30, String(tools.length));
-  const missing = tools.filter((t) => !readme.includes(`\`${t}\``));
-  expect('every MCP tool appears in README', missing.length === 0, missing.join(', '));
+  const missing = tools.filter((t) => !humanDocs.includes(`\`${t}\``));
+  expect('every MCP tool appears in docs', missing.length === 0, missing.join(', '));
 }
 
 // ── 2. every ImportReport field reaches the agent surfaces ───────────────────
@@ -59,7 +62,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   expect('every report.layout source in GUIDELINES + index.ts', missing.length === 0, missing.join(', '));
 }
 
-// ── 4. every authorable node type is in the batch_design docstring + README ──
+// ── 4. every authorable node type is in the batch_design docstring + docs ──
 {
   const typesSrc = readFileSync('src/types.ts', 'utf-8');
   // Comments go first: a `;` inside one would end the union early (it hid
@@ -70,20 +73,20 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const docLine = indexSrc.match(/Node types: ([^\n]+)/)?.[1] ?? '';
   const missingDoc = nodeTypes.filter((t) => !docLine.includes(t));
   expect('every node type in the batch_design docstring', missingDoc.length === 0, missingDoc.join(', '));
-  const readmeLine = readme.match(/\*\*Node types:\*\* ([^\n]+)/)?.[1] ?? '';
+  const readmeLine = humanDocs.match(/\*\*Node types:\*\* ([^\n]+)/)?.[1] ?? '';
   const missingReadme = nodeTypes.filter((t) => !readmeLine.includes(`\`${t}\``));
-  expect('every node type in the README', missingReadme.length === 0, missingReadme.join(', '));
+  expect('every node type in docs', missingReadme.length === 0, missingReadme.join(', '));
 }
 
-// ── 5. every structure scaffold is documented in the README ──────────────────
+// ── 5. every structure scaffold is documented in docs/REFERENCE.md ──────────────────
 // (Agents enumerate structures via the list_structures tool — live data — so
-// the docstring needn't name them all; the README must.)
+// the docstring needn't name them all; docs/REFERENCE.md must.)
 {
   // Require a backticked `name` token, not a bare substring — otherwise a new
   // structure can false-pass on an incidental word in prose (e.g. "dashboards").
   const structures = listStructures().map((s) => s.name);
-  const missing = structures.filter((s) => !readme.includes(`\`${s}\``));
-  expect('every structure named (backticked) in the README', missing.length === 0, missing.join(', '));
+  const missing = structures.filter((s) => !humanDocs.includes(`\`${s}\``));
+  expect('every structure named (backticked) in docs', missing.length === 0, missing.join(', '));
 }
 
 // ── 5b. Phase 30 slice E: anatomies and surfaces ─────────────────────────────
@@ -209,7 +212,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const aboutGenre = (line: string) => /genre/i.test(line);
   for (const [tell, gs] of shared) {
     const offenders: string[] = [];
-    for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+    for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
       src.split('\n').forEach((line, i) => {
         if (!aboutGenre(line)) return;
         const present = gs.filter((g) => named(line, g));
@@ -230,7 +233,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const recommends = /genre[:=]?\s*\\?["'`]dashboard\\?["'`]|set_genre\(\s*\\?["'`]dashboard/;
   const offenders: string[] = [];
   const surfacesSrc = readFileSync('src/surfaces.ts', 'utf-8');
-  for (const [label, src] of [['src/index.ts', indexSrc], ['src/evaluate.ts', evaluateSrc], ['src/surfaces.ts', surfacesSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['src/evaluate.ts', evaluateSrc], ['src/surfaces.ts', surfacesSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     src.split('\n').forEach((line, i) => { if (recommends.test(line)) offenders.push(`${label}:${i + 1}`); });
   }
   expect('no agent surface recommends genre: "dashboard" (declare "data")', offenders.length === 0, offenders.join(', '));
@@ -240,7 +243,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`genre field "${field}" documented in src/index.ts`, indexSrc.includes(field));
     expect(`genre field "${field}" documented in GUIDELINES`, guidelines.includes(field));
   }
-  expect('canvas_set_genre documented as writing provenance.genre', indexSrc.includes('metadata.provenance.genre') && readme.includes('metadata.provenance.genre'));
+  expect('canvas_set_genre documented as writing provenance.genre', indexSrc.includes('metadata.provenance.genre') && humanDocs.includes('metadata.provenance.genre'));
 }
 
 // ── 8. gate-integrity vocabulary is surfaced where agents look ───────────────
@@ -257,16 +260,16 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   expect('every drift finding kind in src/index.ts', missingIdx.length === 0, missingIdx.join(', '));
   const missingGl = kinds.filter((k) => !guidelines.includes(k));
   expect('every drift finding kind in GUIDELINES', missingGl.length === 0, missingGl.join(', '));
-  const missingRm = kinds.filter((k) => !readme.includes(k));
-  expect('every drift finding kind in README', missingRm.length === 0, missingRm.join(', '));
+  const missingRm = kinds.filter((k) => !humanDocs.includes(k));
+  expect('every drift finding kind in docs', missingRm.length === 0, missingRm.join(', '));
 
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`versionHash documented in ${surface[0]}`, surface[1].includes('versionHash'));
   }
-  // The CLI subcommands are part of the contract too (GUIDELINES + README).
+  // The CLI subcommands are part of the contract too (GUIDELINES + docs).
   for (const cmd of ['check-drift', 'verify', 'install', 'uninstall', 'update', 'doctor']) {
     expect(`CLI "framesmith ${cmd}" in GUIDELINES`, guidelines.includes(`framesmith ${cmd}`));
-    expect(`CLI "framesmith ${cmd}" in README`, readme.includes(`framesmith ${cmd}`));
+    expect(`CLI "framesmith ${cmd}" in docs`, humanDocs.includes(`framesmith ${cmd}`));
   }
 }
 
@@ -278,7 +281,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 {
   const { PERTURBATION_NAMES } = await import('../../src/stress.js');
   expect('perturbation names found', PERTURBATION_NAMES.length >= 5, PERTURBATION_NAMES.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = PERTURBATION_NAMES.filter((p: string) => !surface[1].includes(p));
     expect(`every perturbation named in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
@@ -287,12 +290,12 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const demandsTable = evaluateSrc.match(/COVERAGE_DEMANDS[\s\S]*?\n\];/)?.[0] ?? '';
   const states = [...new Set([...demandsTable.matchAll(/demands: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z]+)'/g)].map((x) => x[1])))];
   expect('demanded states found', states.length >= 3, states.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = states.filter((s) => !surface[1].includes(`"${s}"`) && !surface[1].includes(`\`${s}\``));
     expect(`every demanded state named in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
 
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`coverage category documented in ${surface[0]}`, /coverage/.test(surface[1]));
   }
 }
@@ -304,7 +307,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 {
   const { RATIO_NAMES } = await import('../../src/scales.js');
   expect('ratio names found', RATIO_NAMES.length >= 6, RATIO_NAMES.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = RATIO_NAMES.filter((r: string) => !surface[1].includes(r));
     expect(`every ratio name in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
@@ -312,13 +315,13 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const { generateColorSystem } = await import('../../src/color-system.js');
   const semanticNames = Object.keys(generateColorSystem('#2563EB').light);
   expect('semantic token names found', semanticNames.length >= 7, semanticNames.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['docs', humanDocs]] as const) {
     const missing = semanticNames.filter((n) => !surface[1].includes(n));
     expect(`every semantic token name in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
 
   for (const concept of ['theme', 'dark.colors', '$motion', 'APCA']) {
-    for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+    for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
       expect(`"${concept}" documented in ${surface[0]}`, surface[1].includes(concept));
     }
   }
@@ -330,7 +333,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 {
   for (const prop of ['gridColumns', 'gridColumn', 'gridRow', 'rowGap']) {
     expect(`grid prop "${prop}" in src/index.ts`, indexSrc.includes(prop));
-    expect(`grid prop "${prop}" in README`, readme.includes(prop));
+    expect(`grid prop "${prop}" in docs`, humanDocs.includes(prop));
   }
   expect('gridColumns shown in GUIDELINES', guidelines.includes('gridColumns'));
 
@@ -338,14 +341,14 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const union = projSrc.match(/export type ProjectFindingKind =([\s\S]*?);/)?.[1] ?? '';
   const kinds = [...union.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
   expect('project finding kinds found', kinds.length >= 5, kinds.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = kinds.filter((k) => !surface[1].includes(k));
     expect(`every project finding kind in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
 
   const { FLOW_AXES } = await import('../../src/llm-judge.js');
   expect('flow axes found', FLOW_AXES.length >= 4, FLOW_AXES.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = FLOW_AXES.filter((a: string) => !surface[1].includes(a));
     expect(`every flow axis in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
@@ -358,7 +361,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   const variables = PROVIDER_NAMES.flatMap((name) => [...(providers[name].key ? [providers[name].key] : []), ...Object.values(providers[name].chosenBy ?? {})]);
   const instructions = /const INSTRUCTIONS = `([\s\S]*?)`;/.exec(indexSrc)?.[1] ?? '';
   const gotchas = /const GOTCHAS = \[([\s\S]*?)\n\];/.exec(indexSrc)?.[1] ?? '';
-  for (const [file, text, quoted] of [['ai_provider docstring', indexSrc, (n: string) => `"${n}"`], ['GUIDELINES', guidelines, (n: string) => `\`${n}\``], ['README', readme, (n: string) => `\`${n}\``]] as const) {
+  for (const [file, text, quoted] of [['ai_provider docstring', indexSrc, (n: string) => `"${n}"`], ['GUIDELINES', guidelines, (n: string) => `\`${n}\``], ['docs', humanDocs, (n: string) => `\`${n}\``]] as const) {
     const unnamed = PROVIDER_NAMES.filter((name) => !text.includes(quoted(name)) && !(file === 'GUIDELINES' && !!providers[name].key));
     expect(`every provider name in ${file}`, unnamed.length === 0, unnamed.join(', '));
     const missing = variables.filter((variable) => !text.includes(variable));
@@ -371,8 +374,8 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   expect('generate_image names everyone who can make images', docstring !== '' && IMAGE_PROVIDER_NAMES.every((name) => docstring.includes(`"${name}"`)), IMAGE_PROVIDER_NAMES.join(', '));
   expect('generate_image says it costs the user, to ask, and that pictures are stand-ins', /SPENDS THE USER/.test(docstring) && /ASK THE USER/.test(docstring) && /stand-in/.test(docstring));
   expect('INSTRUCTIONS, GOTCHAS and GUIDELINES point at generate_image', [instructions, gotchas, guidelines].every((text) => text.includes('generate_image')));
-  expect('the marker is explained where agents meet it', [gotchas, guidelines, readme].every((text) => text.includes('<inline image/jpeg')));
-  for (const [file, text] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  expect('the marker is explained where agents meet it', [gotchas, guidelines, humanDocs].every((text) => text.includes('<inline image/jpeg')));
+  for (const [file, text] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`${file} no longer ties the critique to an API key`, !/when an (LLM )?API key is|without a key|keyless/i.test(text));
   }
 }
@@ -386,7 +389,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 
 // ── Phase 28 slice B: dataviz primitives ─────────────────────────────────────
 {
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`donut kind in ${surface[0]}`, surface[1].includes('donut'));
     expect(`sparkline kind in ${surface[0]}`, surface[1].includes('sparkline'));
     expect(`segments vocabulary in ${surface[0]}`, surface[1].includes('segments'));
@@ -396,7 +399,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 
 // ── Phase 28 slice A: the color range ────────────────────────────────────────
 {
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`chart tokens in ${surface[0]}`, surface[1].includes('chart-1'));
     expect(`tint layer in ${surface[0]}`, surface[1].includes('success-tint') && surface[1].includes('accent-tint'));
   }
@@ -404,7 +407,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 
 // ── Phase 27 slice C: the usability category ─────────────────────────────────
 {
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`usability category in ${surface[0]}`, surface[1].includes('usability'));
     expect(`hit-target floor in ${surface[0]}`, surface[1].includes('24px') && surface[1].includes('2.5.8'));
   }
@@ -414,12 +417,12 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 {
   const { PERSONALITY_NAMES } = await import('../../src/design-language.js');
   expect('four personalities exported', PERSONALITY_NAMES.length === 4, PERSONALITY_NAMES.join(', '));
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = PERSONALITY_NAMES.filter((p: string) => !surface[1].includes(p));
     expect(`every personality named in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
   const ELEVATION_NAMES = ['flat', 'raised', 'floating', 'overlay'];
-  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const surface of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = ELEVATION_NAMES.filter((e) => !surface[1].includes(`$elevation`) || !surface[1].includes(e));
     expect(`elevation vocabulary in ${surface[0]}`, missing.length === 0, missing.join(', '));
   }
@@ -459,7 +462,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   // Default rules run unless a ruleset turns them off (Phase 32: unknown-token).
   DEFAULT_RULES.forEach((id) => ruleIds.add(id));
   expect('the ruleset table registers rule ids', ruleIds.size > 0);
-  for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     const missing = [...ruleIds].filter((id) => !src.includes(id));
     expect(`every rule id named in ${label}`, missing.length === 0, missing.join(', '));
   }
@@ -482,7 +485,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
   for (const [label, src, marker] of [
     ['src/index.ts', indexSrc, 'Element states (state?:'],
     ['GUIDELINES', guidelines, '- **Who takes it.**'],
-    ['README', readme, '**Element states.**'],
+    ['docs', humanDocs, '**Element states.**'],
   ] as const) {
     const para = paragraph(src, marker);
     expect(`the element-states paragraph exists in ${label}`, para.length > 0);
@@ -497,7 +500,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 // ── Phase 32 slice B: findings inside a component instance ─────────────────
 {
   // A finding there names the instance in nodeId and the inner node here.
-  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['docs', humanDocs], ['GUIDELINES', guidelines]] as const) {
     expect(`innerNodeId documented in ${label}`, src.includes('innerNodeId'));
     expect(`the expanded id form "<instanceId>/<childId>" documented in ${label}`, src.includes('<instanceId>/<childId>'));
   }
@@ -509,7 +512,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 // marketing page through design_direction before it is built.
 {
   const { PALETTE_STRATEGIES, DIRECTIONS_FILE } = await import('../../src/direction.js');
-  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['docs', humanDocs], ['GUIDELINES', guidelines]] as const) {
     expect(`design_direction documented in ${label}`, src.includes('design_direction'));
     const strategies = PALETTE_STRATEGIES.filter((st: string) => !src.includes(`"${st}"`));
     expect(`every palette strategy named in ${label}`, strategies.length === 0, strategies.join(', '));
@@ -517,14 +520,14 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`${DIRECTIONS_FILE} named in ${label}`, src.includes(DIRECTIONS_FILE));
   }
   // Slice B — no personality is "the marketing one"; the generator follows the direction.
-  for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['README', readme]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['GUIDELINES', guidelines], ['docs', humanDocs]] as const) {
     expect(`${label} no longer routes marketing pages to a personality`, !/marketing\/content → `?editorial|For marketing pages, content products|`editorial` for marketing/.test(src));
     expect(`fromDirection documented in ${label}`, src.includes('fromDirection'));
   }
-  expect('groundInk documented in index.ts and README', indexSrc.includes('groundInk') && readme.includes('groundInk'));
+  expect('groundInk documented in index.ts and docs', indexSrc.includes('groundInk') && humanDocs.includes('groundInk'));
   // Slice D — the review: its field, its four question ids and its statuses.
   const { REVIEW_IDS } = await import('../../src/direction.js');
-  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['docs', humanDocs], ['GUIDELINES', guidelines]] as const) {
     expect(`directionReview documented in ${label}`, src.includes('directionReview'));
     const ids = REVIEW_IDS.filter((id: string) => !src.includes(`"${id}"`));
     expect(`every review question id named in ${label}`, ids.length === 0, ids.join(', '));
@@ -543,7 +546,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
 // surface, the surfaces say it needs the user's own words, and none still
 // says the direction gate is for marketing canvases only.
 {
-  for (const [label, src] of [['src/index.ts', indexSrc], ['README', readme], ['GUIDELINES', guidelines]] as const) {
+  for (const [label, src] of [['src/index.ts', indexSrc], ['docs', humanDocs], ['GUIDELINES', guidelines]] as const) {
     expect(`the conventional record documented in ${label}`, /conventional: \{ reason/.test(src) || src.includes('`conventional` | `{ reason }`'));
     expect(`the conventional record needs the user's own words in ${label}`, /conventional[^\n]*own words|own words[^\n]*conventional/i.test(src));
     expect(`the "conventional" review status named in ${label}`, src.includes('status: "conventional"'));
