@@ -8,12 +8,12 @@
     "url": "https://github.com/vicmaster/framesmith",
     "source": "github"
   },
-  "version": "2.8.0",
+  "version": "2.9.0-beta.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "framesmith",
-      "version": "2.8.0",
+      "version": "2.9.0-beta.0",
       "transport": {
         "type": "stdio"
       },
