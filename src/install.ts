@@ -95,6 +95,8 @@ interface CliClient {
   current(m: Machine, entry: ServerEntry): 'none' | 'same' | 'different';
   add(entry: ServerEntry): string[];
   remove: string[];
+  /** A setting the client's CLI cannot write, added to its config after `add`. */
+  afterAdd?: { describe(m: Machine): string; apply(m: Machine): string | null };
 }
 
 interface SnippetClient {
@@ -136,6 +138,35 @@ const sameEntry = (a: unknown, entry: ServerEntry): boolean => {
     JSON.stringify(o.env ?? {}) === JSON.stringify(entry.env ?? {});
 };
 
+/** Codex waits 10 seconds for a server to start by default. `npx -y framesmith`
+ * re-installs framesmith on every start (npx does that for a package named
+ * without an exact version), which took 13 to 16 seconds when measured, so
+ * Codex would start every session without framesmith's tools. */
+export const CODEX_STARTUP_TIMEOUT_SEC = 60;
+
+const codexConfig = (m: Machine) => join(m.env.CODEX_HOME || join(m.home, '.codex'), 'config.toml');
+
+/** Add startup_timeout_sec to the [mcp_servers.framesmith] table `codex mcp add`
+ * just wrote, which has no flag for it. Only that table changes. */
+export function setCodexStartupTimeout(m: Machine): string | null {
+  const file = codexConfig(m);
+  const lines = (m.read(file) ?? '').split('\n');
+  const header = lines.findIndex((l) => l.trim() === '[mcp_servers.framesmith]');
+  if (header < 0) return `Codex: no [mcp_servers.framesmith] table in ${file}; add startup_timeout_sec = ${CODEX_STARTUP_TIMEOUT_SEC} to it by hand`;
+
+  let end = lines.findIndex((l, i) => i > header && l.trim().startsWith('['));
+  if (end < 0) end = lines.length;
+  if (lines.slice(header + 1, end).some((l) => /^\s*startup_timeout_sec\s*=/.test(l))) return null;
+
+  lines.splice(header + 1, 0, `startup_timeout_sec = ${CODEX_STARTUP_TIMEOUT_SEC}`);
+  try {
+    m.write(file, lines.join('\n'));
+    return null;
+  } catch (err) {
+    return `Codex: could not write ${file}: ${(err as Error).message}`;
+  }
+}
+
 const envFlags = (flag: string, entry: ServerEntry): string[] =>
   Object.entries(entry.env ?? {}).flatMap(([k, v]) => [flag, `${k}=${v}`]);
 
@@ -166,6 +197,10 @@ export const CLIENTS: Client[] = [
     },
     add: (entry) => ['mcp', 'add', 'framesmith', ...envFlags('--env', entry), '--', entry.command, ...entry.args],
     remove: ['mcp', 'remove', 'framesmith'],
+    afterAdd: {
+      describe: (m) => `set startup_timeout_sec = ${CODEX_STARTUP_TIMEOUT_SEC} for framesmith in ${codexConfig(m)}`,
+      apply: (m) => setCodexStartupTimeout(m),
+    },
   },
   {
     kind: 'json',
@@ -256,7 +291,7 @@ export function snippetFor(client: Client, entry: ServerEntry): string {
 /** One client's change, decided before anything is written (so --dry-run can print it). */
 export type Change =
   | { client: Client; action: 'write'; file: string; text: string; backup: string | null }
-  | { client: Client; action: 'run'; program: string; steps: string[][] }
+  | { client: Client; action: 'run'; program: string; steps: string[][]; machine: Machine }
   | { client: Client; action: 'skip'; reason: string }
   | { client: Client; action: 'paste'; reason: string; file: string | null; snippet: string };
 
@@ -332,10 +367,10 @@ export function planChange(client: Client, m: Machine, entry: ServerEntry, mode:
   if (mode === 'uninstall') {
     return state === 'none'
       ? { client, action: 'skip', reason: 'framesmith is not set up there' }
-      : { client, action: 'run', program, steps: [client.remove] };
+      : { client, action: 'run', program, steps: [client.remove], machine: m };
   }
   if (state === 'same') return { client, action: 'skip', reason: 'already set up' };
-  return { client, action: 'run', program, steps: state === 'none' ? [client.add(entry)] : [client.remove, client.add(entry)] };
+  return { client, action: 'run', program, steps: state === 'none' ? [client.add(entry)] : [client.remove, client.add(entry)], machine: m };
 }
 
 /** A change as a line or two to print. */
@@ -343,7 +378,12 @@ export function describe(change: Change): string {
   const name = change.client.name;
   switch (change.action) {
     case 'write': return `${name}: write ${change.file}${change.backup ? ` (backup: ${change.backup})` : ' (new file)'}`;
-    case 'run': return change.steps.map((s) => `${name}: run ${[(change.client as CliClient).program, ...s].map(quote).join(' ')}`).join('\n');
+    case 'run': {
+      const client = change.client as CliClient;
+      const runs = change.steps.map((s) => `${name}: run ${[client.program, ...s].map(quote).join(' ')}`);
+      const adds = change.steps.some((s) => s !== client.remove);
+      return [...runs, ...(client.afterAdd && adds ? [`${name}: ${client.afterAdd.describe(change.machine)}`] : [])].join('\n');
+    }
     case 'skip': return `${name}: ${change.reason}`;
     case 'paste': return `${name}: ${change.reason}. Paste this${change.file ? ` into ${change.file}` : ''}:\n${indent(change.snippet)}`;
   }
@@ -373,6 +413,9 @@ export function applyChange(change: Change, m: Machine): string | null {
         return `${change.client.name}: \`${[(change.client as CliClient).program, ...step].join(' ')}\` failed: ${r.output || `exit ${r.status}`}`;
       }
     }
+    const after = (change.client as CliClient).afterAdd;
+    const added = change.steps.some((s) => s !== (change.client as CliClient).remove);
+    if (after && added) return after.apply(m);
   }
   return null;
 }

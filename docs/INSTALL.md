@@ -17,7 +17,7 @@ Restart the clients it set up afterwards, so they load framesmith.
 | Client | How | Where |
 |---|---|---|
 | Claude Code | `claude mcp add --scope user` | your user config, so every project has it |
-| Codex | `codex mcp add` | `~/.codex/config.toml` |
+| Codex | `codex mcp add`, then `startup_timeout_sec = 60` in framesmith's entry (Codex's 10-second default is shorter than framesmith takes to start) | `~/.codex/config.toml` |
 | Cursor | edits the file | `~/.cursor/mcp.json` |
 | Windsurf | edits the file | `~/.codeium/windsurf/mcp_config.json` |
 | VS Code | edits the file | `mcp.json` in your VS Code user folder (`~/Library/Application Support/Code/User/` on macOS, `~/.config/Code/User/` on Linux, `%APPDATA%\Code\User\` on Windows) |
@@ -101,7 +101,10 @@ Add to `~/.codex/config.toml`:
 [mcp_servers.framesmith]
 command = "npx"
 args = ["-y", "framesmith"]
+startup_timeout_sec = 60
 ```
+
+Keep `startup_timeout_sec`. Codex gives a server 10 seconds to start by default, and `npx -y framesmith` takes longer: npx re-installs a package named without an exact version every time it starts it, which took 13 to 16 seconds when we measured, cache or no cache. Without the setting, Codex starts every session without framesmith's tools. `npx framesmith install` adds it for you.
 
 ### Cursor
 
