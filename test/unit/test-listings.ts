@@ -65,10 +65,20 @@ const plugin = read(join(pluginDir, '.claude-plugin', 'plugin.json')) as { name:
 check('plugin and marketplace entry share the name "framesmith"', plugin.name === 'framesmith' && entry.name === 'framesmith');
 check('plugin version is the package version', plugin.version === pkg.version, `${plugin.version} / ${pkg.version}`);
 const mcp = plugin.mcpServers?.framesmith;
-check('the plugin runs exactly `npx -y framesmith`, as the installer and the README do',
-  mcp?.command === SERVER_COMMAND && JSON.stringify(mcp.args) === JSON.stringify(SERVER_ARGS) && Object.keys(plugin.mcpServers ?? {}).length === 1);
-const extras = readdirSync(pluginDir).filter((f) => f !== '.claude-plugin');
-check('the plugin carries no skill, hook, agent or command', extras.length === 0, extras.join(', '));
+// Anthropic's directory blocks a launcher that runs a package without an exact
+// version, so the plugin pins the release it ships with (the installer and the
+// README keep the bare name, which follows new releases).
+const pinned = [...SERVER_ARGS.slice(0, -1), `${SERVER_ARGS[SERVER_ARGS.length - 1]}@${pkg.version}`];
+check('the plugin runs the installer\'s server pinned to this version (`npx -y framesmith@<version>`)',
+  mcp?.command === SERVER_COMMAND && JSON.stringify(mcp.args) === JSON.stringify(pinned) && Object.keys(plugin.mcpServers ?? {}).length === 1, JSON.stringify(mcp?.args));
+check('the plugin passes no environment (the directory flags credentials from the user\'s machine)', !mcp?.env);
+const extras = readdirSync(pluginDir).filter((f) => f !== '.claude-plugin' && f !== 'README.md');
+check('the plugin carries no skill, hook, agent or command (only its manifest and README)', extras.length === 0, extras.join(', '));
+const readme = readFileSync(join(pluginDir, 'README.md'), 'utf-8').replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '');
+check('the plugin README has the 40 words outside code the directory requires', readme.split(/\s+/).filter(Boolean).length >= 40);
+check('…and says what it sends where (fonts, the browser download, the optional AI providers)',
+  /Google Fonts/.test(readme) && /Chrome for Testing/.test(readme) && /Anthropic|OpenAI/.test(readme));
+check('the plugin declares its licence', (plugin as { license?: string }).license === 'MIT');
 check('the installer\'s plugin command names this marketplace and plugin', CLAUDE_PLUGIN_INSTALL === `claude plugin install ${plugin.name} --marketplace vicmaster/framesmith` && marketplace.name === 'framesmith');
 
 const install = readFileSync('docs/INSTALL.md', 'utf-8');

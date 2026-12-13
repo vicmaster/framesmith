@@ -38,7 +38,7 @@ The runner gives each test its own temp folder (`TMPDIR`) and removes it when th
 
 ## Releasing
 
-1. Bump the version in `package.json`, `server.json` (both `version` fields) and `plugin/.claude-plugin/plugin.json`; `test/unit/test-listings.ts` fails until all four agree.
+1. Bump the version in `package.json`, `server.json` (both `version` fields) and `plugin/.claude-plugin/plugin.json` (its `version` and the pinned `framesmith@<version>` in its server's `args`); `test/unit/test-listings.ts` fails until they all agree.
 2. `npm publish`.
 3. Publish the same version to the official MCP registry: `mcp-publisher login github`, then `mcp-publisher publish` from the repo root. The registry checks that `server.json`'s `name` equals `mcpName` in the published `package.json`.
-4. Tag the release and write its notes on GitHub. The Claude plugin updates from this repo, so nothing else is published for it.
+4. Tag the release and write its notes on GitHub. The Claude plugin updates from this repo (the directory picks up the push), so nothing else is published for it. Don't bump the plugin to a version before it is on npm: its pinned `npx` would fail.
