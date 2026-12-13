@@ -1,0 +1,130 @@
+{
+  "components": {},
+  "createdAt": "2026-12-13T21:39:11.297Z",
+  "id": "LqiE16nSBw",
+  "lastModified": "2026-12-13T21:40:17.306Z",
+  "name": "Plugin icon",
+  "projectId": "repo-proj-bTSbHvdQ",
+  "root": {
+    "alignItems": "center",
+    "children": [
+      {
+        "fill": "#FF5B22",
+        "height": 64,
+        "id": "KjxayPxPG6",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 232,
+        "x": 152,
+        "y": 152
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 232,
+        "id": "fbwL3pcSBt",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 64,
+        "x": 152,
+        "y": 152
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 64,
+        "id": "rBSEI0CoFZ",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 232,
+        "x": 640,
+        "y": 152
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 232,
+        "id": "vjY4llINr1",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 64,
+        "x": 808,
+        "y": 152
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 64,
+        "id": "pUjNP2ZVnU",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 232,
+        "x": 152,
+        "y": 808
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 232,
+        "id": "4H-lr_I2Fv",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 64,
+        "x": 152,
+        "y": 640
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 64,
+        "id": "9mooB1B1qn",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 232,
+        "x": 640,
+        "y": 808
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 232,
+        "id": "diJbS65wH2",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 64,
+        "x": 808,
+        "y": 640
+      },
+      {
+        "d": "M480 772 V 432 Q 480 312 600 312 H 676",
+        "fill": "none",
+        "height": 1024,
+        "id": "6wrKOEewDi",
+        "position": "absolute",
+        "stroke": "#F4EEE6",
+        "strokeLinecap": "butt",
+        "strokeLinejoin": "miter",
+        "strokeWidth": 120,
+        "type": "path",
+        "viewBox": "0 0 1024 1024",
+        "width": 1024,
+        "x": 0,
+        "y": 0
+      },
+      {
+        "fill": "#FF5B22",
+        "height": 104,
+        "id": "0xhx1d9ZD2",
+        "position": "absolute",
+        "type": "rectangle",
+        "width": 332,
+        "x": 356,
+        "y": 444
+      }
+    ],
+    "fill": "#171411",
+    "height": 1024,
+    "id": "ZcUqb7NUVQ",
+    "justifyContent": "center",
+    "layout": "vertical",
+    "name": "Document",
+    "padding": 0,
+    "position": "relative",
+    "type": "document",
+    "width": 1024
+  },
+  "variables": {}
+}
