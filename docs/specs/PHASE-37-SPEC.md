@@ -146,3 +146,65 @@ The README also makes framesmith hard to understand at a glance. It is 30,442 wo
 - **The plugin and an existing install collide.** Both run exactly `npx -y framesmith`, which Claude Code treats as one server. `docs/INSTALL.md` still says to pick one, because the plugin's tool names differ and permission rules written for the old names would not match.
 - **The 5-minute bar hides a slow network.** Slice E records the download size and time separately from the steps a user takes.
 - **Adoption does not move.** Downloads are counted weekly from the npm API after each slice ships, against the 535 a week before this phase. The no-Node path is the next lever if slice E shows Node stopping people.
+
+---
+
+## Addendum: slice F, a smaller install (added 2026-12-13, after slice E)
+
+> Sources: slice E's timed first run against `framesmith@2.9.0-beta.0` (report in `docs/launch/phase-37-first-run.md`, local), and measurements of the installed packages on 2026-12-13. File and symbol references verified against `src/` at commit e8b9839.
+
+### Specify
+
+**Problem.** `npx -y framesmith`, the command every client config uses, re-installs framesmith on every start: 13 to 16 seconds each time, warm npm cache or not (an exact version, `framesmith@2.8.0`, starts in 1.7 seconds once cached; `--prefer-offline` and `--offline` change nothing). Codex waits 10 seconds for a server by default, so slice E had to add `startup_timeout_sec = 60` to Codex's entry. Every other client pays the same 15 seconds on every start.
+
+The time goes into unpacking files. Of the 39,054 files installed, 23,349 are `@material-symbols/svg-400` (91 MB on disk) and 5,744 are `lucide-static` (60 MB, most of it fonts and builds framesmith never reads). As a stand-in, `npm install` from a warm cache took 7.5 seconds with both packages and 2.6 seconds without (38,834 files against 9,741).
+
+The icon data framesmith actually uses is small: the 1,951 Lucide SVGs hold 0.9 MB of text and the 23,346 Material Symbols SVGs (outlined, rounded and sharp, with their `-fill` variants) hold 13 MB.
+
+**Goal.** Every start of `npx -y framesmith` is fast enough that no client needs a longer timeout, and the icons render exactly as they do today.
+
+| # | Requirement | Check |
+|---|---|---|
+| FR-F1 | The icons ship as data files inside the framesmith package: one for Lucide and one per Material Symbols style, each holding every SVG in that set as it is today (Lucide's license comment removed, as the renderer already does). `lucide-static` and `@material-symbols/svg-400` become devDependencies: the build reads them, the published package does not. | Unit: `package.json` has neither in `dependencies`; nothing under `src/` resolves either package at run time except the build script. |
+| FR-F2 | `getIconSvg`, `listIconNames`, `parseIconRef` and the import engine's icon hash index (`getIconHashIndex` in `src/import.ts`) read the data files, synchronously and offline, as they read the packages today. | Unit: every icon in every set returns byte-for-byte the SVG it returns from the packages today, for each size and colour path (`getIconSvg` output compared for all 25,297 icons). `matchIcon` finds the same refs. |
+| FR-F3 | The data files are generated, not committed: `npm run build` writes them into `icons/` at the package root, `files` ships that folder, and the test runner generates them when they are missing or were built from other package versions. | Unit: a stamp in the data records the source package versions; the runner rebuilds on a mismatch. CI builds before testing, as it does now. |
+| FR-F4 | The licences travel with the data: `icons/NOTICE` carries Lucide's ISC licence and Material Symbols' Apache-2.0 licence and notice. | Unit: the notice exists and names both, with their versions. |
+| FR-F5 | A published beta measures the result the way slice E did: a clean home and an empty npm cache, then repeated starts of `npx -y framesmith@next`. The re-install time, the install size and the file count are reported against slice E's 13 to 16 seconds, 236 MB and 39,054 files. If a start is under 10 seconds, the docs say Codex's timeout is a safety margin rather than a requirement; the installer keeps writing it either way. | Manual, in the PR, as slice E did. |
+
+**Non-goals.**
+- Fetching icons on demand. Every icon lookup is synchronous (the renderer, the evaluator's offline icon checks in fast mode, the viewer's own icons, the import hash index), and the evaluator's fast mode must not touch the network.
+- Trimming the icon sets. Every icon framesmith accepts today keeps rendering.
+- Pinning an exact version in client configs. It would make starts fast too, but clients would then never move to a new version without `framesmith update` rewriting every config, and the plugin and buttons could not follow.
+- Other large dependencies (`openai`, 2,701 files; `@anthropic-ai/sdk`, 1,114). They are a third of what is left and are needed at run time.
+
+### Clarify
+
+| Fork | Decided | By |
+|---|---|---|
+| Bundle the icons or fetch them when used | Bundle. The lookups are synchronous in the renderer, the evaluator and the import engine, and fast-mode evaluation is offline. 14 MB in four files replaces 151 MB in about 29,000. | Code: `getIconSvg` is called synchronously in `renderer.ts`, `evaluate.ts`, `viewer/components.ts`; measurement above. |
+| Store each full SVG or only its inner paths | The full SVG text. Inner paths only would save about 1.7 MB but would mean rebuilding each wrapper, and the output has to stay byte-for-byte the same. | Measurement: 13.9 MB full against 11.7 MB inner-only. |
+| Commit the generated data or build it | Build it. 14 MB of generated JSON in git would grow the repository on every icon-package bump; the packages already pin the versions. | Code precedent: `dist/` is built, not committed. |
+| One data file or several | One per set and style (Lucide, Material outlined, rounded, sharp), so rendering a Material outlined icon never parses the rounded and sharp data. Each loads on first use and stays in memory, as Lucide's directory does today. | Code: `materialSvg` already separates styles. |
+
+### Plan
+
+- **`scripts/build-icons.ts`** (new): reads `lucide-static/icons/*.svg` and `@material-symbols/svg-400/{outlined,rounded,sharp}/*.svg`, strips Lucide's licence comment, writes `icons/lucide.json`, `icons/material-outlined.json`, `icons/material-rounded.json`, `icons/material-sharp.json` (each `{ "source": "<package>@<version>", "icons": { name: svg } }`) and `icons/NOTICE`. `package.json`: `build` runs `tsc` then this script; `files` gains `icons`; the two packages move to `devDependencies`.
+- **`src/icons.ts`**: `loadLucide` and `materialSvg` read from the data files (resolved from the package root, beside `dist/`); `getLucideDir` and `getMaterialRoot` go. The size, colour and `-fill` handling stay as they are.
+- **`src/import.ts`**: `getIconHashIndex` builds its index from the same data (Lucide and Material outlined), not from the package folders.
+- **`scripts/run-tests.ts`**: before running, it runs `build-icons` when `icons/` is missing or its `source` versions differ from the installed packages'.
+- **Tests:** a parity test compares the new `getIconSvg` against the package files for every icon; the guard in `test/unit/test-browser.ts` (or a new `test-icons-bundle.ts`) fails on a runtime import of either package.
+- **Docs:** CONTRIBUTING notes that `npm run build` generates `icons/`; the README and `docs/INSTALL.md` change only if the measured start makes Codex's timeout optional.
+
+### Tasks
+
+| Slice | PR | Contents |
+|---|---|---|
+| F | 6 | `build-icons`, `icons.ts` and `import.ts` on the data files, devDependencies, the notice, the parity and guard tests, the runner hook; then a `2.9.0-beta.1` on `next` and the measurement in the PR |
+
+### Analyze
+
+- **An icon renders differently.** The parity test compares every icon's output with today's, byte for byte, before anything else changes.
+- **The package gets heavier to download.** The tarball grows by about 4 MB compressed, while the two packages it stops pulling in are larger and are re-unpacked on every start. Slice E's method measures the download and the unpack separately.
+- **A fresh clone runs the tests without building.** The runner generates the data when it is missing, so `npm test` keeps working from a clean checkout.
+- **The licences.** Bundling copies the icon artwork into framesmith's package, so the ISC and Apache-2.0 notices ship beside it.
+- **The start is still slow for another reason.** FR-F5 measures it on a published beta before anything is claimed; if the start stays above 10 seconds, the PR says what the time is spent on.
