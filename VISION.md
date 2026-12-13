@@ -649,7 +649,7 @@ framesmith is listed nowhere people look for MCP servers, installing it means ed
 
 - [x] Slice A — no Chrome download when a browser is installed: `puppeteer-core`, find an installed Chrome, Edge or Chromium first, download once into `~/.framesmith/browsers/` only when there is none
 - [x] Slice B — `npx framesmith install` (and `uninstall`, `update`, `doctor`): finds the clients on the machine, configures the ones you pick without touching anything else, and finishes by rendering a canvas
-- [ ] Slice C — a README a visitor can read in a few screens, with one-click buttons; the reference, viewer, AI providers and per-client setup move to `docs/`
+- [x] Slice C — a README a visitor can read in a few screens, with one-click buttons; the reference, viewer, AI providers and per-client setup move to `docs/`
 - [ ] Slice D — listed in the official MCP registry, and a Claude plugin from this repo for Anthropic's directory
 - [ ] Slice E — the first run timed from a clean home in every client on the test machine, under 5 minutes each
 
