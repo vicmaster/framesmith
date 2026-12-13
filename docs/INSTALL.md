@@ -73,7 +73,7 @@ Checks your Node version, finds the browser, renders a canvas through the server
 npx framesmith update
 ```
 
-Clients start framesmith with `npx`, which keeps using the copy it cached the first time. `update` removes framesmith from the npx cache, so each client fetches the latest version on its next start. Restart your clients afterwards. `--dry-run` shows what it would remove.
+Clients start framesmith with `npx`, which can run a copy it cached earlier. `update` removes framesmith from the npx cache, so each client fetches the latest version on its next start. Restart your clients afterwards. `--dry-run` shows what it would remove.
 
 ## Uninstall
 
