@@ -1,16 +1,40 @@
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname } from 'node:path';
 
-// Phase 16 Slice B — two bundled icon sets behind one `icon` prop:
+// Phase 16 Slice B — two icon sets behind one `icon` prop:
 //   - Lucide (stroke-based, 1,900+): unprefixed names — `icon: "search"` (back-compat)
 //   - Material Symbols (fill-based, 3,800+ × outlined/rounded/sharp): `icon: "material:check"`,
 //     style picked by `iconStyle` (default outlined); `-fill` suffixed names
-//     (`material:check-fill`) select the filled variant — they ship as distinct files.
-// Lucide preloads its whole directory once (small set, existing behavior);
-// Material reads per-icon on demand (7,800 files per style — preloading would
-// cost hundreds of ms for icons mostly never used) with a per-name cache.
+//     (`material:check-fill`) select the filled variant.
+// Phase 37 slice F — the icons ship as data files in the package (icons/, made
+// by scripts/build-icons.ts from the two icon packages, which are now only
+// build dependencies): `npx -y framesmith` re-installs on every start, and the
+// packages' 29,000 files made each start take 13 to 16 seconds. Each file
+// loads on first use and stays in memory: Lucide's whole set, and one
+// Material style at a time.
+
+/** Where the icon data lives: icons/ at the package root, beside dist/ (or src/). */
+export const ICONS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'icons');
+
+const loadedSets = new Map<string, Map<string, string>>();
+
+/** One data file's icons by name. A missing file is a broken install or an
+ * unbuilt checkout, never "no such icon", so it throws rather than miss. */
+export function iconSet(file: string): Map<string, string> {
+  const loaded = loadedSets.get(file);
+  if (loaded) return loaded;
+
+  const path = join(ICONS_DIR, file);
+  if (!existsSync(path)) {
+    throw new Error(`framesmith's icon data is missing (${path}). In a checkout, run \`npm run build\`; otherwise reinstall framesmith.`);
+  }
+  // [name, svg] pairs in the packages' file order (scripts/build-icons.ts).
+  const data = JSON.parse(readFileSync(path, 'utf-8')) as { icons: [string, string][] };
+  const set = new Map(data.icons);
+  loadedSets.set(file, set);
+  return set;
+}
 
 export type MaterialStyle = 'outlined' | 'rounded' | 'sharp';
 
@@ -30,32 +54,9 @@ export function parseIconRef(ref: string): IconRef {
   return { set: 'lucide', name: ref };
 }
 
-// ── Lucide (stroke-based, preloaded) ─────────────────────────────────────────
+// ── Lucide (stroke-based) ────────────────────────────────────────────────────
 
-let lucideCache: Map<string, string> | null = null;
-
-function getLucideDir(): string {
-  // Resolve from lucide-static package
-  const lucidePath = dirname(fileURLToPath(import.meta.resolve('lucide-static')));
-  // lucidePath points to dist/esm or dist/cjs, go up to package root
-  const packageRoot = join(lucidePath, '..', '..');
-  return join(packageRoot, 'icons');
-}
-
-function loadLucide(): Map<string, string> {
-  if (lucideCache) return lucideCache;
-  lucideCache = new Map();
-
-  const iconsDir = getLucideDir();
-  const files = readdirSync(iconsDir).filter((f) => f.endsWith('.svg'));
-  for (const file of files) {
-    const name = basename(file, '.svg');
-    const svg = readFileSync(join(iconsDir, file), 'utf-8');
-    lucideCache.set(name, svg);
-  }
-
-  return lucideCache;
-}
+const loadLucide = (): Map<string, string> => iconSet('lucide.json');
 
 function lucideSvg(name: string, size: number, color?: string): string | null {
   const svg = loadLucide().get(name);
@@ -70,28 +71,12 @@ function lucideSvg(name: string, size: number, color?: string): string | null {
     result = result.replace(/stroke="currentColor"/, `stroke="${color}"`);
   }
 
-  // Remove the license comment for cleaner HTML
-  result = result.replace(/<!--.*?-->\n?/s, '');
-
   return result;
 }
 
-// ── Material Symbols (fill-based, on-demand) ─────────────────────────────────
+// ── Material Symbols (fill-based, one style's file loaded on first use) ──────
 
 const MATERIAL_STYLES: readonly MaterialStyle[] = ['outlined', 'rounded', 'sharp'];
-const materialCache = new Map<string, string | null>(); // "style/name" → raw svg (null = known miss)
-let materialRoot: string | null | undefined; // undefined = not probed, null = package missing
-
-function getMaterialRoot(): string | null {
-  if (materialRoot !== undefined) return materialRoot;
-  try {
-    // The package has no JS entry point — resolve its package.json and take the dir.
-    materialRoot = dirname(fileURLToPath(import.meta.resolve('@material-symbols/svg-400/package.json')));
-  } catch {
-    materialRoot = null;
-  }
-  return materialRoot;
-}
 
 function materialSvg(name: string, size: number, color?: string, style: MaterialStyle = 'outlined'): string | null {
   // Names are file paths — allow only what Material Symbols file names use
@@ -99,15 +84,7 @@ function materialSvg(name: string, size: number, color?: string, style: Material
   // -fill suffix) and reject anything path-like (`.`, `/`).
   if (!name || !/^[a-z0-9_-]+$/i.test(name)) return null;
   const resolvedStyle = MATERIAL_STYLES.includes(style) ? style : 'outlined';
-  const key = `${resolvedStyle}/${name}`;
-
-  let raw = materialCache.get(key);
-  if (raw === undefined) {
-    const root = getMaterialRoot();
-    const path = root ? join(root, resolvedStyle, `${name}.svg`) : null;
-    raw = path && existsSync(path) ? readFileSync(path, 'utf-8') : null;
-    materialCache.set(key, raw);
-  }
+  const raw = iconSet(`material-${resolvedStyle}.json`).get(name);
   if (!raw) return null;
 
   // Material SVGs ship width/height="48" and fill-inheriting paths (no fill attr).

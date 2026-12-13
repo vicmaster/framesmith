@@ -184,7 +184,7 @@ Reference in nodes: `"color": "$text-primary"`, `"gap": "$spacing.md"`
 | MCP SDK | `@anthropic-ai/sdk` or `@modelcontextprotocol/sdk` |
 | Transport | stdio (default) + HTTP/SSE (optional) |
 | Rendering | Puppeteer + inline CSS (Flexbox) |
-| Icons | Lucide (1,900+ icons via lucide-static) |
+| Icons | Lucide (1,900+) and Material Symbols, shipped as generated data in icons/ |
 | Schema | TypeScript types + JSON Schema for validation |
 | Package | `framesmith` on npm |
 | License | MIT |
