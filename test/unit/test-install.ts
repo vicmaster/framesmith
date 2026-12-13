@@ -159,6 +159,35 @@ const json = (m: Fake, p: string) => JSON.parse(m.files.get(p) ?? 'null');
   check('a client CLI that fails is reported, with its output', code === 1 && text().includes('failed: boom'), text());
 }
 
+// --- Codex's startup timeout ---
+{
+  const config = join(HOME, '.codex', 'config.toml');
+  // What `codex mcp add` writes (the fake codex writes nothing, so the file is seeded).
+  const written = 'model = "o3"\n\n[mcp_servers.framesmith]\ncommand = "npx"\nargs = ["-y", "framesmith"]\n\n[mcp_servers.framesmith.env]\nFRAMESMITH_CHROME_PATH = "/x"\n\n[mcp_servers.other]\ncommand = "other"\n';
+  const m = machine({ programs: ['codex'], files: { [config]: written } });
+  const { d, text } = deps(m);
+  await runSetup('install', ['--client', 'codex'], d);
+  const after = m.files.get(config) ?? '';
+  check('Codex: startup_timeout_sec = 60 is added to the framesmith table, right under its header',
+    after.includes('[mcp_servers.framesmith]\nstartup_timeout_sec = 60\ncommand = "npx"'), after);
+  check('…and nothing else in the file changes', after.replace('startup_timeout_sec = 60\n', '') === written);
+  check('…and install says so', text().includes('set startup_timeout_sec = 60 for framesmith'));
+
+  const again = machine({ programs: ['codex'], files: { [config]: after } });
+  await runSetup('install', ['--client', 'codex'], deps(again).d);
+  check('…once: a second install does not add it twice', (again.files.get(config) ?? '').split('startup_timeout_sec').length === 2);
+
+  const missing = machine({ programs: ['codex'] });
+  const r = deps(missing);
+  const code = await runSetup('install', ['--client', 'codex'], r.d);
+  check('…when the table is not there, the problem is reported with the fix', code === 1 && r.text().includes('add startup_timeout_sec = 60 to it by hand'), r.text());
+
+  const un = machine({ programs: ['codex'], files: { [config]: written } });
+  const u = deps(un);
+  await runSetup('uninstall', ['--client', 'codex'], u.d);
+  check('uninstall does not mention the timeout', !u.text().includes('startup_timeout_sec'));
+}
+
 // --- Not found, and snippet-only clients ---
 {
   const m = machine();
