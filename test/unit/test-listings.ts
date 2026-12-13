@@ -79,6 +79,12 @@ check('the plugin README has the 40 words outside code the directory requires', 
 check('…and says what it sends where (fonts, the browser download, the optional AI providers)',
   /Google Fonts/.test(readme) && /Chrome for Testing/.test(readme) && /Anthropic|OpenAI/.test(readme));
 check('the plugin declares its licence', (plugin as { license?: string }).license === 'MIT');
+// The directory takes a square PNG of 512 to 2048 px, under 2 MB, at
+// .claude-plugin/icon.png. Designed in framesmith: .framesmith/releases/plugin-icon.json.
+const icon = readFileSync(join(pluginDir, '.claude-plugin', 'icon.png'));
+const [iconW, iconH] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+check('the plugin icon is a square PNG of 512 to 2048 px, under 2 MB',
+  icon.subarray(1, 4).toString() === 'PNG' && iconW === iconH && iconW >= 512 && iconW <= 2048 && icon.length < 2_000_000, `${iconW}x${iconH}, ${icon.length} bytes`);
 check('the installer\'s plugin command names this marketplace and plugin', CLAUDE_PLUGIN_INSTALL === `claude plugin install ${plugin.name} --marketplace vicmaster/framesmith` && marketplace.name === 'framesmith');
 
 const install = readFileSync('docs/INSTALL.md', 'utf-8');
