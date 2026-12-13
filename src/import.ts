@@ -12,15 +12,13 @@
 // friends degrade with warnings. The ImportReport is the contract — what
 // mapped, what stayed literal, what was dropped — never a pixel-perfect claim.
 
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import type { Canvas, DesignVariables, SceneNode } from './types.js';
 import { withPage, withIsolatedPage, loadContent } from './screenshot.js';
 import { classesToProps } from './tailwind-map.js';
 import { renderToHtml } from './renderer.js';
 import { ensureFontsForRender } from './fonts.js';
+import { iconSet } from './icons.js';
 
 // ── walker output ────────────────────────────────────────────────────────────
 
@@ -225,29 +223,19 @@ function getIconHashIndex(): Map<string, { ref: string }> {
   if (iconHashIndex) return iconHashIndex;
   iconHashIndex = new Map();
 
-  const addSet = (dir: string, refOf: (name: string) => string) => {
-    let files: string[];
-    try { files = readdirSync(dir).filter((f) => f.endsWith('.svg')); } catch { return; }
-    for (const file of files) {
-      const svg = readFileSync(join(dir, file), 'utf-8');
+  const addSet = (icons: Map<string, string>, refOf: (name: string) => string) => {
+    for (const [name, svg] of icons) {
       // Only index icons that are purely <path>-based (and nothing else drawable).
       const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]);
       if (!paths.length) continue;
       if (/<(circle|line|rect|polyline|polygon|ellipse)[\s>]/.test(svg)) continue;
-      const name = file.replace(/\.svg$/, '');
       const key = hashPaths(paths);
       if (!iconHashIndex!.has(key)) iconHashIndex!.set(key, { ref: refOf(name) });
     }
   };
 
-  try {
-    const lucideDir = join(dirname(fileURLToPath(import.meta.resolve('lucide-static'))), '..', '..', 'icons');
-    addSet(lucideDir, (n) => n);
-  } catch { /* set unavailable — recognition just misses */ }
-  try {
-    const materialRoot = dirname(fileURLToPath(import.meta.resolve('@material-symbols/svg-400/package.json')));
-    addSet(join(materialRoot, 'outlined'), (n) => `material:${n}`);
-  } catch { /* ditto */ }
+  addSet(iconSet('lucide.json'), (n) => n);
+  addSet(iconSet('material-outlined.json'), (n) => `material:${n}`);
 
   return iconHashIndex;
 }

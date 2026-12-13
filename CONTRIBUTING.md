@@ -10,13 +10,15 @@ npm run build
 # then point your client at: node /path/to/framesmith/dist/index.js
 ```
 
+`npm run build` compiles `src/` into `dist/` and generates `icons/`: the Lucide and Material Symbols icon data the package ships, read from the two icon packages (which are build-only dependencies) by `scripts/build-icons.ts`. The test runner generates `icons/` too when it is missing or was built from other package versions.
+
 Open pull requests against `master`. CI runs the Node-only tests and the browser tests on every pull request.
 
 ## Scripts
 
 | Command | What it does |
 |---------|--------------|
-| `npm run build` | Compile TypeScript to `dist/`. Required before the installed MCP server picks up changes — it loads `dist/index.js`. |
+| `npm run build` | Compile TypeScript to `dist/` and generate `icons/`. Required before the installed MCP server picks up changes — it loads `dist/index.js`. |
 | `npm run dev` | Run the server directly via `tsx` for local iteration. Does not affect the registered MCP server. |
 | `npm run viewer [port]` | Start the standalone viewer (default auto-picks from 3001). |
 | `npm test` | Run `test/unit`, every test that needs only Node (about a minute and a half). Alias for `test:fast`. |

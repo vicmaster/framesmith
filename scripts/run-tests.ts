@@ -30,6 +30,7 @@ import { availableParallelism, tmpdir, userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, type ChildProcess } from 'node:child_process';
+import { buildIcons, iconsStale } from './build-icons.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -55,6 +56,13 @@ const filters = args.filter((a) => !a.startsWith('--'));
 
 // Tests read paths relative to the repo root (`resolve('src/index.ts')`).
 process.chdir(REPO);
+
+// The icons render from generated data (Phase 37 slice F); a fresh checkout,
+// or one whose icon packages changed, gets it built before any test runs.
+if (iconsStale()) {
+  console.log('Building icons/ from the icon packages (scripts/build-icons.ts)…');
+  buildIcons();
+}
 
 /** Test paths under the root, as `<folder>/<file>`. */
 const discover = (folder: string): string[] => {

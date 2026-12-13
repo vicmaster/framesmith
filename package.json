@@ -19,6 +19,7 @@
   "main": "./dist/index.js",
   "files": [
     "dist",
+    "icons",
     "docs/GUIDELINES.md",
     "docs/INSTALL.md",
     "docs/REFERENCE.md",
@@ -31,7 +32,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && tsx scripts/build-icons.ts",
     "prepublishOnly": "npm run build",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
@@ -44,17 +45,17 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.96.0",
-    "@material-symbols/svg-400": "^0.44.12",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@puppeteer/browsers": "^3.3.2",
-    "lucide-static": "^0.577.0",
     "nanoid": "^5.1.16",
     "openai": "^6.38.0",
     "puppeteer-core": "^26.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@material-symbols/svg-400": "^0.44.12",
     "@types/node": "^22.15.3",
+    "lucide-static": "^0.577.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   },
