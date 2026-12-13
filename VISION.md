@@ -643,6 +643,22 @@ The same experiment on four product screens (a desktop editor, a store's product
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-36-SPEC.md`](docs/specs/PHASE-36-SPEC.md). Deliberately out of scope: new default looks for product screens (one brief each so far, and the desktop and dashboard ones are structural), a conventional project an agent picks by itself, and changes to the review's four questions._
 
+### Phase 37 — Easy to find, easy to install, works the first time
+
+framesmith is listed nowhere people look for MCP servers, installing it means editing a config file per client, and the first run downloads hundreds of megabytes of Chrome even when Chrome is installed. The README is 30,000 words, 77% of them reference, so a visitor has to dig for what framesmith is and how to install it. This phase is about adoption: one command that installs into every client and proves it works, listings where people look, a README that sells with the reference moved to `docs/`, and a first run timed from a clean machine.
+
+- [ ] Slice A — no Chrome download when a browser is installed: `puppeteer-core`, find an installed Chrome, Edge or Chromium first, download once into `~/.framesmith/browsers/` only when there is none
+- [ ] Slice B — `npx framesmith install` (and `uninstall`, `update`, `doctor`): finds the clients on the machine, configures the ones you pick without touching anything else, and finishes by rendering a canvas
+- [ ] Slice C — a README a visitor can read in a few screens, with one-click buttons; the reference, viewer, AI providers and per-client setup move to `docs/`
+- [ ] Slice D — listed in the official MCP registry, and a Claude plugin from this repo for Anthropic's directory
+- [ ] Slice E — the first run timed from a clean home in every client on the test machine, under 5 minutes each
+
+_Full spec-driven breakdown in [`docs/specs/PHASE-37-SPEC.md`](docs/specs/PHASE-37-SPEC.md). Deliberately out of scope: removing the Node requirement, an `.mcpb` bundle, a hosted remote server, and a docs site generator._
+
+### Phase 38 — A marketing site (planned)
+
+A real page for framesmith, designed in framesmith from a design direction, so what it does and how to install it live somewhere cleaner than the repository. It follows Phase 37, which gives it the install story and the docs to point at. Hosting and domain are decided when it is specced.
+
 ### Continuous integration (infrastructure)
 
 Nothing runs on a pull request today: no workflow, no branch protection, no checks. That held because a single disciplined maintainer ran things by hand, but it has already failed silently — the repository has 102 test files and no `test` script to run them as a suite, and two tests were found failing at the v2.0.0 tag itself. The missing runner is the root cause; a pipeline that is red on its first run only teaches you to ignore the red X. Running the suite together for the first time turned up three failing tests, two of them red at the v2.0.0 tag itself; all three are fixed.
