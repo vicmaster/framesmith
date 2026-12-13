@@ -40,10 +40,12 @@ Every client gets the same server: `npx -y framesmith`. When framesmith finds an
 | Flag | What it does |
 |---|---|
 | `--client <name>` | Set up only this client. Repeat it for more. Names: `claude-code`, `codex`, `cursor`, `windsurf`, `vscode`, `claude-desktop`, `gemini`, `zed`. |
-| `--yes` | Set up every client found, without asking. |
-| `--dry-run` | Print every change, write nothing. |
+| `--yes` (or `-y`) | Set up every client found, without asking. |
+| `--dry-run` | Print every change, write nothing (`update` takes it too). |
 
 Run from a script (no terminal), `install` never asks: pass `--client` or `--yes`.
+
+`install` and `doctor` exit `0` when framesmith is ready and `1` when something is wrong (a client it could not set up, a failed render). A bad flag, or no terminal and neither `--client` nor `--yes`, exits `2`.
 
 ## Check it works
 

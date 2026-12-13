@@ -100,7 +100,7 @@ No clone or build needed (requires Node 22.12+). One command sets up every MCP c
 npx framesmith install
 ```
 
-It finds Claude Code, Codex, Cursor, Windsurf, VS Code, Claude Desktop and Gemini CLI, asks which to set up, adds `npx -y framesmith` to each (backing up any config file it edits), and finishes by rendering a canvas, so you know it works. `npx framesmith doctor` runs that check again, `npx framesmith update` makes your clients fetch the latest version, and `npx framesmith uninstall` removes it. Details, flags and what it writes where: [docs/INSTALL.md](docs/INSTALL.md).
+It finds Claude Code, Codex, Cursor, Windsurf, VS Code, Claude Desktop, Gemini CLI and Zed (Zed gets a snippet to paste, never an edit), asks which to set up, adds `npx -y framesmith` to each (backing up any config file it edits), and finishes by rendering a canvas, so you know it works. `npx framesmith doctor` runs that check again, `npx framesmith update` makes your clients fetch the latest version, and `npx framesmith uninstall` removes it. Details, flags and what it writes where: [docs/INSTALL.md](docs/INSTALL.md).
 
 To set it up by hand instead, use your client's block below.
 
@@ -109,7 +109,7 @@ Screenshots need a browser. framesmith uses the Chrome, Chromium or Edge you alr
 ### Claude Code
 
 ```bash
-claude mcp add framesmith -- npx -y framesmith
+claude mcp add --scope user framesmith -- npx -y framesmith
 ```
 
 ### Codex
@@ -159,6 +159,36 @@ Add to `.vscode/mcp.json` (project-scoped) or your global MCP settings:
 ```json
 {
   "servers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Gemini CLI
+
+Add to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
+```
+
+### Zed
+
+Add to `~/.config/zed/settings.json`:
+
+```json
+{
+  "context_servers": {
     "framesmith": {
       "command": "npx",
       "args": ["-y", "framesmith"]
@@ -863,7 +893,7 @@ npx framesmith check-drift admin-stream-types --url https://staging.example.com/
 - Shared: `--project-dir <dir>` (where the `.framesmith/` discovery walk starts, default cwd — in CI, point it at the checkout) and `--json` for machine-readable output. Canvases resolve by id or exact name; an ambiguous name is an error — a gate must never check the wrong canvas.
 - Gated pages (auth headers/cookies) are the MCP tool's job — credentials don't belong in shell history.
 
-`npx framesmith` with no arguments still starts the MCP server; only these exact subcommands (plus `help`) are intercepted.
+`npx framesmith` with no arguments still starts the MCP server; only these exact subcommands (plus `help`, and the setup commands `install`, `uninstall`, `update` and `doctor`, see [Installation](#installation)) are intercepted.
 
 ### `canvas_version`
 
