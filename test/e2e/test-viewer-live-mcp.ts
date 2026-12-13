@@ -9,7 +9,7 @@ import { mkdtempSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 
@@ -54,7 +54,7 @@ const posted = await (await fetch(`${base}/api/canvas/${canvasId}/feedback`, { m
 const fbId = posted.entry?.id ?? posted.id;
 check('the comment is saved', typeof fbId === 'string');
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 await page.goto(`${base}/canvas/${canvasId}`, { waitUntil: 'load' });

@@ -7,7 +7,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-material-icons.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { getIconSvg, parseIconRef } from '../../src/icons.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
@@ -92,7 +92,7 @@ const expect = (name: string, ok: boolean, detail?: string) => checks.push({ nam
     ],
   };
   const html = renderToHtml(root, 200, 80);
-  const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+  const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: 'domcontentloaded' });

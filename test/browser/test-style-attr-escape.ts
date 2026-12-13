@@ -13,7 +13,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-style-attr-escape.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -38,7 +38,7 @@ const expect = (name: string, ok: boolean, detail?: string) => checks.push({ nam
 }
 
 // --- Browser-level: the escaped attribute parses back to the original CSS ---
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const html = renderToHtml({
     id: 'doc', type: 'document', fill: '#0F172A',

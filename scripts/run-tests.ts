@@ -37,7 +37,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = Number(process.env.FRAMESMITH_TEST_TIMEOUT_MS) || 180_000;
 
 /** A Chrome path that does not exist. A unit test that launches Chrome, through
- * src/screenshot.ts or puppeteer.launch directly, fails on it. */
+ * src/screenshot.ts or src/browser.ts launchChrome, fails on it. */
 const NO_CHROME = join(REPO, 'no-chrome-in-unit-tests');
 
 /** What a failed launch prints: src/screenshot.ts's message, then Puppeteer's own. */

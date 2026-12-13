@@ -96,6 +96,8 @@ Designs are authored through MCP tool calls from your AI assistant — in the vi
 
 No clone or build needed — register framesmith with your MCP client via `npx` (requires Node 22.12+).
 
+Screenshots need a browser. framesmith uses the Chrome, Chromium or Edge you already have, so installing it downloads none. On a machine with no browser, the first render downloads Chrome once (about 200 MB) into `~/.framesmith/browsers/`.
+
 ### Claude Code
 
 ```bash
@@ -1596,7 +1598,7 @@ npm run build
 | `npm run dev` | Run the server directly via `tsx` for local iteration. Does not affect the registered MCP server. |
 | `npm run viewer [port]` | Start the standalone viewer (default auto-picks from 3001). |
 | `npm test` | Run `test/unit`, every test that needs only Node (about a minute and a half). Alias for `test:fast`. |
-| `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs Chrome — `npx puppeteer browsers install chrome`. |
+| `npm run test:full` | The above plus `test/browser` and `test/e2e` (the tests that drive the MCP server or CLI). Needs a Chrome, Chromium or Edge, found the same way the server finds one (see `FRAMESMITH_CHROME_PATH` below). |
 | `npm run typecheck:tests` | Type-check the tests (`tsx` runs them without checking types). |
 | `npx tsx scripts/run-tests.ts <substring>` | Run just the tests whose path matches, such as `cliche` or `unit/`. |
 | `FRAMESMITH_TEST_JOBS=<n>` | How many tests run at once. By default unit tests run one per core minus one (up to 6) and browser/e2e tests half that (up to 3); `1` runs them one at a time. A test that times out while others run beside it gets one more run alone; passing then counts, but it is listed as passed on retry. |
@@ -1610,7 +1612,7 @@ The runner gives each test its own temp folder (`TMPDIR`) and removes it when th
 |----------|---------|
 | `FRAMESMITH_VIEWER_URL` | Point the MCP server at an external viewer (skips starting an embedded one). Use a loopback URL (`localhost` or `127.0.0.1`): the viewer refuses any other host name, so a proxy or tunnel that rewrites the host gets a 403. |
 | `FRAMESMITH_VIEWER_PORT` | Override the standalone viewer's port. |
-| `FRAMESMITH_CHROME_PATH` | Chrome binary for screenshots/exports (falls back to `PUPPETEER_EXECUTABLE_PATH`, then the Puppeteer-managed Chrome). Set it in the MCP server's env config — clients often launch servers with a minimal env. |
+| `FRAMESMITH_CHROME_PATH` | Browser binary for screenshots/exports. Without it, framesmith tries `PUPPETEER_EXECUTABLE_PATH`, then an installed Chrome, Chrome for Testing, Chromium or Edge, then a Chrome it downloaded before (`~/.framesmith/browsers/`), then Puppeteer's cache (`~/.cache/puppeteer`); with none of those, the first render downloads Chrome once into `~/.framesmith/browsers/`. A path that is not a browser is an error, never skipped. Set it in the MCP server's env config — clients often launch servers with a minimal env. |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](#choosing-who-does-the-critique). `OPENAI_API_KEY` can also make images, once [you choose it](#choosing-who-makes-the-images). |
 | `FRAMESMITH_LLM_PROVIDER` | Who does the critique: `anthropic`, `openai`, `codex`, `claude-code` or `command`. Outranks the choice saved with `ai_provider`. Any other value is ignored, and the result says so (`llmNote`, `flowNote`, or `note` in `canvas_revise`). |
 | `FRAMESMITH_LLM_COMMAND` | Your own program for the critique: a path, or a JSON array with arguments. |

@@ -6,7 +6,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-responsive-reflow.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { Breakpoint } from '../../src/screenshot.js';
 import type { SceneNode } from '../../src/types.js';
@@ -38,7 +38,7 @@ const breakpoints: Breakpoint[] = [
 // per-breakpoint path without booting an MCP server.
 const renderForBreakpoint = (bp: Breakpoint) => renderToHtml(root, bp.width, bp.height);
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 let allPass = true;
 
 try {

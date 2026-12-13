@@ -647,7 +647,7 @@ _Full spec-driven breakdown in [`docs/specs/PHASE-36-SPEC.md`](docs/specs/PHASE-
 
 framesmith is listed nowhere people look for MCP servers, installing it means editing a config file per client, and the first run downloads hundreds of megabytes of Chrome even when Chrome is installed. The README is 30,000 words, 77% of them reference, so a visitor has to dig for what framesmith is and how to install it. This phase is about adoption: one command that installs into every client and proves it works, listings where people look, a README that sells with the reference moved to `docs/`, and a first run timed from a clean machine.
 
-- [ ] Slice A — no Chrome download when a browser is installed: `puppeteer-core`, find an installed Chrome, Edge or Chromium first, download once into `~/.framesmith/browsers/` only when there is none
+- [x] Slice A — no Chrome download when a browser is installed: `puppeteer-core`, find an installed Chrome, Edge or Chromium first, download once into `~/.framesmith/browsers/` only when there is none
 - [ ] Slice B — `npx framesmith install` (and `uninstall`, `update`, `doctor`): finds the clients on the machine, configures the ones you pick without touching anything else, and finishes by rendering a canvas
 - [ ] Slice C — a README a visitor can read in a few screens, with one-click buttons; the reference, viewer, AI providers and per-client setup move to `docs/`
 - [ ] Slice D — listed in the official MCP registry, and a Claude plugin from this repo for Anthropic's directory

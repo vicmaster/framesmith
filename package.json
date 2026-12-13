@@ -31,10 +31,11 @@
     "@anthropic-ai/sdk": "^0.96.0",
     "@material-symbols/svg-400": "^0.44.12",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@puppeteer/browsers": "^3.3.2",
     "lucide-static": "^0.577.0",
     "nanoid": "^5.1.16",
     "openai": "^6.38.0",
-    "puppeteer": "^26.0.0",
+    "puppeteer-core": "^26.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -8,7 +8,7 @@ import '../env.js';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 
 const PORT = process.argv[2] ?? '3002';
 const OUT = join(tmpdir(), 'framesmith-navbar');
@@ -21,7 +21,7 @@ async function main() {
   const id = list[0].id;
   const url = `${base}/canvas/${id}`;
 
-  const browser = await puppeteer.launch({ headless: true });
+  const browser = await launchChrome({ headless: true });
   const page = await browser.newPage();
 
   const sizes = [

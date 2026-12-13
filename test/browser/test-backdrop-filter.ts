@@ -11,7 +11,7 @@ import '../env.js';
 //
 // Usage: npx tsx test/browser/test-backdrop-filter.ts
 
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { SceneNode } from '../../src/types.js';
 
@@ -80,7 +80,7 @@ function render(node: SceneNode): string {
 }
 
 // --- 7. Browser parses and computes the property ---
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 try {
   const html = render({
     id: 'glass', type: 'frame', width: 200, height: 200, fill: 'rgba(255,255,255,0.4)',

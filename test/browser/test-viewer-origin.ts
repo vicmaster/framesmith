@@ -6,7 +6,7 @@
 import '../env.js';
 import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'node:net';
-import puppeteer from 'puppeteer';
+import { launchChrome } from '../../src/browser.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject } from '../../src/workspaces.js';
 import { createCanvas, getCanvas } from '../../src/scene-graph.js';
 import { startViewer } from '../../src/viewer.js';
@@ -35,7 +35,7 @@ const otherPort = await freePort();
 const other = createHttpServer((_req, res) => { res.setHeader('Content-Type', 'text/html'); res.end('<!DOCTYPE html><title>other</title>'); });
 await new Promise<void>((r) => other.listen(otherPort, '127.0.0.1', r));
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
+const browser = await launchChrome({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
 
 for (const origin of [`http://127.0.0.1:${otherPort}`, `http://localhost:${otherPort}`]) {
