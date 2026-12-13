@@ -127,8 +127,14 @@ function resolveCanvas(ref: string): { canvas: Canvas } | { error: string } {
 export async function runCli(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === 'help' || command === '--help' || command === '-h') {
-    process.stdout.write(USAGE + '\n');
+    const { SETUP_USAGE } = await import('./setup.js');
+    process.stdout.write(`${SETUP_USAGE}\n\n${USAGE}\n`);
     return 0;
+  }
+  // Phase 37 slice B: the setup commands live in their own module.
+  if (command === 'install' || command === 'uninstall' || command === 'update' || command === 'doctor') {
+    const { runSetup, realDeps } = await import('./setup.js');
+    return runSetup(command, rest, realDeps());
   }
   if (command !== 'verify' && command !== 'check-drift') {
     process.stderr.write(`Unknown command "${command}"\n\n${USAGE}\n`);

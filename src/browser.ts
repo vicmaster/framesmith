@@ -16,6 +16,8 @@ import { PUPPETEER_REVISIONS } from 'puppeteer-core/internal/revisions.js';
 export interface Place {
   label: string;
   path: string;
+  /** Found in a download cache, which can be emptied: never worth pinning in a client config. */
+  cache?: true;
 }
 
 /** What the search reads from the machine, so each step can be faked in tests. */
@@ -118,7 +120,7 @@ export async function searchBrowser(deps: SearchDeps): Promise<Search> {
   for (const cache of caches) {
     tried.push(cache);
     const binary = (await deps.cached(cache.path)).find((p) => deps.isExecutable(p));
-    if (binary) return { found: { label: cache.label, path: binary }, tried };
+    if (binary) return { found: { label: cache.label, path: binary, cache: true }, tried };
   }
 
   return { found: null, tried };
@@ -263,7 +265,7 @@ export async function findBrowser(
 
   try {
     const done = await downloading;
-    return { label: 'framesmith\'s downloaded Chrome', path: done.path };
+    return { label: 'framesmith\'s downloaded Chrome', path: done.path, cache: true };
   } catch (err) {
     throw new Error(notFoundMessage(search, { dir, error: err instanceof Error ? err.message : String(err) }));
   }

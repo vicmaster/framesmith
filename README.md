@@ -94,7 +94,15 @@ Designs are authored through MCP tool calls from your AI assistant — in the vi
 
 ## Installation
 
-No clone or build needed — register framesmith with your MCP client via `npx` (requires Node 22.12+).
+No clone or build needed (requires Node 22.12+). One command sets up every MCP client on your machine:
+
+```bash
+npx framesmith install
+```
+
+It finds Claude Code, Codex, Cursor, Windsurf, VS Code, Claude Desktop and Gemini CLI, asks which to set up, adds `npx -y framesmith` to each (backing up any config file it edits), and finishes by rendering a canvas, so you know it works. `npx framesmith doctor` runs that check again, `npx framesmith update` makes your clients fetch the latest version, and `npx framesmith uninstall` removes it. Details, flags and what it writes where: [docs/INSTALL.md](docs/INSTALL.md).
+
+To set it up by hand instead, use your client's block below.
 
 Screenshots need a browser. framesmith uses the Chrome, Chromium or Edge you already have, so installing it downloads none. On a machine with no browser, the first render downloads Chrome once (about 200 MB) into `~/.framesmith/browsers/`.
 

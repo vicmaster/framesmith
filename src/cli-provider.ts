@@ -41,7 +41,7 @@ function isExecutable(path: string): boolean {
   }
 }
 
-const findProgram = (name: string): string | undefined => trustedPath().map((dir) => join(dir, name)).find(isExecutable);
+export const findProgram = (name: string): string | undefined => trustedPath().map((dir) => join(dir, name)).find(isExecutable);
 
 /** Why a built-in CLI cannot run here, or undefined when it can. */
 export function programProblem(name: string): string | undefined {
