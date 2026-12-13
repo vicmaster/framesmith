@@ -639,7 +639,7 @@ The same experiment on four product screens (a desktop editor, a store's product
 
 - [x] Slice A — one gate for every canvas: `no-direction`, `default-look` and the review apply whatever the purpose; a conventional project, recorded with the user's words, satisfies them
 - [x] Slice B — regions for app screens: the review's coverage check steps into a sidebar-and-main layout until it finds the panels, so an app screen is judged region by region
-- [ ] Slice C — agent surfaces across the phase, and an acceptance re-run of the four product briefs, framesmith only, with no instruction to roll a direction
+- [x] Slice C — agent surfaces across the phase, and an acceptance re-run of the four product briefs, framesmith only, with no instruction to roll a direction
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-36-SPEC.md`](docs/specs/PHASE-36-SPEC.md). Deliberately out of scope: new default looks for product screens (one brief each so far, and the desktop and dashboard ones are structural), a conventional project an agent picks by itself, and changes to the review's four questions._
 
