@@ -15,6 +15,9 @@ import { findProgram } from './cli-provider.js';
 export const SERVER_COMMAND = 'npx';
 export const SERVER_ARGS = ['-y', 'framesmith'];
 
+/** The other way into Claude Code: the plugin in this repo (.claude-plugin/), which runs the same server. */
+export const CLAUDE_PLUGIN_INSTALL = 'claude plugin install framesmith --marketplace vicmaster/framesmith';
+
 /** The server entry every client gets. */
 export interface ServerEntry {
   command: string;

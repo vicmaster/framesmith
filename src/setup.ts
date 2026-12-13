@@ -16,7 +16,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, searchBrowser, systemDeps, type Place } from './browser.js';
 import {
-  CLIENTS, CLIENT_IDS, applyChange, describe, isConfigured, isPresent, npxCopies, planChange, realMachine, serverEntry,
+  CLAUDE_PLUGIN_INSTALL, CLIENTS, CLIENT_IDS, applyChange, describe, isConfigured, isPresent, npxCopies, planChange, realMachine, serverEntry,
   type Client, type Machine, type ServerEntry,
 } from './install.js';
 
@@ -126,6 +126,9 @@ async function install(flags: Flags, deps: SetupDeps): Promise<number> {
 
   const changes = clients.map((c) => planChange(c, machine, entry, 'install'));
   changes.forEach((c) => io.out(describe(c)));
+  if (clients.some((c) => c.id === 'claude-code')) {
+    io.out(`Claude Code: to use the framesmith plugin instead, run \`${CLAUDE_PLUGIN_INSTALL}\` (one or the other, not both: their tool names differ).`);
+  }
   if (pinned) io.out(`Browser: ${browser!.label} at ${pinned} (written as FRAMESMITH_CHROME_PATH).`);
   else if (browser) io.out(`Browser: ${browser.label} at ${browser.path}.`);
   else io.out('Browser: none found yet. The check below finds one, or downloads Chrome once (about 200 MB) into ~/.framesmith/browsers/.');

@@ -8,7 +8,7 @@
 // Usage: npx tsx test/unit/test-install.ts
 
 import { join } from 'node:path';
-import { CLIENTS, CLIENT_IDS, isConfigured, npxCopies, planChange, serverEntry, type Machine } from '../../src/install.js';
+import { CLAUDE_PLUGIN_INSTALL, CLIENTS, CLIENT_IDS, isConfigured, npxCopies, planChange, serverEntry, type Machine } from '../../src/install.js';
 import { FIRST_ASK, runSetup, type RenderCheck, type SetupDeps } from '../../src/setup.js';
 import type { Place } from '../../src/browser.js';
 
@@ -128,8 +128,9 @@ const json = (m: Fake, p: string) => JSON.parse(m.files.get(p) ?? 'null');
 // --- Clients with their own CLI ---
 {
   const m = machine({ programs: ['claude', 'codex'] });
-  const { d } = deps(m);
+  const { d, text } = deps(m);
   await runSetup('install', ['--client', 'claude-code', '--client', 'codex'], d);
+  check('Claude Code users are offered the plugin as the other way in', text().includes(CLAUDE_PLUGIN_INSTALL) && text().includes('not both'));
   const claude = m.runs.find((r) => r.program === '/usr/bin/claude')?.args.join(' ');
   check('Claude Code: claude mcp add --scope user with the browser and the command',
     claude === `mcp add framesmith --scope user -e FRAMESMITH_CHROME_PATH=${CHROME} -- npx -y framesmith`, claude);

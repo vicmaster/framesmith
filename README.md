@@ -20,6 +20,8 @@ It finds the MCP clients on your machine, asks which to set up, and finishes by 
 
 [![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=framesmith&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImZyYW1lc21pdGgiXX0%3D) [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_framesmith-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522framesmith%2522%252C%2522type%2522%253A%2522stdio%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522framesmith%2522%255D%257D)
 
+In Claude Code you can also install it as a plugin: `claude plugin install framesmith --marketplace vicmaster/framesmith`.
+
 You need Node 22.12 or newer. Screenshots use the Chrome, Chromium or Edge you already have; with none, framesmith downloads Chrome once. To check everything later, run `npx framesmith doctor`. Every other way to install, client by client: [docs/INSTALL.md](docs/INSTALL.md).
 
 ## The first thing to ask

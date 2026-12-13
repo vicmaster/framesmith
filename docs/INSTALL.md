@@ -25,7 +25,7 @@ Restart the clients it set up afterwards, so they load framesmith.
 | Gemini CLI | edits the file | `~/.gemini/settings.json` |
 | Zed | prints a snippet | Zed's settings allow comments, so framesmith never edits them: paste the snippet into `~/.config/zed/settings.json` |
 
-Every client gets the same server: `npx -y framesmith`. When framesmith finds an installed browser, it also writes its path as `FRAMESMITH_CHROME_PATH` in the entry, because clients often start servers with a minimal environment.
+Every client gets the same server: `npx -y framesmith`. For Claude Code, `install` also prints the [plugin](#claude-code-plugin) command as an alternative. When framesmith finds an installed browser, it also writes its path as `FRAMESMITH_CHROME_PATH` in the entry, because clients often start servers with a minimal environment.
 
 ### It never damages a config file
 
@@ -46,6 +46,18 @@ Every client gets the same server: `npx -y framesmith`. When framesmith finds an
 Run from a script (no terminal), `install` never asks: pass `--client` or `--yes`.
 
 `install` and `doctor` exit `0` when framesmith is ready and `1` when something is wrong (a client it could not set up, a failed render). A bad flag, or no terminal and neither `--client` nor `--yes`, exits `2`.
+
+## Claude Code plugin
+
+In Claude Code you can install framesmith as a plugin instead:
+
+```bash
+claude plugin install framesmith --marketplace vicmaster/framesmith
+```
+
+Or, inside a Claude Code session, `/plugin install framesmith --marketplace vicmaster/framesmith`. The one-step form needs a recent Claude Code; if yours doesn't know `--marketplace`, run `/plugin marketplace add vicmaster/framesmith`, then `/plugin install framesmith@framesmith`.
+
+The plugin runs the same server, `npx -y framesmith`, and adds nothing else: no skills, hooks or agents. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
 
 ## Check it works
 
