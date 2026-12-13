@@ -85,7 +85,10 @@ const MAC_EDGE = '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge
 
   const linux = await searchBrowser(fakeDeps({ platform: 'linux', home: '/home/u', present: ['/usr/bin/chromium'] }));
   check('Linux finds Chromium at /usr/bin/chromium', linux.found?.path === '/usr/bin/chromium' && linux.found.label === 'Chromium');
-  check('Linux tries Google Chrome first', installedPlaces('linux', {}, '/home/u')[0].path === '/usr/bin/google-chrome');
+  check('Linux tries the real Chrome binary before the /usr/bin launcher script',
+    installedPlaces('linux', {}, '/home/u')[0].path === '/opt/google/chrome/chrome');
+  const both = await searchBrowser(fakeDeps({ platform: 'linux', home: '/home/u', present: ['/usr/bin/google-chrome', '/opt/google/chrome/chrome'] }));
+  check('…and picks it when both exist', both.found?.path === '/opt/google/chrome/chrome');
 
   const winEnv = { PROGRAMFILES: 'C:\\Program Files', 'PROGRAMFILES(X86)': 'C:\\Program Files (x86)', LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' };
   const win = installedPlaces('win32', winEnv, 'C:\\Users\\u');

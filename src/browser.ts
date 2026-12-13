@@ -81,12 +81,14 @@ export function installedPlaces(platform: NodeJS.Platform, env: NodeJS.ProcessEn
     ];
   }
 
-  // Linux and the other Unixes.
+  // Linux and the other Unixes. The real binary comes before the /usr/bin
+  // launcher: those launchers are shell scripts that need readlink and dirname
+  // on PATH, and MCP clients may start the server with a minimal PATH.
   const at = (label: string, paths: string[]): Place[] => paths.map((path) => ({ label, path }));
   return [
-    ...at('Google Chrome', ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/opt/google/chrome/chrome']),
-    ...at('Chromium', ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium']),
-    ...at('Microsoft Edge', ['/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable', '/opt/microsoft/msedge/msedge']),
+    ...at('Google Chrome', ['/opt/google/chrome/chrome', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable']),
+    ...at('Chromium', ['/usr/lib/chromium/chromium', '/usr/lib/chromium-browser/chromium-browser', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium']),
+    ...at('Microsoft Edge', ['/opt/microsoft/msedge/msedge', '/usr/bin/microsoft-edge', '/usr/bin/microsoft-edge-stable']),
   ];
 }
 
