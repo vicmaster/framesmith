@@ -47,6 +47,18 @@ Run from a script (no terminal), `install` never asks: pass `--client` or `--yes
 
 `install` and `doctor` exit `0` when framesmith is ready and `1` when something is wrong (a client it could not set up, a failed render). A bad flag, or no terminal and neither `--client` nor `--yes`, exits `2`.
 
+## Claude Code plugin
+
+In Claude Code you can install framesmith as a plugin instead:
+
+```bash
+claude plugin install framesmith --marketplace vicmaster/framesmith
+```
+
+Or, inside a Claude Code session, `/plugin install framesmith --marketplace vicmaster/framesmith`. This needs Claude Code 2.1.292 or later; on an older one, run `/plugin marketplace add vicmaster/framesmith`, then `/plugin install framesmith@framesmith`.
+
+The plugin runs the same server, `npx -y framesmith`, and adds nothing else: no skills, hooks or agents. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
+
 ## Check it works
 
 ```bash

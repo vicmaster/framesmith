@@ -1,0 +1,15 @@
+{
+  "name": "framesmith",
+  "description": "framesmith, the design canvas for AI coding agents",
+  "owner": {
+    "name": "Victor Velazquez",
+    "url": "https://github.com/vicmaster"
+  },
+  "plugins": [
+    {
+      "name": "framesmith",
+      "source": "./plugin",
+      "description": "A design canvas for your agent: it rolls a design direction, builds from vetted patterns, and clears a quality gate before you see the design."
+    }
+  ]
+}

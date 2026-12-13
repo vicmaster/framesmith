@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.vicmaster/framesmith",
+  "title": "framesmith",
+  "description": "Design canvas for AI coding agents: a design direction and a quality gate before any code.",
+  "websiteUrl": "https://github.com/vicmaster/framesmith#readme",
+  "repository": {
+    "url": "https://github.com/vicmaster/framesmith",
+    "source": "github"
+  },
+  "version": "2.8.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "framesmith",
+      "version": "2.8.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "FRAMESMITH_CHROME_PATH",
+          "description": "Browser binary for screenshots. Optional: framesmith finds an installed Chrome, Chromium or Edge, or downloads Chrome once.",
+          "isRequired": false,
+          "format": "filepath"
+        },
+        {
+          "name": "FRAMESMITH_VIEWER_URL",
+          "description": "A running standalone viewer to use instead of starting an embedded one, such as http://localhost:3001.",
+          "isRequired": false
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "description": "Optional: enables the vision critique through Anthropic.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "description": "Optional: enables the vision critique through OpenAI, and images once chosen.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "framesmith",
+  "displayName": "framesmith",
+  "version": "2.8.0",
+  "description": "A design canvas for your agent: it rolls a design direction, builds from vetted patterns, and clears a quality gate before you see the design.",
+  "author": {
+    "name": "Victor Velazquez",
+    "url": "https://github.com/vicmaster"
+  },
+  "homepage": "https://github.com/vicmaster/framesmith#readme",
+  "repository": "https://github.com/vicmaster/framesmith",
+  "license": "MIT",
+  "keywords": ["design", "ui", "canvas", "mcp", "design-system"],
+  "mcpServers": {
+    "framesmith": {
+      "command": "npx",
+      "args": ["-y", "framesmith"]
+    }
+  }
+}
