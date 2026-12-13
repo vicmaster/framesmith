@@ -57,7 +57,7 @@ claude plugin install framesmith --marketplace vicmaster/framesmith
 
 Or, inside a Claude Code session, `/plugin install framesmith --marketplace vicmaster/framesmith`. The one-step form needs a recent Claude Code; if yours doesn't know `--marketplace`, run `/plugin marketplace add vicmaster/framesmith`, then `/plugin install framesmith@framesmith`.
 
-The plugin runs the same server, `npx -y framesmith`, and adds nothing else: no skills, hooks or agents. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
+The plugin runs the same server, pinned to the framesmith release the plugin version ships with (`npx -y framesmith@<version>`), and adds nothing else: no skills, hooks or agents. Anthropic's directory requires the exact version, and a pinned version also starts faster, because npx reuses it from its cache instead of re-installing. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
 
 ## Check it works
 

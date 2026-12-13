@@ -10,11 +10,20 @@
   "homepage": "https://github.com/vicmaster/framesmith#readme",
   "repository": "https://github.com/vicmaster/framesmith",
   "license": "MIT",
-  "keywords": ["design", "ui", "canvas", "mcp", "design-system"],
+  "keywords": [
+    "design",
+    "ui",
+    "canvas",
+    "mcp",
+    "design-system"
+  ],
   "mcpServers": {
     "framesmith": {
       "command": "npx",
-      "args": ["-y", "framesmith"]
+      "args": [
+        "-y",
+        "framesmith@2.9.0"
+      ]
     }
   }
 }
