@@ -254,6 +254,9 @@ export interface ResolveOptions {
   /** Injectable for tests — no network in CI. */
   fetchImpl?: typeof fetch;
   timeoutMs?: number;
+  /** Fail at once for a family whose last try failed less than this ago.
+   * Unset: every call tries again. */
+  retryAfterMs?: number;
 }
 
 export interface ResolvedFamily {
@@ -364,18 +367,36 @@ export async function resolveFamily(family: string, opts: ResolveOptions = {}): 
     : undefined;
   if (cached && (rechecked.has(key) || !mayLackWeights(entry))) return cached;
 
-  try {
-    if (cached) rechecked.add(key);
-    const extracted = extractFontFaces(await fetchFamilyCss(family, opts));
-    if (!extracted.length) throw new Error('no usable @font-face declarations in the stylesheet');
+  if (cached) rechecked.add(key);
+  const failed = failures.get(key);
+  if (!cached && failed && Date.now() - failed.at < (opts.retryAfterMs ?? 0)) throw failed.error;
 
-    const faces = await cacheFaces(family, extracted, opts, true);
-    return { family, faces: registryFacesToFontFaces(faces), fromCache: false };
+  // Renders that need the same family at once share one download.
+  const download = downloads.get(key) ?? downloadFamily(family, opts).finally(() => downloads.delete(key));
+  downloads.set(key, download);
+  try {
+    const resolved = await download;
+    failures.delete(key);
+    return resolved;
   } catch (err) {
     if (cached) return cached;
-    throw new FontResolveError(family, err instanceof Error ? err.message : String(err));
+    const error = new FontResolveError(family, err instanceof Error ? err.message : String(err));
+    failures.set(key, { at: Date.now(), error });
+    throw error;
   }
 }
+
+async function downloadFamily(family: string, opts: ResolveOptions): Promise<ResolvedFamily> {
+  const extracted = extractFontFaces(await fetchFamilyCss(family, opts));
+  if (!extracted.length) throw new Error('no usable @font-face declarations in the stylesheet');
+
+  const faces = await cacheFaces(family, extracted, opts, true);
+  return { family, faces: registryFacesToFontFaces(faces), fromCache: false };
+}
+
+/** Downloads under way, and the last failure of each family, by lowercased name. */
+const downloads = new Map<string, Promise<ResolvedFamily>>();
+const failures = new Map<string, { at: number; error: FontResolveError }>();
 
 /** One-weight entries already asked for again in this process: offline, a
  * render must not wait for the network every time. */
