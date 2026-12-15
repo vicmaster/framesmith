@@ -101,7 +101,7 @@ const CONTROL_TYPES = new Set(['toggle', 'checkbox', 'radio', 'select']);
  * (frames with the same ≥2 child count). Import gives tables named
  * Table/Row/Cell frames (Phase 18); hand-built and data-table-structure
  * tables match the generic shape. Divider hairlines (childless frames)
- * are ignored when counting rows. */
+ * are ignored when counting rows. Below the first row, they must look alike. */
 function detectTable(node: SceneNode): { columnCount: number; headers: string[]; rowCount: number } | null {
   if (node.type !== 'frame' || !node.children || node.children.length < 2) return null;
   // Phase 26 slice A — a grid container is a COMPOSITION, never a table:
@@ -126,7 +126,12 @@ function detectTable(node: SceneNode): { columnCount: number; headers: string[];
   // an identity dot, a name and a count. A table with a text header row never
   // matches, since its header row leads with text.
   if (!named0 && rows.every((r) => isLeadingMark(r.children![0]))) return null;
+  if (!named0 && isNumberedList(rows)) return null;
   if (!named0 && isTextList(rows)) return null;
+  // A page section can stack rows with the same number of children: a title
+  // bar, two pictures, a sentence beside a link. Under its header, a table
+  // repeats one row.
+  if (!named0 && !repeatsOneRow(rows.slice(1))) return null;
   const named = named0;
   // Modal cell count across candidate rows; require it to dominate unless the
   // frame is an import-named Table (trusted shape).
@@ -143,6 +148,40 @@ function detectTable(node: SceneNode): { columnCount: number; headers: string[];
   // only claim table when the first row reads as a header (unless import-named).
   if (!named && headers.length < 2) return null;
   return { columnCount: modalCount, headers: headers.map((h) => h.trim()), rowCount: rows.length };
+}
+
+const DECORATION = new Set(['frame', 'rectangle', 'ellipse', 'path', 'icon']);
+
+/** What a cell holds, so that a chip, a control and a dash match in one
+ * column, and a picture does not match text. */
+function cellKind(cell: SceneNode): 'content' | 'picture' | 'blank' {
+  let kind: 'content' | 'picture' | 'blank' = 'blank';
+  (function walk(n: SceneNode): void {
+    if (n.type === 'image' || n.type === 'chart') { if (kind === 'blank') kind = 'picture'; }
+    else if (n.type === 'text' ? n.content?.trim() : !DECORATION.has(n.type)) kind = 'content';
+    n.children?.forEach(walk);
+  })(cell);
+  return kind;
+}
+
+/** Two thirds of the rows or more hold the same kinds of cells, and their first
+ * text has the same size. */
+function repeatsOneRow(rows: SceneNode[]): boolean {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const look = JSON.stringify([row.children!.map(cellKind), firstTextNode(row)?.fontSize]);
+    counts.set(look, (counts.get(look) ?? 0) + 1);
+  }
+  return Math.max(...counts.values()) >= rows.length * 2 / 3;
+}
+
+/** Steps: every row is a number beside its text, counting up from 1. A ranking
+ * has more columns. */
+function isNumberedList(rows: SceneNode[]): boolean {
+  return rows.every((row, i) => {
+    const number = row.children!.length === 2 ? firstTextNode(row.children![0])?.content?.trim() : undefined;
+    return number !== undefined && /^\d+[.)]?$/.test(number) && parseInt(number, 10) === i + 1;
+  });
 }
 
 /** A menu, a set of terms: every row is two plain texts, the first row looks
@@ -166,12 +205,13 @@ function rowLook(row: SceneNode): string {
   return JSON.stringify([row.fill, texts]);
 }
 
-/** An icon, a dot (an ellipse, or a childless frame or rectangle whose known
- * dimensions are all 12px or less — import can drop one of them), or an image
- * of 24px or less. */
+/** An icon, a bullet (a text with no letter or digit), a dot (an ellipse, or a
+ * childless frame or rectangle whose known dimensions are all 12px or less:
+ * import can drop one of them), or an image of 24px or less. */
 function isLeadingMark(node: SceneNode | undefined): boolean {
   if (!node) return false;
   if (node.type === 'icon' || node.type === 'ellipse') return true;
+  if (node.type === 'text') return !!node.content?.trim() && !/[\p{L}\p{N}]/u.test(node.content);
   const dims = [node.width, node.height].filter((d): d is number => typeof d === 'number');
   if ((node.type === 'frame' || node.type === 'rectangle') && !(node.children?.length)) {
     return dims.length > 0 && dims.every((d) => d <= 12);
@@ -180,13 +220,17 @@ function isLeadingMark(node: SceneNode | undefined): boolean {
   return false;
 }
 
-function firstText(node: SceneNode): string | null {
-  if (node.type === 'text' && typeof node.content === 'string' && node.content.trim()) return node.content;
+function firstTextNode(node: SceneNode): SceneNode | null {
+  if (node.type === 'text' && typeof node.content === 'string' && node.content.trim()) return node;
   for (const c of node.children ?? []) {
-    const t = firstText(c);
+    const t = firstTextNode(c);
     if (t) return t;
   }
   return null;
+}
+
+function firstText(node: SceneNode): string | null {
+  return firstTextNode(node)?.content ?? null;
 }
 
 /** Nearest label for a control: the closest preceding text sibling, else the

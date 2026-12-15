@@ -21,7 +21,7 @@ const store = seedViewerStore();
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const all = (html: string, re: RegExp) => [...html.matchAll(re)].map((m) => m[1]);
 
-// Below the bar: the pattern library's dashboard (95).
+// Below the bar: the dashboard with a table and no designed states (95).
 const dash = getCanvas(store.ids.dashboard)!;
 const ev = await evaluateCanvas(dash, { mode: 'fast', designedStates: [] });
 const html = renderQualityPanel(ev, dash);

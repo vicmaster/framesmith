@@ -97,10 +97,15 @@ export function seedViewerStore(): ViewerStore {
   touchCanvas(withFeedback.id);
   ids.withFeedback = withFeedback.id;
 
-  // Either side of the bar (a score above 95): the pattern library's own
-  // dashboard scores 95, and a marquee-hero copy (100) with an off-scale note
+  // Either side of the bar (a score above 95): the dashboard with a data table
+  // and no empty or loading state scores 95, and a marquee-hero copy (100) with an off-scale note
   // (13px, low contrast) and one off-scale gap scores 96. The fixture test
   // asserts both, so a scoring change shows up there, not in a page test.
+  const dashboard = getCanvas(ids.dashboard)!;
+  const { createdAt, lastModified } = dashboard;
+  applyStructure(dashboard, 'data-table', { targetId: 'db-main' });
+  touchCanvas(dashboard.id);
+  Object.assign(dashboard, { createdAt, lastModified });
   ids.at95 = ids.dashboard;
   const at96 = copyCanvas('marquee-hero.json', pattern.id, 'marquee-96');
   parseAndExecute(at96.root, AT_96_OPS, at96);

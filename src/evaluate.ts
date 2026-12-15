@@ -1,6 +1,6 @@
 import { getDirection, matchDefaultLook, reviewChecklist, reviewStatus, type ReviewId, type ReviewStatus } from './direction.js';
 import { canvasVersionHash } from './version.js';
-import { ensureFresh, getCanvas } from './scene-graph.js';
+import { ensureFresh, getCanvas, findNode } from './scene-graph.js';
 import { collectReferencedFamilies, SYSTEM_FAMILIES } from './fonts.js';
 import { classifyFamily, firstFamily } from './font-class.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
@@ -2851,18 +2851,25 @@ function checkCoverage(canvas: Canvas, designedStates: string[]): { result: Chec
   const expanded = expandTree(canvas.root, canvas).root;
   const inv: ReturnType<typeof extractInventory> & { textInputs?: number } = extractInventory(expanded);
   inv.textInputs = countTextInputs(expanded, new Set(inv.tables.map((t) => t.nodeId)));
-  const demanded = new Map<string, string>(); // state → noun that demanded it
+  // Name what was read as a table, so a wrong reading can be seen and fixed.
+  const tableNames = inv.tables.map((t) => (t.name === 'table' ? t.nodeId : `"${t.name}"`)).join(', ');
+  // A table drawn by a component has no stored node of its own to point at.
+  const tableNode = inv.tables.find((t) => findNode(canvas.root, t.nodeId))?.nodeId ?? canvas.root.id;
+  const demanded = new Map<string, { noun: string; nodeId: string }>(); // state → what demanded it, and where
   for (const d of COVERAGE_DEMANDS) {
     if (!d.detect(inv)) continue;
-    for (const state of d.demands) if (!demanded.has(state)) demanded.set(state, d.noun);
+    const source = d.kind === 'table'
+      ? { noun: `${d.noun} (${tableNames})`, nodeId: tableNode }
+      : { noun: d.noun, nodeId: canvas.root.id };
+    for (const state of d.demands) if (!demanded.has(state)) demanded.set(state, source);
   }
   const dataBearing = demanded.size > 0;
   const missing = [...demanded.keys()].filter((s) => !designedStates.includes(s));
   const issues: EvaluationIssue[] = missing.map((state) => ({
     category: 'coverage',
     severity: 'warning',
-    nodeId: canvas.root.id,
-    message: `This screen has ${demanded.get(state)} but no "${state}" state variant is designed — the shipped UI will improvise it.`,
+    nodeId: demanded.get(state)!.nodeId,
+    message: `This screen has ${demanded.get(state)!.noun} but no "${state}" state variant is designed — the shipped UI will improvise it.`,
     suggestion: (resolveSurface(canvas).type === 'desktop-app' ? COVERAGE_HINTS_APP : COVERAGE_HINTS)[state],
   }));
   return {
