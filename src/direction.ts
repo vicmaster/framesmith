@@ -216,6 +216,15 @@ export function directionsPath(): string {
   return b.kind === 'repo' ? join(b.dir, DIRECTIONS_FILE) : join(dataDir(), DIRECTIONS_FILE);
 }
 
+// projectId → the `.framesmith/` it is mirrored from. Only the standalone
+// viewer shows other repos' projects; everywhere else this is empty.
+let mirroredProjects: ReadonlyMap<string, string> = new Map();
+
+/** Say which repo each mirrored project's direction is read from. */
+export function setMirroredProjects(dirs: ReadonlyMap<string, string>): void {
+  mirroredProjects = dirs;
+}
+
 /** The file's entries keyed by project id, or why they cannot be read. A
  * missing file is no directions. */
 export function readDirections(path = directionsPath()): { entries: Record<string, DirectionEntry>; problem?: string } {
@@ -232,7 +241,8 @@ export function readDirections(path = directionsPath()): { entries: Record<strin
 /** The project's rolled direction, or its conventional record, or why the
  * file cannot be read. */
 export function getDirection(projectId: string): { direction?: Direction; conventional?: Conventional; problem?: string } {
-  const { entries, problem } = readDirections();
+  const mirroredFrom = mirroredProjects.get(projectId);
+  const { entries, problem } = readDirections(mirroredFrom && join(mirroredFrom, DIRECTIONS_FILE));
   if (problem) return { problem };
   const entry = entries[projectId];
   if (!entry) return {};
