@@ -180,7 +180,7 @@ R("nodeId", { type: "text", content: "Replaced" })
 
 An inserted or replacing node may carry its subtree as inline `children`; every nested node gets an id (one without a `type` becomes a frame), so `find_nodes`, `U` and `D` reach it. `I` and `R` always assign fresh ids; `U` with `children` keeps the ids already there. A `\n` in a text node's `content` is a line break.
 
-`null` clears a property: it is removed, and the design system's value (a type role's tracking, say) or the node type's default applies again. On an `instance`, or in its `overrides`, `null` drops the value the component sets. A `null` inside a value, such as a chart series' `highlight`, keeps its own meaning.
+`null` clears a property: it is removed, and the design system's value (a type role's tracking, say) or the node type's default applies again. On an `instance`, or in its `overrides`, `null` drops the value the component sets. A `null` inside a value, such as a chart series' `highlight`, keeps its own meaning. Canvases saved with a null by an older version render as if it had never been set.
 
 **Returns** `{ ok, nodeIds, results }`. `nodeIds` maps each bound variable to the node ID it created — e.g. `{ "header": "n_a1b2" }` — so you can target those nodes in later calls (bindings only live within a single call). `results` lists each op's outcome in order; an op that succeeded but will not fully take effect carries a `warning` (a `shadow` beside an active `shadows`, a chart `highlight` entry outside the series data). If the call wrote a `fontFamily` nothing can serve yet (not cached, registered, or system/generic), a `Font warnings` content item names it — a cache-only check with no network call, so it's a heads-up, not exhaustive.
 

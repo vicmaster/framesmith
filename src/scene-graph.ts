@@ -531,6 +531,7 @@ function stampChildIds(node: SceneNode, fresh: boolean): void {
     if (!child || typeof child !== 'object') continue;
     if (fresh || typeof child.id !== 'string' || !child.id) child.id = nanoid(10);
     if (!child.type) child.type = 'frame';
+    clearNulls(child);
     if (CONTAINER_TYPES.includes(child.type) && !child.children) child.children = [];
     stampChildIds(child, fresh);
   }

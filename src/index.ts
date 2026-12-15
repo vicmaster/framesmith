@@ -752,7 +752,7 @@ server.tool(
   'batch_design',
   `Execute design operations on a canvas scene graph. One op per line — an op may span several lines while its ( { [ brackets are open, a line starting with # between ops is a comment (inside an open bracket use // instead), and // comments out the rest of a line (neither counts inside a quoted string, so "#RRGGBB" fills and https:// URLs are safe):
   - Insert: varName=I("parentId", { type: "frame", fill: "#FF0000", width: 200, height: 100 })
-  - Update: U("nodeId", { fill: "#00FF00" }); null clears a property, so the design system's or the type's own value applies again: U("nodeId", { letterSpacing: null }). On an instance, or in its overrides, null drops the value the component sets
+  - Update: U("nodeId", { fill: "#00FF00" }); null clears a property (in I, U, C and R alike), so the design system's or the type's own value applies again: U("nodeId", { letterSpacing: null }). On an instance, or in its overrides, null drops the value the component sets
   - Delete: D("nodeId")
   - Copy: varName=C("sourceId", "parentId", { fill: "#0000FF" })
   - Move: M("nodeId", "newParentId", index)

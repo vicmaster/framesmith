@@ -67,6 +67,12 @@ f=R(e, { type: "text", content: "F", fontSize: "$display", letterSpacing: null }
   check('replace_matching_properties clears too', drawn(c, c.ids.b).letterSpacing === -1 && !('letterSpacing' in stored(c, c.ids.b)));
 }
 {
+  const child = '{ type: "text", name: "in", content: "x", fontSize: "$display", letterSpacing: null }';
+  const c = canvasWith(`a=I("document", { type: "frame", children: [${child}] })\nb=I("document", { type: "frame" })`);
+  c.run(`U("${c.ids.b}", { children: [${child}] })`);
+  check('inline children are cleared too', [c.ids.a, c.ids.b].every((id) => !('letterSpacing' in stored(c, id).children![0])));
+}
+{
   // Nested values keep their own meaning of null.
   const c = canvasWith('n=I("document", { type: "chart", kind: "bar", series: [{ data: [1, 2], highlight: null }], gap: null })');
   check('a null inside a value is kept', (stored(c, c.ids.n).series![0] as { highlight?: unknown }).highlight === null && !('gap' in stored(c, c.ids.n)));
