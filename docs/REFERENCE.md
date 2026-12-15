@@ -137,7 +137,7 @@ It migrates the workspace's projects + canvases in and makes the repo the source
              "projects":  { "Qr5Tu7Vw9x": "repo-proj-K3m…" } } }
 ```
 
-Starting fresh? Prefer [`init`](#init): it binds and returns the whole project list with live IDs. Afterwards the server auto-detects `.framesmith/` on startup (walking up from its working directory). **Commit `.framesmith/`** so designs travel with the code and diff cleanly in review.
+Starting fresh? Prefer [`init`](#init): it binds and returns the whole project list with live IDs. Afterwards the server auto-detects `.framesmith/` on startup (walking up from its working directory, or from `FRAMESMITH_PROJECT_DIR` when set). **Commit `.framesmith/`** so designs travel with the code and diff cleanly in review.
 
 The bind also records the repo in `~/.framesmith/registry.json` (as starting the server or the standalone viewer inside a bound repo does, so a clone needs no bind), so the standalone viewer shows bound repos alongside your global workspaces in one gallery (it rebuilds that read-only mirror on launch and whenever the registry changes).
 
@@ -1343,6 +1343,7 @@ The loop framesmith is built around — start from taste, adapt, and polish to t
 |----------|---------|
 | `FRAMESMITH_VIEWER_URL` | Point the MCP server at an external viewer (skips starting an embedded one). Use a loopback URL (`localhost` or `127.0.0.1`): the viewer refuses any other host name, so a proxy or tunnel that rewrites the host gets a 403. |
 | `FRAMESMITH_VIEWER_PORT` | The viewer's port. The standalone viewer uses exactly this one. The MCP server looks for a standalone viewer there, and otherwise starts its own on it, or on the next free port when it is taken. |
+| `FRAMESMITH_PROJECT_DIR` | Where the search for the repo's `.framesmith/` starts, walking up from there (default: the working directory). Read by the MCP server and the standalone viewer; the CLI's `--project-dir` sets it. Set it when your client launches the server from another folder. |
 | `FRAMESMITH_CHROME_PATH` | Browser binary for screenshots/exports. Without it, framesmith tries `PUPPETEER_EXECUTABLE_PATH`, then an installed Chrome, Chrome for Testing, Chromium or Edge, then a Chrome it downloaded before (`~/.framesmith/browsers/`), then Puppeteer's cache (`~/.cache/puppeteer`); with none of those, the first render downloads Chrome once into `~/.framesmith/browsers/`. A path that is not a browser is an error, never skipped. Set it in the MCP server's env config — clients often launch servers with a minimal env. |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](AI-PROVIDERS.md#choosing-who-does-the-critique). `OPENAI_API_KEY` can also make images, once [you choose it](AI-PROVIDERS.md#choosing-who-makes-the-images). |
 | `FRAMESMITH_LLM_PROVIDER` | Who does the critique: `anthropic`, `openai`, `codex`, `claude-code` or `command`. Outranks the choice saved with `ai_provider`. Any other value is ignored, and the result says so (`llmNote`, `flowNote`, or `note` in `canvas_revise`). |
