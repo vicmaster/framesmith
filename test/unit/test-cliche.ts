@@ -463,6 +463,33 @@ I(page, {type:"text", content:"02 / Process", fontSize:12})
 I(page, {type:"text", content:"3. Overview", fontSize:12})
 I(page, {type:"text", content:"04 - Results", fontSize:12})`);
   assert(tells(await cliche(eyebrows), 'slop-copy').length === 4, 'numbered eyebrows still flag — em dash, slash, dot, and spaced hyphen');
+
+  // "1." is also how a list is written. It is an eyebrow only when it looks
+  // like one: label-sized, a few words, and not one of a run.
+  const flagged = async (name: string, ops: string) => tells(await cliche(build(name, `
+page=I("document", {type:"frame", width:1200, layout:"vertical", gap:16})
+${ops}`)), 'slop-copy').map((i) => i.message!.match(/^"([^"]*)"/)![1]);
+  const none = async (label: string, name: string, ops: string) => {
+    const hits = await flagged(name, ops);
+    assert(hits.length === 0, `${label}${hits.length ? ` (flagged: ${hits.join(' | ')})` : ''}`);
+  };
+
+  await none('numbered step headings are not eyebrows', 'steps', ['It asks about your product', 'It rolls a direction', 'You approve it'].map((t, i) => `
+s${i}=I(page, {type:"frame", layout:"vertical", gap:8})
+I(s${i}, {type:"text", content:"${i + 1}. ${t}", fontSize:32})
+I(s${i}, {type:"text", content:"What happens in this step.", fontSize:16})`).join(''));
+  await none('a short numbered heading is not one either', 'short-step', 'I(page, {type:"text", content:"1. Install", fontSize:28})');
+  await none('a small numbered list is a list', 'list', ['Install', 'Restart', 'Ask'].map((t, i) => `
+I(page, {type:"text", content:"${i + 1}. ${t}", fontSize:13})`).join(''));
+  await none('nor is a list item alone in its row', 'row', 'r=I(page, {type:"frame", layout:"horizontal"})\nI(r, {type:"text", content:"2. Restart your client to load it", fontSize:13})');
+  await none('a rate is not a section number', 'rate', 'I(page, {type:"text", content:"18/wk", fontSize:12})\nI(page, {type:"text", content:"3/day", fontSize:12})');
+
+  const labels = ['01 / Index', '02 · SPACING', '03 — Work', '04/Contact', '5. Overview', '06. Team'];
+  const hits = await flagged('labels', labels.map((t, i) => `
+s${i}=I(page, {type:"frame", layout:"vertical", gap:8})
+I(s${i}, {type:"text", content:"${t}", fontSize:12})
+I(s${i}, {type:"text", content:"A section heading", fontSize:32})`).join(''));
+  assert(hits.length === labels.length, `a numbered label above each section still flags (${hits.join(' | ')})`);
 }
 
 // --- Phase 29 slice A (#194): the evaluator knows transactional commerce ---

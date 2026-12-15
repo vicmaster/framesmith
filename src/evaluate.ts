@@ -1800,6 +1800,15 @@ function readsUppercase(content: string): boolean {
   return letters.length >= 2 && content === content.toUpperCase();
 }
 
+function roleSize(tokens: DesignVariables, role: string): number | undefined {
+  const size = tokens.typography?.[role]?.fontSize as number | string | undefined;
+  return typeof size === 'number' ? size : undefined;
+}
+
+/** The largest text that can be an eyebrow on this canvas. */
+const eyebrowSize = (tokens: DesignVariables): number =>
+  Math.max(roleSize(tokens, 'label') ?? 0, roleSize(tokens, 'caption') ?? 0) || 14;
+
 function tellEyebrowRhythm(ctx: ClicheCtx): EvaluationIssue[] {
   if (ctx.relaxed.has('eyebrow-rhythm')) return [];
 
@@ -1811,12 +1820,8 @@ function tellEyebrowRhythm(ctx: ClicheCtx): EvaluationIssue[] {
   // the eyebrow-to-section ratio collapsed on a design that had not changed.
   // Read the thresholds off the canvas's OWN scale when it declares one; keep the
   // constants as the fallback for canvases that don't.
-  const roleSize = (role: string): number | undefined => {
-    const spec = ctx.tokens.typography?.[role] as { fontSize?: number | string } | undefined;
-    return typeof spec?.fontSize === 'number' ? spec.fontSize : undefined;
-  };
-  const eyebrowMax = Math.max(roleSize('label') ?? 0, roleSize('caption') ?? 0) || 14;
-  const headingMin = roleSize('heading') ?? 28;
+  const eyebrowMax = eyebrowSize(ctx.tokens);
+  const headingMin = roleSize(ctx.tokens, 'heading') ?? 28;
 
   const isEyebrowText = (n: SceneNode): boolean => {
     if (n.type !== 'text' || typeof n.content !== 'string' || n.content.trim().length === 0) return false;
@@ -1906,21 +1911,44 @@ const SLOP_COPY_PATTERNS: { name: string; re: RegExp }[] = [
   // correct text. So the bare hyphen only counts with whitespace on one side;
   // the separators that never appear in compound modifiers (/ · . —) still
   // match tight. ("24/7 support" was already safe: the pattern needs a LETTER
-  // after the separator, and 7 is a digit.)
-  { name: 'a section-number eyebrow', re: /^\s*0*\d{1,3}(?:\s*[/·.—]\s*|\s+-\s*|\s*-\s+)\p{L}/u },
+  // after the separator, and 7 is a digit.) A tight slash before a lowercase
+  // unit is a rate ("18/wk"). "1. Overview" is isDottedEyebrow's, below.
+  { name: 'a section-number eyebrow', re: /^\s*0*\d{1,3}(?!\/\p{Ll})(?:\s*[/·—]\s*|\s+-\s*|\s*-\s+)\p{L}/u },
 ];
+
+/** The number of a text written "1. Like this", or undefined. */
+function listNumber(node: SceneNode | undefined): number | undefined {
+  const number = node?.type === 'text' && typeof node.content === 'string' ? /^\s*(\d{1,3})\.\s*\p{L}/u.exec(node.content)?.[1] : undefined;
+  return number === undefined ? undefined : Number(number);
+}
+
+/** "1. Overview" as a section's label. A list and its steps are written the same
+ * way, so it must also look like a label: small, a few words, and not next to
+ * the item before or after it. */
+function isDottedEyebrow({ node, parent }: NodeEntry, eyebrowMax: number): boolean {
+  const number = listNumber(node);
+  if (number === undefined) return false;
+  if ((typeof node.fontSize === 'number' ? node.fontSize : 16) > eyebrowMax) return false;
+  if (node.content!.trim().replace(/^\d+\.\s*/, '').split(/\s+/).length > 3) return false;
+
+  return !parent?.children?.some((sibling) => Math.abs((listNumber(sibling) ?? NaN) - number) === 1);
+}
+
 function tellSlopCopy(ctx: ClicheCtx): EvaluationIssue[] {
   if (ctx.relaxed.has('slop-copy')) return [];
   const issues: EvaluationIssue[] = [];
+  const eyebrowMax = eyebrowSize(ctx.tokens);
 
-  for (const { node } of ctx.entries) {
+  for (const entry of ctx.entries) {
+    const { node } = entry;
     if (node.type !== 'text' || typeof node.content !== 'string') continue;
     const text = node.content.trim();
     if (text.length === 0 || text.length > 80) continue;        // short copy only
     if (HONEST_PLACEHOLDER_GUARD.test(text)) continue;          // labeled placeholder
 
-    const hit = SLOP_COPY_PATTERNS.find((p) => p.re.test(text));
-    if (!hit) continue;
+    const phrase = SLOP_COPY_PATTERNS.find((p) => p.re.test(text))?.name
+      ?? (isDottedEyebrow(entry, eyebrowMax) ? 'a section-number eyebrow' : undefined);
+    if (!phrase) continue;
 
     issues.push({
       category: 'cliche',
@@ -1928,7 +1956,7 @@ function tellSlopCopy(ctx: ClicheCtx): EvaluationIssue[] {
       severity: 'info',
       nodeId: node.id,
       nodeName: node.name,
-      message: `"${text.slice(0, 40)}" reads as stock AI copy (${hit.name}).`,
+      message: `"${text.slice(0, 40)}" reads as stock AI copy (${phrase}).`,
       suggestion: `Write specific, branded copy — name the concrete benefit instead of reaching for stock phrasing.`,
     });
   }
