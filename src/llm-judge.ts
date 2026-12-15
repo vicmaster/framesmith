@@ -4,6 +4,7 @@
 // and the parsing; which model answers is `providers.ts`.
 
 import { complete, type Provider } from './providers.js';
+import type { PagePictures } from './screenshot.js';
 
 /** Fixed critique rubric — a closed set of named axes, each scored 1–5. Stable
  * names: `restraint` is the LLM-judged sibling of Phase 12's deterministic
@@ -35,6 +36,8 @@ export interface LLMJudgeResult {
   /** Any axis < floor. */
   needsRevision: boolean;
   failingAxes: FailingAxis[];
+  /** What was judged: the page's size, and how many pictures it was sent as. */
+  saw: { width: number; height: number; pictures: number };
 }
 
 /** Default per-axis floor (of 5). Overridable per call or via env. */
@@ -71,20 +74,28 @@ Be specific. Reference what you see in the image. Do not assume context that isn
 
 const USER_PROMPT = `Evaluate this rendered design against the rubric. Return the JSON object only.`;
 
+/** Tells a model that several pictures are one page; nothing for a single one. */
+export function partsNote({ width, height, screenHeight, pictures }: PagePictures): string {
+  if (pictures.length === 1) return '';
+  const firstScreen = screenHeight < height ? ` A visitor sees the first ${screenHeight}px before scrolling.` : '';
+  return `The ${pictures.length} images are ONE page, ${width}×${height}px, cut into parts from top to bottom. Judge the page as a whole.${firstScreen} The cuts between images are not part of the design.\n\n`;
+}
+
 export async function judgeCanvas(
-  screenshotPngBase64: string,
+  page: PagePictures,
   opts: { provider?: Provider; floor?: number; signal?: AbortSignal } = {},
 ): Promise<LLMJudgeResult> {
   const { provider, model, text } = await complete({
     system: SYSTEM_PROMPT,
-    user: USER_PROMPT,
-    images: [{ png: screenshotPngBase64 }],
+    user: partsNote(page) + USER_PROMPT,
+    images: page.pictures.map((png) => ({ png })),
     maxTokens: 1024,
     json: true,
     signal: opts.signal,
   }, opts.provider);
 
-  return withVerdict({ provider, model, ...readAnswer(provider, () => parseRubric(text)) }, opts.floor);
+  const saw = { width: page.width, height: page.height, pictures: page.pictures.length };
+  return withVerdict({ provider, model, saw, ...readAnswer(provider, () => parseRubric(text)) }, opts.floor);
 }
 
 /** Attach the floor-derived verdict (needsRevision + failingAxes) to a parsed
@@ -117,7 +128,7 @@ const clampAxis = (v: unknown): number =>
 /** Parse a rubric critique from raw model text. Throws only on non-JSON (mirrors
  * the old behavior); a missing axis defaults to a neutral 3 with an empty
  * rationale (never throws mid-eval), and a defaulted 3 won't trip the floor (3 ≥ 3). */
-export function parseRubric(text: string): Omit<LLMJudgeResult, 'provider' | 'model' | 'needsRevision' | 'failingAxes'> {
+export function parseRubric(text: string): Omit<LLMJudgeResult, 'provider' | 'model' | 'saw' | 'needsRevision' | 'failingAxes'> {
   const cleaned = text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
   let obj: unknown;
   try {

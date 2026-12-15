@@ -929,12 +929,15 @@ An issue produced by a ruleset rule also carries `rule` (its id, e.g. `"mobile-t
     "summary": "Clean, restrained dashboard; layout is conventional.",
     "suggestions": ["break the symmetric three-card row with an asymmetric feature tile"],
     "needsRevision": true,
-    "failingAxes": [{ "axis": "variety", "score": 2, "rationale": "the default centered three-card row" }]
+    "failingAxes": [{ "axis": "variety", "score": 2, "rationale": "the default centered three-card row" }],
+    "saw": { "width": 1440, "height": 2600, "pictures": 3 }
   }
 }
 ```
 
 Axes: **hierarchy** (focal order), **execution** (craft — alignment/spacing/contrast), **specificity** (designed-for-purpose vs generic), **restraint** (no overdone effects — the LLM sibling of the `cliche` category), **variety** (avoids same-shape sameness). `score` is **derived**: `round(mean(axisScores) / 5 * 100)`. To close the loop automatically, see `canvas_revise`.
+
+**What it sees:** the whole page at the artboard's width, also when it is taller than its artboard. Vision models shrink large pictures until text is unreadable, so a long page goes as up to eight pictures in one call, top to bottom, and the model is told they are one page and where the first screen ends. `saw` reports the page's size and the number of pictures. A long page therefore uses more of the user's quota than a short one, and on a page over about 9,000px (at 1440 wide) each picture covers more and shows less detail. `canvas_revise` sends the same pictures at every step.
 
 Who judges: see [Choosing who does the critique](AI-PROVIDERS.md#choosing-who-does-the-critique). The verdict's `provider` and `model` say who it was; scores from different models are not comparable.
 
@@ -1033,7 +1036,7 @@ The set-level review no single canvas can give: per-screen score summaries plus 
 
 Returns `{ canvases: [{ canvasId, name, score, blocking, states, missingStates, tokenUsagePercent }], findings, counts, verdict }`. **Advisory, not a gate**: only the per-canvas directives block presenting — this reviews coherence and points at fixes. Every finding names its evidence (which canvases, which values). Variants are excluded from the rows and feed their base's states column. The default mode is Chrome-free and needs no API key.
 
-**`mode: "llm"` — the flow critique.** Up to 8 screens are rendered and judged *together* (one multi-image call) against a fixed flow rubric — `navigation-consistency`, `terminology-consistency`, `state-visibility`, `hierarchy-consistency` — each 1–5 with a rationale, plus per-screen notes naming the canvas (notes naming unknown screens are dropped in parsing; anchoring stays honest). Screens past the cap are listed in `flowSkipped` — pass `canvasIds` to pick the flow yourself; nothing is silently dropped. Needs Chrome and a [provider](AI-PROVIDERS.md#choosing-who-does-the-critique); **without one the full heuristic roll-up still returns, with a `flowNote` instead of an error** — same contract as `canvas_evaluate`'s llm mode.
+**`mode: "llm"` — the flow critique.** Up to 8 screens are rendered and judged *together* (one multi-image call) against a fixed flow rubric — `navigation-consistency`, `terminology-consistency`, `state-visibility`, `hierarchy-consistency` — each 1–5 with a rationale, plus per-screen notes naming the canvas (notes naming unknown screens are dropped in parsing; anchoring stays honest). Screens past the cap are listed in `flowSkipped` — pass `canvasIds` to pick the flow yourself; nothing is silently dropped. Each screen is one picture of its artboard; screens whose page goes on below it are listed in `flowFirstScreenOnly`, so judge those whole with `canvas_evaluate`. Needs Chrome and a [provider](AI-PROVIDERS.md#choosing-who-does-the-critique); **without one the full heuristic roll-up still returns, with a `flowNote` instead of an error** — same contract as `canvas_evaluate`'s llm mode.
 
 ### `canvas_revise`
 
@@ -1052,7 +1055,7 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 - **Stops** when the canvas passes (`passed`), at the cap (`max-iterations`), when a pass doesn't improve the overall (`no-improvement` — the regressing edit is **dropped**), when the reviser returns nothing (`no-ops`) or its call fails (`reviser-error`), or when an op fails to apply (`apply-error` — none of that pass is applied).
 - Each pass is tried on a copy. The canvas changes only when the pass is accepted, so a change made meanwhile (another tool's edit, a comment in the viewer, a git pull) is kept, unless the accepted pass changes the same property. If it removed a node the pass needs, the pass is dropped (`apply-error`); if the canvas was deleted or its file can no longer be read, the call returns an error.
 - **Cancelling** the call stops the open model request. The pass in progress is dropped; passes already accepted stay. A failed re-render or re-judge does the same.
-- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs one model call to judge, then two per pass (revise and re-judge), all by the same provider, and renders between passes (Chrome required).
+- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs one model call to judge, then two per pass (revise and re-judge), all by the same provider and each sent the whole page (up to eight pictures), and renders between passes (Chrome required).
 - **It never gates presenting.** The heuristic `directive` does. If the loop stops (`max-iterations`, `no-improvement`) with `needsRevision` still `true`, present the design and name the failing axes (see [`canvas_evaluate`](#canvas_evaluate)).
 
 **Return shape**

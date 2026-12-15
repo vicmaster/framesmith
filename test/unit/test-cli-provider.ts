@@ -14,6 +14,7 @@ import { judgeCanvas, judgeFlow } from '../../src/llm-judge.js';
 import { complete, providers, type CompletionRequest, type Provider } from '../../src/providers.js';
 import { reviseCanvas } from '../../src/reviser.js';
 import { alive, clearRuns, fakeRuns, installFake, nodeOnlyPath, until } from '../fake-cli.js';
+import { onePicture } from '../one-picture.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -173,7 +174,7 @@ const screens = NAMES.map((name, i) => ({ name, png: Buffer.from(String(i)).toSt
 for (const provider of CLIS) {
   setup({ FAKE_CLI_ANSWER: JSON.stringify({ rubric: { variety: { score: 2, rationale: 'same' } }, summary: 's', suggestions: [] }) });
   process.env.FRAMESMITH_LLM_PROVIDER = provider;
-  const judged = await judgeCanvas('YWJj', { floor: 3 });
+  const judged = await judgeCanvas(onePicture('YWJj'), { floor: 3 });
   check(`${provider}: judges a canvas`, judged.provider === provider && judged.failingAxes[0]?.axis === 'variety', JSON.stringify(judged));
 
   setup({ FAKE_CLI_ANSWER: JSON.stringify({ rubric: {}, summary: 's', screenNotes: NAMES.map((screen) => ({ screen, note: 'n' })) }) });
@@ -195,7 +196,7 @@ for (const provider of CLIS) {
 
   setup({ FAKE_CLI_ANSWER: '```\nU("x", { gap: 8 })\n```' });
   process.env.FRAMESMITH_LLM_PROVIDER = provider;
-  const ops = await reviseCanvas({ screenshotBase64: 'YWJj', sceneGraph: '{"id":"é"}', failingAxes: [], suggestions: [] });
+  const ops = await reviseCanvas({ page: onePicture('YWJj'), sceneGraph: '{"id":"é"}', failingAxes: [], suggestions: [] });
   check(`${provider}: revises`, ops === 'U("x", { gap: 8 })' && fakeRuns(log)[0].input.includes('é'), ops);
 }
 
@@ -219,7 +220,7 @@ for (const provider of CLIS) {
 
   setup({ FAKE_CLI_ANSWER: 'I like it!' });
   process.env.FRAMESMITH_LLM_PROVIDER = provider;
-  const prose = [await failure(judgeCanvas('YWJj')), await failure(judgeFlow(screens))];
+  const prose = [await failure(judgeCanvas(onePicture('YWJj'))), await failure(judgeFlow(screens))];
   check(`${provider}: prose instead of JSON names the provider`, prose.every((m) => m.startsWith(`${provider}: LLM did not return valid JSON`)), prose.join(' | '));
 }
 {

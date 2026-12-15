@@ -124,7 +124,7 @@ export interface ScreenshotOptions {
 async function expandViewportToContent(
   page: Page,
   { width, height, scale }: { width: number; height: number; scale: number },
-): Promise<void> {
+): Promise<number> {
   // The floor is !important too: the root's own inline `min-height:
   // max-content` (Phase 30 slice D) would otherwise collapse a short design.
   await page.addStyleTag({
@@ -137,6 +137,7 @@ async function expandViewportToContent(
   if (contentHeight > height) {
     await page.setViewport({ width, height: contentHeight, deviceScaleFactor: scale });
   }
+  return Math.max(contentHeight, height);
 }
 
 export async function takeScreenshot(html: string, options: ScreenshotOptions = {}): Promise<string> {
@@ -169,6 +170,60 @@ export async function takeScreenshot(html: string, options: ScreenshotOptions = 
   } finally {
     await page.close();
   }
+}
+
+/** A page as pictures a vision model can read, top to bottom. */
+export interface PagePictures {
+  width: number;
+  /** The whole page's height, whether or not the pictures show all of it. */
+  height: number;
+  /** The artboard's height: what shows before scrolling. */
+  screenHeight: number;
+  /** PNGs as base64. */
+  pictures: string[];
+}
+
+// Vision models shrink a picture over about 1.5 megapixels or 1568px on its long
+// edge: a long page sent as one arrives a few hundred pixels wide. A page of more
+// than MAX_PICTURES parts gets longer ones, so that none of it is left out.
+const READABLE_PIXELS = 1_600_000;
+const READABLE_EDGE = 1568;
+const MAX_PICTURES = 8;
+
+/** Equal parts covering a page, each small enough to be read. A page a little
+ * over one part's size stays whole. */
+export function cutPage(width: number, height: number): { y: number; height: number }[] {
+  const readable = Math.min(READABLE_EDGE, READABLE_PIXELS / width);
+  const count = Math.min(MAX_PICTURES, Math.max(1, Math.ceil(height / readable - 0.25)));
+  const part = Math.ceil(height / count);
+  return Array.from({ length: count }, (_, i) => ({ y: i * part, height: Math.min(part, height - i * part) }));
+}
+
+/** Picture a page for a model at 1x: all of it, or its artboard alone. */
+export async function takePagePictures(
+  html: string,
+  { width, height: screenHeight, artboardOnly = false }: { width: number; height: number; artboardOnly?: boolean },
+): Promise<PagePictures> {
+  return withPage(async (page) => {
+    await page.setViewport({ width, height: screenHeight, deviceScaleFactor: 1 });
+    await loadContent(page, html);
+
+    const picture = async (clip?: { y: number; height: number }) => Buffer.from(await page.screenshot({
+      type: 'png', captureBeyondViewport: false, ...(clip ? { clip: { x: 0, width, ...clip } } : {}),
+    })).toString('base64');
+
+    const contentHeight = await page.evaluate(() => Math.max(
+      document.body.scrollHeight, document.documentElement.scrollHeight, document.body.firstElementChild?.scrollHeight ?? 0,
+    ));
+    if (artboardOnly) return { width, height: Math.max(contentHeight, screenHeight), screenHeight, pictures: [await picture()] };
+
+    // Only a page that outgrows its artboard is relaxed: the fixed height can be
+    // what its children's percentages resolve against.
+    const height = contentHeight > screenHeight ? await expandViewportToContent(page, { width, height: screenHeight, scale: 1 }) : screenHeight;
+    const pictures: string[] = [];
+    for (const part of cutPage(width, height)) pictures.push(await picture(part));
+    return { width, height, screenHeight, pictures };
+  });
 }
 
 export interface LayoutRect {

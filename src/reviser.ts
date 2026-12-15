@@ -4,11 +4,12 @@
 // ops text; the caller validates and executes it through the existing
 // `parseAndExecute` (no new op engine).
 
-import type { FailingAxis } from './llm-judge.js';
+import { partsNote, type FailingAxis } from './llm-judge.js';
 import { complete, type Provider } from './providers.js';
+import type { PagePictures } from './screenshot.js';
 
 export interface ReviseArgs {
-  screenshotBase64: string;
+  page: PagePictures;
   /** Pruned scene-graph JSON: node ids / types / names / key props only (no
    * inline assets) — enough for the model to reference real ids cheaply. */
   sceneGraph: string;
@@ -50,8 +51,8 @@ export async function reviseCanvas(
 ): Promise<string> {
   const { text } = await complete({
     system: SYSTEM_PROMPT,
-    user: buildUserPrompt(args),
-    images: [{ png: args.screenshotBase64 }],
+    user: partsNote(args.page) + buildUserPrompt(args),
+    images: args.page.pictures.map((png) => ({ png })),
     maxTokens: 1500,
     json: false,
     signal: opts.signal,

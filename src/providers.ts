@@ -236,8 +236,8 @@ const JOBS = {
     subject: 'The critique is', uses: 'The critique uses',
     off: 'The user turned the vision critique off. ai_provider turns it on again, if they ask for it.',
     unchosen: 'The user has not chosen a provider for the vision critique.',
-    cost: 'Each runs on the user\'s own plan: a critique uses some of its quota and sends it the screenshot. One other than the AI that made the design gives a more independent opinion.',
-    costOfOne: 'it runs on their own plan and gets the screenshot',
+    cost: 'Each runs on the user\'s own plan: a critique uses some of its quota, more for a long page, and sends it screenshots of the whole page. One other than the AI that made the design gives a more independent opinion.',
+    costOfOne: 'it runs on their own plan and gets screenshots of the whole page',
     nothing: () => `No LLM provider configured. Set ${KEY_VARIABLES.join(' or ')}, install and log in to Codex or Claude Code (macOS and Linux), or point ${COMMANDS.critique} at a program of your own.`,
   },
   images: {
