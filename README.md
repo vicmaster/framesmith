@@ -6,6 +6,8 @@
 
 It works with any MCP client: Claude Code, Codex, Cursor, Windsurf, VS Code, Claude Desktop, Gemini CLI and more. Designs are plain HTML/CSS and open JSON in your repo. MIT licensed.
 
+See it at **[framesmith.dev](https://framesmith.dev)**. The site was designed in framesmith, and [its canvases](https://github.com/vicmaster/framesmith-website/tree/master/.framesmith/site) are open too.
+
 ![The first screen of three landing pages for framesmith, side by side, each built by an agent in framesmith from the same brief around a different design direction. Left: a blueprint-blue drafting sheet, the headline "Design the screen. Approve it. Then write the code." beside an empty-state screen annotated with yellow dimension lines and spacing callouts, and the install command in a title block. Middle: a cool grey press proof, the headline "Approve the design before your agent writes the code." beside a notifications screen framed by crop marks and registration targets, with a stamp reading READY, approved for build. Right: a paint-chip strip, the headline "Stop shipping UI that looks AI-generated." over ten teal swatch cards fanning from Seed 50 to Seed 900.](https://raw.githubusercontent.com/vicmaster/framesmith/master/docs/framesmith-directions.jpg?v=1)
 
 > One brief, three directions: three agents got the same brief, a landing page for framesmith itself, and each rolled a design direction before drawing anything. framesmith picked a drafting sheet, a printer's press proof and a paint-chip strip by seed, so none of them landed on the generic look.

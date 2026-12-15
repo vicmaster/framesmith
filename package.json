@@ -3,7 +3,7 @@
   "version": "2.9.0",
   "mcpName": "io.github.vicmaster/framesmith",
   "description": "Open-source MCP server that turns your AI coding agent into a UI designer: a visual canvas, vetted design patterns, and a quality gate every design must pass before you see it. HTML/CSS, open JSON, any MCP client.",
-  "homepage": "https://github.com/vicmaster/framesmith#readme",
+  "homepage": "https://framesmith.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vicmaster/framesmith.git"
