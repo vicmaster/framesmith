@@ -536,6 +536,15 @@ function stampChildIds(node: SceneNode, fresh: boolean): void {
   }
 }
 
+/** A property set to null is cleared. An instance keeps its nulls: there they
+ * mean "without the component's value" (expand.ts). */
+function clearNulls(node: SceneNode): void {
+  if (node.type === 'instance') return;
+  for (const [key, value] of Object.entries(node)) {
+    if (value === null) delete (node as unknown as Record<string, unknown>)[key];
+  }
+}
+
 export function insertNode(root: SceneNode, parentId: string, data: Partial<SceneNode> & { type: SceneNode['type'] }): SceneNode {
   const result = findNode(root, parentId);
   if (!result) throw new Error(`Parent node "${parentId}" not found`);
@@ -546,6 +555,7 @@ export function insertNode(root: SceneNode, parentId: string, data: Partial<Scen
     ...data,
     id: nanoid(10),
   };
+  clearNulls(node);
   if (CONTAINER_TYPES.includes(node.type) && !node.children) {
     node.children = [];
   }
@@ -635,7 +645,10 @@ export function findNodesDetailed(root: SceneNode, query: FindNodesQuery): Found
 export function replaceMatchingProperties(root: SceneNode, match: Record<string, unknown>, set: Partial<SceneNode>, opts: BulkMatchOptions = {}): SceneNode[] {
   const matched = collectMatchingNodes(root, match, opts);
   const { id: _id, type: _type, ...safeUpdates } = set;
-  for (const node of matched) Object.assign(node, safeUpdates);
+  for (const node of matched) {
+    Object.assign(node, safeUpdates);
+    clearNulls(node);
+  }
   return matched;
 }
 
@@ -645,6 +658,7 @@ export function updateNode(root: SceneNode, nodeId: string, updates: Partial<Sce
 
   const { id: _id, type: _type, ...safeUpdates } = updates;
   Object.assign(result.node, safeUpdates);
+  clearNulls(result.node);
   if (safeUpdates.children) stampChildIds(result.node, false);
   return result.node;
 }
@@ -658,6 +672,7 @@ export function deleteNode(root: SceneNode, nodeId: string): void {
 
 function deepCloneWithNewIds(node: SceneNode, overrides?: Partial<SceneNode>, idMap?: Record<string, string>): SceneNode {
   const clone: SceneNode = { ...node, id: nanoid(10), ...overrides };
+  clearNulls(clone);
   if (idMap) idMap[node.id] = clone.id;
   if (node.children) {
     clone.children = node.children.map((child) => deepCloneWithNewIds(child, undefined, idMap));
@@ -748,6 +763,7 @@ export function replaceNode(root: SceneNode, nodeId: string, newData: Partial<Sc
     id: nanoid(10),
     type: newData.type ?? result.node.type,
   };
+  clearNulls(newNode);
   if (CONTAINER_TYPES.includes(newNode.type) && !newNode.children) {
     newNode.children = [];
   }

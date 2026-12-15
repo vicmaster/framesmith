@@ -162,6 +162,9 @@ I(header, { type: "text", content: "My App", fontSize: 24, fontWeight: 700, colo
 # Update a node
 U("nodeId", { fill: "#e94560" })
 
+# Clear a property
+U("nodeId", { letterSpacing: null })
+
 # Delete a node
 D("nodeId")
 
@@ -176,6 +179,8 @@ R("nodeId", { type: "text", content: "Replaced" })
 ```
 
 An inserted or replacing node may carry its subtree as inline `children`; every nested node gets an id (one without a `type` becomes a frame), so `find_nodes`, `U` and `D` reach it. `I` and `R` always assign fresh ids; `U` with `children` keeps the ids already there. A `\n` in a text node's `content` is a line break.
+
+`null` clears a property: it is removed, and the design system's value (a type role's tracking, say) or the node type's default applies again. On an `instance`, or in its `overrides`, `null` drops the value the component sets. A `null` inside a value, such as a chart series' `highlight`, keeps its own meaning.
 
 **Returns** `{ ok, nodeIds, results }`. `nodeIds` maps each bound variable to the node ID it created — e.g. `{ "header": "n_a1b2" }` — so you can target those nodes in later calls (bindings only live within a single call). `results` lists each op's outcome in order; an op that succeeded but will not fully take effect carries a `warning` (a `shadow` beside an active `shadows`, a chart `highlight` entry outside the series data). If the call wrote a `fontFamily` nothing can serve yet (not cached, registered, or system/generic), a `Font warnings` content item names it — a cache-only check with no network call, so it's a heads-up, not exhaustive.
 
@@ -313,7 +318,7 @@ Bulk property edit: find every node whose properties equal **all** the `match` e
 |-------|------|-------------|
 | `canvasId` | string | Canvas ID |
 | `match` | object | Property/value predicate, AND across keys — e.g. `{ "width": 110 }` or `{ "fill": "$secondary-container" }` (token refs match literally; structured values like `shadows` match by shape) |
-| `set` | object | Properties to write on every matched node — e.g. `{ "width": "100%" }`. Can't change `id`/`type` |
+| `set` | object | Properties to write on every matched node — e.g. `{ "width": "100%" }`; `null` clears one. Can't change `id`/`type` |
 | `scope` | string? | Node ID — limit matching to this subtree (inclusive). Default: whole document |
 | `type` | string? | Only match nodes of this type (`text`, `frame`, …) |
 | `dryRun` | bool? | Preview the matched nodes + count without writing |

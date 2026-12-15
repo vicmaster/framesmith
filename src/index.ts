@@ -752,7 +752,7 @@ server.tool(
   'batch_design',
   `Execute design operations on a canvas scene graph. One op per line — an op may span several lines while its ( { [ brackets are open, a line starting with # between ops is a comment (inside an open bracket use // instead), and // comments out the rest of a line (neither counts inside a quoted string, so "#RRGGBB" fills and https:// URLs are safe):
   - Insert: varName=I("parentId", { type: "frame", fill: "#FF0000", width: 200, height: 100 })
-  - Update: U("nodeId", { fill: "#00FF00" })
+  - Update: U("nodeId", { fill: "#00FF00" }); null clears a property, so the design system's or the type's own value applies again: U("nodeId", { letterSpacing: null }). On an instance, or in its overrides, null drops the value the component sets
   - Delete: D("nodeId")
   - Copy: varName=C("sourceId", "parentId", { fill: "#0000FF" })
   - Move: M("nodeId", "newParentId", index)
@@ -902,7 +902,7 @@ ALWAYS preview with dryRun: true first when the match value could be common (wid
   {
     canvasId: z.string().describe('Canvas ID'),
     match: z.record(z.string(), z.any()).describe('Property/value predicate — a node matches when EVERY entry equals its current value (e.g. { "width": 110 } or { "fill": "$secondary-container" }). Must be non-empty.'),
-    set: z.record(z.string(), z.any()).describe('Properties to write on every matched node (e.g. { "width": "100%" }). id/type are ignored. Must be non-empty.'),
+    set: z.record(z.string(), z.any()).describe('Properties to write on every matched node (e.g. { "width": "100%" }); null clears one. id/type are ignored. Must be non-empty.'),
     scope: z.string().optional().describe('Node ID — limit the match to this subtree (inclusive). Default: the whole document.'),
     type: z.string().optional().describe('Only match nodes of this type (frame, text, rectangle, ellipse, image, icon, path, component, instance, toggle, checkbox, radio, select).'),
     dryRun: z.boolean().optional().describe('Preview: return the matched nodes + count WITHOUT writing. Use it before any wide match.'),

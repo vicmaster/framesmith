@@ -40,6 +40,9 @@ export function expandTree(
     const resolved = cid && !open.has(cid) ? resolveInstance(node, canvas) : null;
     const source = resolved ?? node;
     const out: SceneNode = { ...source, id };
+    // A null is a cleared property: on an instance or an override it drops the
+    // component's value, and older canvases were saved with them.
+    for (const [key, value] of Object.entries(out)) if (value === null) delete (out as unknown as Record<string, unknown>)[key];
     if (source.children) {
       // Inside an instance, children take its path; elsewhere the current one.
       const [childOwner, childPrefix] = resolved ? [owner ?? node, `${prefix}${node.id}/`] : [owner, prefix];
