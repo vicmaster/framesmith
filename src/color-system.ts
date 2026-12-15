@@ -194,8 +194,76 @@ export function semanticMapping(primary: Ramp, neutral: Ramp): { light: Semantic
   // dark surfaces are darker than 900's L target on purpose; recompute the
   // surface-dependent picks against the ACTUAL surface.
   dark['text-secondary'] = pickStep(neutral, dark['bg-surface'], 4.6, 'lighter');
-  dark.accent = pickStep(primary, dark['bg-surface'], 4.6, 'lighter');
+  // The page is lighter than its cards here, and a button's label is the page
+  // color on the accent.
+  dark.accent = pickStepAll(primary, [dark['bg-primary'], dark['bg-surface']], 4.6, 'lighter');
   return { light, dark };
+}
+
+/** The ground and ink a project's direction gives its page. */
+export interface Page {
+  ground: string;
+  ink: string;
+}
+
+/** Contrast against black: higher is lighter. */
+const brightness = (hex: string): number => contrastRatio(rgbOf(hex), [0, 0, 0]);
+const lightest = (...hexes: string[]): string => hexes.reduce((a, b) => (brightness(b) > brightness(a) ? b : a));
+const darkest = (...hexes: string[]): string => hexes.reduce((a, b) => (brightness(b) < brightness(a) ? b : a));
+
+/** A page with light ink on a darker ground. */
+export function isDarkPage({ ground, ink }: Page): boolean {
+  return brightness(ink) > brightness(ground);
+}
+
+const shiftLightness = (hex: string, by: number): string => {
+  const color = hexToOklch(hex);
+  return oklchToHex({ ...color, l: Math.max(0, Math.min(1, color.l + by)) });
+};
+
+/** A color moved darker or lighter only as far as it takes to read as text on
+ * every background. */
+function untilReadable(hex: string, bgs: string[], direction: 'darker' | 'lighter'): string {
+  const start = hexToOklch(hex);
+  let out = hex;
+  for (let i = 1; i <= 50 && bgs.some((bg) => contrastRatio(rgbOf(out), rgbOf(bg)) < 4.6); i++) {
+    out = oklchToHex({ ...start, l: Math.max(0, Math.min(1, start.l + (direction === 'darker' ? -0.02 : 0.02) * i)) });
+  }
+  return out;
+}
+
+/** The semantic theme of a page whose ground and ink are given. A light page
+ * keeps the generated white cards. A dark one gets cards in its own hue, a step
+ * lighter than the ground, or a step darker when the ink would stop reading on
+ * a lighter one. The accent is the direction's own, moved only if it does not
+ * read there. */
+function pageTheme(page: Page, accent: string, neutral: Ramp, light: SemanticTheme): SemanticTheme {
+  const { ground, ink } = page;
+  const base = { 'bg-primary': ground, 'text-primary': ink };
+  // A strongly coloured ground can leave no grey of the ramp that reads.
+  const secondary = (bgs: string[], direction: 'darker' | 'lighter') => untilReadable(pickStepAll(neutral, bgs, 4.6, direction), bgs, direction);
+
+  if (!isDarkPage(page)) {
+    const cards = { 'bg-surface': light['bg-surface'], 'bg-elevated': light['bg-elevated'] };
+    const line = Math.min(hexToOklch(light.border).l, hexToOklch(ground).l - 0.1);
+    return {
+      ...base,
+      ...cards,
+      'text-secondary': secondary([ground, ...Object.values(cards)], 'darker'),
+      border: oklchToHex({ ...hexToOklch(light.border), l: line }),
+      accent: untilReadable(accent, [ground, cards['bg-surface']], 'darker'),
+    };
+  }
+
+  const lift = contrastRatio(rgbOf(ink), rgbOf(shiftLightness(ground, 0.09))) >= 5.5 ? 1 : -1;
+  const cards = { 'bg-surface': shiftLightness(ground, lift * 0.05), 'bg-elevated': shiftLightness(ground, lift * 0.09) };
+  return {
+    ...base,
+    ...cards,
+    'text-secondary': secondary([ground, ...Object.values(cards)], 'lighter'),
+    border: shiftLightness(ground, 0.18),
+    accent: untilReadable(accent, [ground, cards['bg-surface']], 'lighter'),
+  };
 }
 
 /** Raise a color's lightness (hue and chroma held) until it clears `min`
@@ -332,8 +400,12 @@ function controlColors(primary: Ramp, neutral: Ramp, theme: SemanticTheme, tints
 
 /** The full system from one seed — what generate_color_system writes/reports.
  * The dark layer includes STATUS overrides (dogfood fix): the light-tuned
- * status colors are re-lit for AA against the dark surface. */
-export function generateColorSystem(seedHex: string): {
+ * status colors are re-lit for AA against the dark surface.
+ *
+ * With a `page`, everything is tuned for its ground and ink instead of the
+ * generated near-white page. A dark page is dark in both themes: `light`, the
+ * base layer, holds the same colors as `dark`. */
+export function generateColorSystem(seedHex: string, page?: Page): {
   seed: { hex: string; oklch: Oklch };
   primary: Ramp;
   neutral: Ramp;
@@ -351,43 +423,46 @@ export function generateColorSystem(seedHex: string): {
   /** Present when the palette degraded deliberately (near-neutral seed, fewer hues). */
   rangeNote?: string;
 } {
+  const onDark = page !== undefined && isDarkPage(page);
   const primary = generateRamp(seedHex);
-  const neutral = matchedNeutral(seedHex);
-  // Tune status text against the actual light page surface (neutral-50 =
-  // bg-primary), not pure white — the off-white is the stricter target.
-  const status = statusColors(neutral['50']);
-  const { light, dark } = semanticMapping(primary, neutral);
-  // Re-lit against the LIGHTEST dark surface (bg-elevated) — light text
-  // contrasts least there, so passing on it implies surface + primary too
+  // Greys sit on the page, so on a dark one they take its hue; a ground with
+  // no usable hue leaves them the seed's.
+  const neutral = matchedNeutral(onDark && hexToOklch(page.ground).c >= 0.005 ? page.ground : seedHex);
+  const mapped = semanticMapping(primary, neutral);
+  const light = page ? pageTheme(page, seedHex, neutral, mapped.light) : mapped.light;
+  const dark = onDark ? light : mapped.dark;
+  // Tune status text against the darkest light surface (by default neutral-50
+  // = bg-primary), not pure white — the off-white is the stricter target.
+  const lightStatus = statusColors(darkest(light['bg-primary'], light['bg-surface'], light['bg-elevated']));
+  // Re-lit against the LIGHTEST dark surface (by default bg-elevated) — light
+  // text contrasts least there, so passing on it implies the others too
   // (third dogfood fix: surface-tuned danger sat at 3.96:1 on elevated).
   const darkStatus = Object.fromEntries(
-    Object.entries(status).map(([k, hex]) => [k, raiseForContrast(hex, dark['bg-elevated'] ?? dark['bg-surface'])]),
+    Object.entries(statusColors(neutral['50'])).map(([k, hex]) => [k, raiseForContrast(hex, lightest(dark['bg-primary'], dark['bg-surface'], dark['bg-elevated']))]),
   ) as StatusColors;
   // Phase 28 — the color range: categorical series + tints, both themes.
-  const cat = categoricalPalette(seedHex, { light: light['bg-surface'], dark: dark['bg-surface'] });
-  const tints = tintLayer({
-    'accent-tint': light.accent,
+  const cat = categoricalPalette(seedHex, {
+    light: page ? darkest(light['bg-primary'], light['bg-surface']) : light['bg-surface'],
+    dark: onDark ? lightest(dark['bg-primary'], dark['bg-surface']) : dark['bg-surface'],
+  });
+  const tintsFor = (theme: SemanticTheme, status: StatusColors, mode: 'light' | 'dark'): TintLayer => tintLayer({
+    'accent-tint': theme.accent,
     'success-tint': status.success,
     'warning-tint': status.warning,
     'danger-tint': status.danger,
-    'neutral-tint': light['text-secondary'],
-  }, 'light');
+    'neutral-tint': theme['text-secondary'],
+  }, mode);
   const darkFull = { ...dark, ...darkStatus };
-  const darkTints = tintLayer({
-    'accent-tint': darkFull.accent,
-    'success-tint': darkStatus.success,
-    'warning-tint': darkStatus.warning,
-    'danger-tint': darkStatus.danger,
-    'neutral-tint': darkFull['text-secondary'],
-  }, 'dark');
-  const controls = controlColors(primary, neutral, light, tints, 'darker');
-  const darkControls = controlColors(primary, neutral, darkFull, darkTints, 'lighter');
+  const darkTints = tintsFor(dark, darkStatus, 'dark');
+  const darkControls = controlColors(primary, neutral, dark, darkTints, 'lighter');
+  const lightTints = tintsFor(light, lightStatus, 'light');
+  const base = onDark
+    ? { status: darkStatus, categorical: cat.darkPalette, tints: darkTints, controls: darkControls }
+    : { status: lightStatus, categorical: cat.palette, tints: lightTints, controls: controlColors(primary, neutral, light, lightTints, 'darker') };
   return {
-    seed: { hex: seedHex, oklch: hexToOklch(seedHex) }, primary, neutral, status, light,
+    seed: { hex: seedHex, oklch: hexToOklch(seedHex) }, primary, neutral, light,
+    ...base,
     dark: darkFull,
-    categorical: cat.palette,
-    tints,
-    controls,
     darkRange: { ...cat.darkPalette, ...darkTints, ...darkControls },
     ...(cat.note ? { rangeNote: cat.note } : {}),
   };

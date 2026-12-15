@@ -2999,8 +2999,8 @@ export async function evaluateCanvas(
     // Phase 25 slice D — a dark token layer means the design ships in two
     // themes; contrast is checked in BOTH, dark issues tagged. Score takes
     // the worse theme: a dark-only failure must hurt.
-    const darkLayer = mergedTokens.dark?.colors;
-    const hasDark = !!darkLayer && Object.keys(darkLayer).length > 0;
+    // A dark page's dark layer repeats its base colors: one theme, one check.
+    const hasDark = Object.entries(mergedTokens.dark?.colors ?? {}).some(([name, value]) => mergedTokens.colors?.[name] !== value);
     const darkRoot = hasDark ? expandTree(canvas.root, canvas, mergedTokens, { theme: 'dark' }).root : undefined;
     let color = light;
     if (darkRoot) {

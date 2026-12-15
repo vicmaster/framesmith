@@ -83,6 +83,20 @@ try {
   const whole = json(await call('generate_design_system', { canvasId: c2.canvasId ?? c2.id, personality: 'technical', preserveInherited: false }));
   check('...and with preserveInherited: false it lands', whole.groundInk?.applied === true, JSON.stringify(whole.groundInk));
 
+  // A dark ground: the result reports the colors that were written.
+  await call('design_direction', { projectId, candidates: candidates('#22292C', '#EFF2EC'), seed: '0000000000000009' });
+  const onDark = json(await call('generate_design_system', { projectId, personality: 'technical' }));
+  const darkDs = json(await call('project_get_design_system', { projectId }));
+  const written = darkDs.colors ?? darkDs.designSystem?.colors ?? {};
+  check('semantics reports the direction\'s ground and ink', onDark.semantics?.['bg-primary'] === '#22292C' && onDark.semantics?.['text-primary'] === '#EFF2EC', JSON.stringify(onDark.semantics));
+  check('...and every color it reports is the one written', Object.entries({ ...onDark.semantics, ...onDark.controls }).every(([name, hex]) => written[name] === hex));
+  check('the cards are dark, not white', written['bg-surface'] !== '#FFFFFF' && Number.parseInt(written['bg-surface'].slice(1, 3), 16) < 0x60, written['bg-surface']);
+  // A canvas that keeps another page's colors is not handed this dark palette's.
+  await call('generate_design_system', { projectId, personality: 'technical', seed: '#0E7490' });
+  const c3 = json(await call('canvas_create', { name: 'About', projectId }));
+  const keptLight = json(await call('generate_design_system', { canvasId: c3.canvasId ?? c3.id, personality: 'technical' }));
+  check('a canvas that keeps its light page gets a light system', keptLight.groundInk?.applied === false && keptLight.semantics?.['bg-surface'] === '#FFFFFF', JSON.stringify(keptLight.semantics));
+
   // A ground and ink that don't read are kept out, and the result says why.
   await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
   const weak = json(await call('generate_design_system', { projectId, personality: 'technical' }));

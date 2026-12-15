@@ -96,6 +96,10 @@ const aa = (fg: string, bg: string) => contrastRatio(rgb(fg), rgb(bg)) >= 4.5;
       ['text-primary/bg-surface D', dark['text-primary'], dark['bg-surface']],
       ['text-secondary/bg-surface D', dark['text-secondary'], dark['bg-surface']],
       ['accent/bg-surface D', dark.accent, dark['bg-surface']],
+      // The dark page is lighter than its cards, so it is the harder of the two;
+      // a button's label is $bg-primary on $accent.
+      ['accent/bg-primary D', dark.accent, dark['bg-primary']],
+      ['text-secondary/bg-primary D', dark['text-secondary'], dark['bg-primary']],
     ];
     const failing = pairs.filter(([, fg, bg]) => !aa(fg, bg));
     check(`AA in both themes for seed ${seed}`, failing.length === 0, failing.map(([n, fg, bg]) => `${n}: ${fg}/${bg} = ${contrastRatio(rgb(fg), rgb(bg)).toFixed(2)}`).join('; '));
