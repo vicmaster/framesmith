@@ -185,4 +185,4 @@ Add to `~/.config/zed/settings.json`:
 
 framesmith speaks standard stdio MCP. Point your client at `npx -y framesmith` using whatever config shape your client expects.
 
-> **Optional:** set `FRAMESMITH_VIEWER_URL=http://localhost:3001` in the MCP server env to pin it to a long-lived standalone viewer process — see [Running the viewer](VIEWER.md#running-the-viewer).
+> **Optional:** a standalone viewer already running on ports 3001 to 3020 is found on its own. Set `FRAMESMITH_VIEWER_URL=http://localhost:<port>` in the MCP server env only to name one on another port, or one from framesmith 2.9.0 or older. See [Running the viewer](VIEWER.md#running-the-viewer).
