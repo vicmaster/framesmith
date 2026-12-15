@@ -19,7 +19,7 @@ Or from a terminal: `claude plugin install framesmith --marketplace vicmaster/fr
 - **Your designs stay local.** Canvases are saved as JSON in `~/.framesmith/`, or in a `.framesmith/` folder inside a repository you bind. framesmith has no account and no server of its own.
 - **Fonts.** When a design names a font, framesmith fetches it by name from Google Fonts and caches it in `~/.framesmith/fonts/`.
 - **A browser for screenshots.** framesmith uses the Chrome, Chromium or Edge already installed. On a machine with none, the first screenshot downloads Chrome for Testing once (about 200 MB) from Google's download host into `~/.framesmith/browsers/`.
-- **Optional AI critique and images, only if you choose them.** framesmith can send a design's screenshots to an AI for a critique, or ask one to make pictures. Nothing is sent until you pick a provider (an Anthropic or OpenAI API key, or the Codex or Claude Code program you are logged in to). The provider then receives the screenshots, and for a revision the design's structure and text.
+- **Optional AI critique and images, only if you choose them.** framesmith can send screenshots of a design's whole page to an AI for a critique, or ask one to make pictures. Nothing is sent until you pick a provider (an Anthropic or OpenAI API key, or the Codex or Claude Code program you are logged in to). The provider then receives the screenshots, and for a revision the design's structure and text.
 
 ## More
 

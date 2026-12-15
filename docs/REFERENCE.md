@@ -1055,7 +1055,7 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
 - **Stops** when the canvas passes (`passed`), at the cap (`max-iterations`), when a pass doesn't improve the overall (`no-improvement` — the regressing edit is **dropped**), when the reviser returns nothing (`no-ops`) or its call fails (`reviser-error`), or when an op fails to apply (`apply-error` — none of that pass is applied).
 - Each pass is tried on a copy. The canvas changes only when the pass is accepted, so a change made meanwhile (another tool's edit, a comment in the viewer, a git pull) is kept, unless the accepted pass changes the same property. If it removed a node the pass needs, the pass is dropped (`apply-error`); if the canvas was deleted or its file can no longer be read, the call returns an error.
 - **Cancelling** the call stops the open model request. The pass in progress is dropped; passes already accepted stay. A failed re-render or re-judge does the same.
-- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs one model call to judge, then two per pass (revise and re-judge), all by the same provider, and renders between passes (Chrome required).
+- Every **accepted** pass re-stamps `metadata.critique` + the build log. Costs one model call to judge, then two per pass (revise and re-judge), all by the same provider and each sent the whole page (up to eight pictures), and renders between passes (Chrome required).
 - **It never gates presenting.** The heuristic `directive` does. If the loop stops (`max-iterations`, `no-improvement`) with `needsRevision` still `true`, present the design and name the failing axes (see [`canvas_evaluate`](#canvas_evaluate)).
 
 **Return shape**
