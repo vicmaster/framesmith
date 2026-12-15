@@ -10,12 +10,14 @@
  *
  * This watches ~/.framesmith/ for changes and serves them via the same viewer
  * UI, showing the global store plus every repo bound with `canvas_bind`
- * (registered in registry.json). Run it in a terminal tab and it stays alive
+ * (registered in registry.json). Started inside a repo that holds designs, a
+ * fresh clone included, it registers that repo and opens on it. Run it in a terminal tab and it stays alive
  * regardless of whether a Claude Code session is active.
  */
 
 import { loadGlobalAndRegisteredRepos, watchAggregateSources } from './aggregate.js';
-import { migrateLegacyHome, readRegistry } from './repo-store.js';
+import { detectBinding, migrateLegacyHome, projectStartDir, readRegistry, readWorkspaceFile, registerRepo } from './repo-store.js';
+import { listCanvases } from './scene-graph.js';
 import { startViewer, getViewerUrl } from './viewer.js';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
@@ -26,6 +28,21 @@ import { mkdirSync } from 'node:fs';
 const DATA_DIR = process.env.FRAMESMITH_HOME ?? process.env.CANVAS_MCP_HOME ?? join(homedir(), '.framesmith');
 const CANVAS_DIR = join(DATA_DIR, 'canvases');
 
+/** Register the repo the viewer was started in, as a server started there does,
+ * and return its project ids. Empty outside a repo that holds designs. */
+function registerCurrentRepo(): string[] {
+  const binding = detectBinding(projectStartDir());
+  if (!binding) return [];
+
+  const workspace = readWorkspaceFile(binding.dir);
+  if (!workspace) {
+    console.error(`${join(binding.dir, 'workspace.json')} cannot be read, so this repo's canvases are not shown.`);
+    return [];
+  }
+  registerRepo(binding.dir);
+  return workspace.projects.map((p) => p.id);
+}
+
 async function main() {
   // Migrate the pre-rebrand global store before anything creates the new dir.
   migrateLegacyHome();
@@ -33,8 +50,12 @@ async function main() {
   // Ensure directory exists
   mkdirSync(CANVAS_DIR, { recursive: true });
 
+  const repoProjects = registerCurrentRepo();
+
   // Load the global store plus every registered repo's `.framesmith/` (read-only).
   loadGlobalAndRegisteredRepos();
+  const withCanvases = new Set(listCanvases().filter((c) => !c.archived).map((c) => c.projectId));
+  const startProject = repoProjects.find((id) => withCanvases.has(id)) ?? repoProjects[0];
 
   // Determine port
   const portArg = process.argv[2];
@@ -43,7 +64,7 @@ async function main() {
     : parseInt(process.env.FRAMESMITH_VIEWER_PORT ?? process.env.CANVAS_VIEWER_PORT ?? '0', 10);
 
   // Start HTTP viewer
-  await startViewer(port, { kind: 'standalone' });
+  await startViewer(port, { kind: 'standalone', startProject });
 
   const url = getViewerUrl();
   const repoDirs = readRegistry();

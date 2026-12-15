@@ -139,7 +139,7 @@ It migrates the workspace's projects + canvases in and makes the repo the source
 
 Starting fresh? Prefer [`init`](#init): it binds and returns the whole project list with live IDs. Afterwards the server auto-detects `.framesmith/` on startup (walking up from its working directory). **Commit `.framesmith/`** so designs travel with the code and diff cleanly in review.
 
-The bind also records the repo in `~/.framesmith/registry.json`, so the standalone viewer shows bound repos alongside your global workspaces in one gallery (it rebuilds that read-only mirror on launch and whenever the registry changes).
+The bind also records the repo in `~/.framesmith/registry.json` (as starting the server or the standalone viewer inside a bound repo does, so a clone needs no bind), so the standalone viewer shows bound repos alongside your global workspaces in one gallery (it rebuilds that read-only mirror on launch and whenever the registry changes).
 
 The bound projects' design directions (`design_direction`) move from the global `directions.json` into `.framesmith/directions.json`, re-keyed with the new project ids. The result's `directions` (`{ moved, problem? }`) appears when any moved, or when the global file could not be read and they stayed behind.
 
