@@ -15,6 +15,7 @@ import { resolve } from 'node:path';
 import { judgeCanvas, judgeFlow } from '../../src/llm-judge.js';
 import { complete } from '../../src/providers.js';
 import { reviseCanvas } from '../../src/reviser.js';
+import { onePicture } from '../one-picture.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -54,10 +55,10 @@ Object.assign(process.env, { ANTHROPIC_API_KEY: 'key-a', OPENAI_API_KEY: 'key-o'
 
 const axis = { axis: 'variety' as const, score: 2, rationale: 'the default centred hero' };
 const calls: Record<string, (p: 'anthropic' | 'openai') => Promise<unknown>> = {
-  judge: (provider) => judgeCanvas('UE5H', { provider }),
+  judge: (provider) => judgeCanvas(onePicture('UE5H'), { provider }),
   flow: (provider) => judgeFlow([{ name: 'Overview', png: 'QQ==' }, { name: '', png: 'Qg==' }, { name: 'Settings', png: 'Qw==' }], { provider }),
-  'revise with suggestions': (provider) => reviseCanvas({ screenshotBase64: 'UE5H', sceneGraph: '{"id":"document"}', failingAxes: [axis, { ...axis, axis: 'hierarchy' }], suggestions: ['one', 'two'] }, { provider }),
-  'revise without suggestions': (provider) => reviseCanvas({ screenshotBase64: 'UE5H', sceneGraph: '{"id":"document"}', failingAxes: [axis], suggestions: [] }, { provider }),
+  'revise with suggestions': (provider) => reviseCanvas({ page: onePicture('UE5H'), sceneGraph: '{"id":"document"}', failingAxes: [axis, { ...axis, axis: 'hierarchy' }], suggestions: ['one', 'two'] }, { provider }),
+  'revise without suggestions': (provider) => reviseCanvas({ page: onePicture('UE5H'), sceneGraph: '{"id":"document"}', failingAxes: [axis], suggestions: [] }, { provider }),
 };
 
 const got: Record<string, Captured> = {};

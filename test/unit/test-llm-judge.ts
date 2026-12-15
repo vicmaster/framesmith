@@ -9,6 +9,7 @@ import '../env.js';
 import { judgeCanvas, judgeFlow, parseRubric, withVerdict, RUBRIC_AXES, type Rubric } from '../../src/llm-judge.js';
 import { complete, resolveProvider, providers, PROVIDER_NAMES, type CompletionRequest } from '../../src/providers.js';
 import { reviseCanvas } from '../../src/reviser.js';
+import { onePicture } from '../one-picture.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -65,13 +66,14 @@ const fullRubric = (scores: Partial<Record<string, number>>): Rubric => {
 
 // ---- 5. withVerdict: floor → needsRevision + failingAxes -------------------
 {
-  const base = { rubric: fullRubric({ variety: 2, specificity: 2 }), score: 64, summary: '', suggestions: [] };
+  const saw = { width: 1440, height: 900, pictures: 1 };
+  const base = { rubric: fullRubric({ variety: 2, specificity: 2 }), score: 64, summary: '', suggestions: [], saw };
   const v3 = withVerdict({ provider: 'anthropic', model: 'm', ...base }, 3);
   check('verdict: needsRevision when an axis < floor', v3.needsRevision === true);
   check('verdict: failingAxes names the low axes', v3.failingAxes.map((f) => f.axis).sort().join(',') === 'specificity,variety');
   const v2 = withVerdict({ provider: 'anthropic', model: 'm', ...base }, 2);
   check('verdict: lower floor clears it', v2.needsRevision === false && v2.failingAxes.length === 0);
-  const vDefault = withVerdict({ provider: 'anthropic', model: 'm', rubric: fullRubric({}), score: 80, summary: '', suggestions: [] });
+  const vDefault = withVerdict({ provider: 'anthropic', model: 'm', rubric: fullRubric({}), score: 80, summary: '', suggestions: [], saw });
   check('verdict: all-4 rubric passes default floor 3', vDefault.needsRevision === false);
 }
 
@@ -116,10 +118,10 @@ for (const name of PROVIDER_NAMES) {
   const { signal } = new AbortController();
   try {
     answer = JSON.stringify({ rubric: fullRubric({ variety: 2 }), summary: 'stubbed', suggestions: [] });
-    const result = await judgeCanvas('PNGBASE64DATA', { provider: name, floor: 3, signal });
+    const result = await judgeCanvas(onePicture('PNGBASE64DATA'), { provider: name, floor: 3, signal });
     check(`${name}: judge result names the provider and model`, result.provider === name && result.model === 'stub-1' && result.score === 72);
     answer = JSON.stringify({ rubric: fullRubric({ variety: 3 }) });
-    const floors = [2, 4].map(async (floor) => (await judgeCanvas('PNG', { provider: name, floor })).needsRevision);
+    const floors = [2, 4].map(async (floor) => (await judgeCanvas(onePicture('PNG'), { provider: name, floor })).needsRevision);
     check(`${name}: the floor decides the verdict`, (await Promise.all(floors)).join() === 'false,true');
     requests.splice(1);
     check(`${name}: verdict derived from rubric`, result.needsRevision === true && result.failingAxes[0].axis === 'variety');
@@ -129,7 +131,7 @@ for (const name of PROVIDER_NAMES) {
     check(`${name}: flow result names the provider and model`, flow.provider === name && flow.model === 'stub-1' && flow.screenNotes.length === 1);
 
     answer = '```\nU("x", { gap: 8 })\n```';
-    const ops = await reviseCanvas({ screenshotBase64: 'shot', sceneGraph: '{}', failingAxes: [], suggestions: [] }, { provider: name, signal });
+    const ops = await reviseCanvas({ page: onePicture('shot'), sceneGraph: '{}', failingAxes: [], suggestions: [] }, { provider: name, signal });
     check(`${name}: revise returns bare ops`, ops === 'U("x", { gap: 8 })', ops);
 
     check(`${name}: each feature made one call`, requests.length === 3);
@@ -167,7 +169,7 @@ for (const name of PROVIDER_NAMES) {
   const saved = { f: process.env.FRAMESMITH_LLM_PROVIDER, a: process.env.ANTHROPIC_API_KEY, o: process.env.OPENAI_API_KEY };
   delete process.env.FRAMESMITH_LLM_PROVIDER; delete process.env.ANTHROPIC_API_KEY; delete process.env.OPENAI_API_KEY;
   let caught: unknown = null;
-  try { await judgeCanvas('PNG'); } catch (e) { caught = e; }
+  try { await judgeCanvas(onePicture('PNG')); } catch (e) { caught = e; }
   check('unavailable: throws LLMJudgeUnavailableError', (caught as Error)?.name === 'LLMJudgeUnavailableError');
   if (saved.f) process.env.FRAMESMITH_LLM_PROVIDER = saved.f;
   if (saved.a) process.env.ANTHROPIC_API_KEY = saved.a;

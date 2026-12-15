@@ -15,6 +15,7 @@ import { judgeCanvas, type LLMJudgeResult } from '../../src/llm-judge.js';
 import { complete, decidedByEnv, ignoredSetting, LLMJudgeUnavailableError, makeImage, PROVIDER_NAMES, providers, providersFor, providerStatus, refusal, resolveProvider, saveChoices, type Job, type Provider } from '../../src/providers.js';
 import { createCanvas, getCanvas } from '../../src/scene-graph.js';
 import { fakeRuns, installFake, nodeOnlyPath } from '../fake-cli.js';
+import { onePicture } from '../one-picture.js';
 
 let allPass = true;
 function check(name: string, cond: boolean, extra?: string) {
@@ -299,8 +300,8 @@ for (const [what, change] of [['cleared', () => saveChoices({ critique: null })]
   const judge = resolveProvider('critique');
   const result = await runReviseLoop({ maxIter: 2 }, {
     read: () => getCanvas(canvas.id),
-    render: async () => 'YWJj',
-    judge: (png) => judgeCanvas(png, { provider: judge }) as Promise<LLMJudgeResult>,
+    render: async () => onePicture('YWJj'),
+    judge: (page) => judgeCanvas(page, { provider: judge }) as Promise<LLMJudgeResult>,
     revise: async () => (await complete({ system: '', user: '', images: [], maxTokens: 1, json: false }, judge)).text,
   });
   for (const [name, original] of originals) providers[name].complete = original;

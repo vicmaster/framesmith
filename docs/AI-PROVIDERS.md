@@ -43,7 +43,7 @@ A different AI from the one that made the design gives a more independent opinio
 
 What to know before you choose one of them:
 
-- Each critique uses some of your plan's quota and sends that service the screenshot. `canvas_revise` also sends the design's structure and text.
+- Each critique uses some of your plan's quota and sends that service screenshots of the whole page: one, or up to eight for a long page, which uses more. `canvas_revise` also sends the design's structure and text.
 - framesmith starts the official program in a temp folder that holds only the screenshots, without your MCP servers, shell or web access, and stops it after two minutes (`FRAMESMITH_CLI_TIMEOUT_MS`) or 10 MB of output. It never reads your login, and hides `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` from it. Codex can still open image files on your machine, but no other files.
 - It is your agent that calls `ai_provider`. framesmith tells it to ask you first but can't check that it did. Ask it to show you `ai_provider` at any time.
 - Each tool uses its own default model. Set `FRAMESMITH_LLM_CODEX_MODEL` or `FRAMESMITH_LLM_CLAUDE_CODE_MODEL` to change it.
@@ -60,7 +60,7 @@ What to know before you choose one of them:
 }
 ```
 
-Send `system` and `user` to the model as they are, with the images in order, and pass its reply through unchanged. `system` already tells the model the format: a JSON object for a critique, `batch_design` edits for `canvas_revise`. A critique of several screens has one image per screen, each with its `name`, and `user` lists the names; otherwise `name` is `null`. To report a failure, exit with a code other than 0: the last line of stderr is shown. The images are deleted when the program ends.
+Send `system` and `user` to the model as they are, with the images in order, and pass its reply through unchanged. `system` already tells the model the format: a JSON object for a critique, `batch_design` edits for `canvas_revise`. A critique of several screens has one image per screen, each with its `name`, and `user` lists the names; otherwise `name` is `null`. A long page comes as several unnamed images, top to bottom, and `user` says so. To report a failure, exit with a code other than 0: the last line of stderr is shown. The images are deleted when the program ends.
 
 Unlike Codex and Claude Code, your program is not restricted: it has your user's access and the server's environment, API keys included. The temp folder and the limits are the same.
 

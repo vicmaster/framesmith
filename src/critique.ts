@@ -7,6 +7,7 @@
 import type { Canvas, SceneNode, CritiqueVerdict } from './types.js';
 import type { LLMJudgeResult } from './llm-judge.js';
 import type { ReviseArgs } from './reviser.js';
+import type { PagePictures } from './screenshot.js';
 import { parseAndExecute } from './operations.js';
 import { touchCanvas } from './scene-graph.js';
 import { recordCritiqueInBuildLog } from './repo-store.js';
@@ -48,10 +49,10 @@ export function pruneTree(node: SceneNode): Record<string, unknown> {
 export interface ReviseLoopDeps {
   /** The canvas as it is now, its file included; undefined when it is gone. */
   read: () => Canvas | undefined;
-  /** Render a canvas → PNG base64. */
-  render: (canvas: Canvas) => Promise<string>;
-  /** Judge a PNG → rubric verdict (carries needsRevision/failingAxes). */
-  judge: (png: string) => Promise<LLMJudgeResult>;
+  /** Render a canvas → its whole page as pictures. */
+  render: (canvas: Canvas) => Promise<PagePictures>;
+  /** Judge a page → rubric verdict (carries needsRevision/failingAxes). */
+  judge: (page: PagePictures) => Promise<LLMJudgeResult>;
   /** Ask for targeted batch_design ops that raise the failing axes. */
   revise: (args: ReviseArgs) => Promise<string>;
 }
@@ -91,8 +92,8 @@ export async function runReviseLoop(opts: { maxIter: number }, deps: ReviseLoopD
   };
 
   let canvas = read();
-  let png = await deps.render(canvas);
-  let current = await deps.judge(png);
+  let page = await deps.render(canvas);
+  let current = await deps.judge(page);
   canvas = read();
   stampCritique(canvas, current);
   touchCanvas(canvas.id);
@@ -107,7 +108,7 @@ export async function runReviseLoop(opts: { maxIter: number }, deps: ReviseLoopD
     let ops = '';
     try {
       ops = await deps.revise({
-        screenshotBase64: png,
+        page,
         sceneGraph: JSON.stringify(pruneTree(canvas.root)),
         failingAxes: current.failingAxes,
         suggestions: current.suggestions,
@@ -131,8 +132,8 @@ export async function runReviseLoop(opts: { maxIter: number }, deps: ReviseLoopD
       break;
     }
 
-    png = await deps.render({ ...canvas, root: trial.root });
-    const after = await deps.judge(png);
+    page = await deps.render({ ...canvas, root: trial.root });
+    const after = await deps.judge(page);
     const entry: Record<string, unknown> = { pass, overallBefore, failingAxes, opsApplied: ops, overallAfter: after.score };
 
     if (after.score <= overallBefore) {

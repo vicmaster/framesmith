@@ -7,6 +7,11 @@
     "result": {
       "provider": "anthropic",
       "model": "claude-sonnet-4-6",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,
@@ -89,6 +94,11 @@
     "result": {
       "provider": "openai",
       "model": "gpt-4.1",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,
@@ -171,6 +181,11 @@
     "result": {
       "provider": "anthropic",
       "model": "model-a",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,
@@ -253,6 +268,11 @@
     "result": {
       "provider": "openai",
       "model": "model-o",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,
@@ -335,6 +355,11 @@
     "result": {
       "provider": "anthropic",
       "model": "",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,
@@ -417,6 +442,11 @@
     "result": {
       "provider": "openai",
       "model": "",
+      "saw": {
+        "width": 1440,
+        "height": 900,
+        "pictures": 1
+      },
       "rubric": {
         "hierarchy": {
           "score": 3,

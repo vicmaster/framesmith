@@ -13,6 +13,7 @@ import { runReviseLoop, type ReviseLoopDeps } from '../../src/critique.js';
 import { withVerdict, RUBRIC_AXES, type LLMJudgeResult, type Rubric } from '../../src/llm-judge.js';
 import type { Canvas } from '../../src/types.js';
 import { readBuildLog } from '../../src/repo-store.js';
+import { onePicture } from '../one-picture.js';
 
 let passed = 0, failed = 0;
 function assert(cond: boolean, label: string) {
@@ -25,7 +26,7 @@ function verdict(scores: Partial<Record<string, number>>, model = 'stub'): LLMJu
   const rubric = {} as Rubric;
   for (const a of RUBRIC_AXES) rubric[a] = { score: scores[a] ?? 4, rationale: '' };
   const mean = RUBRIC_AXES.reduce((s, a) => s + rubric[a].score, 0) / RUBRIC_AXES.length;
-  return withVerdict({ provider: 'anthropic', model, rubric, score: Math.round((mean / 5) * 100), summary: '', suggestions: [] }, 3);
+  return withVerdict({ provider: 'anthropic', model, rubric, score: Math.round((mean / 5) * 100), summary: '', suggestions: [], saw: { width: 1440, height: 900, pictures: 1 } }, 3);
 }
 
 function freshCanvas() {
@@ -40,7 +41,7 @@ function deps(canvas: Canvas, queue: LLMJudgeResult[], ops: string, spy?: { revi
   let i = 0;
   return {
     read: () => canvas,
-    render: async () => 'PNGSTUB',
+    render: async () => onePicture('PNGSTUB'),
     judge: async () => queue[Math.min(i++, queue.length - 1)],
     revise: async () => { if (spy) spy.revised++; return ops; },
   };
@@ -110,7 +111,7 @@ async function main() {
     const before = JSON.stringify(canvas.root);
     let renders = 0;
     const r = await runReviseLoop({ maxIter: 2 },
-      { ...deps(canvas, [verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`), render: async () => { renders++; return 'PNGSTUB'; } });
+      { ...deps(canvas, [verdict({ variety: 2 }), verdict({})], `U("does-not-exist", { fontSize: 40 })`), render: async () => { renders++; return onePicture('PNGSTUB'); } });
     assert(r.stoppedReason === 'apply-error', 'a failing op stops with "apply-error"');
     assert(renders === 1, 'a failing op is never rendered or judged');
     assert(JSON.stringify(canvas.root) === before, 'canvas reverted unchanged after a bad op');
@@ -140,7 +141,7 @@ async function main() {
       try {
         const r = await runReviseLoop({ maxIter: 2 }, {
           read: () => canvas,
-          render: async ({ root }) => { rendered.push(root.children![0].children![0].fontSize); return step(rendered.length === 1 ? 'first render' : 'second render', 'PNGSTUB'); },
+          render: async ({ root }) => { rendered.push(root.children![0].children![0].fontSize); return step(rendered.length === 1 ? 'first render' : 'second render', onePicture('PNGSTUB')); },
           judge: async () => (steps.includes('first judge') ? step('second judge', verdict({})) : step('first judge', verdict({ variety: 2 }))),
           revise: async () => step('revise', `U("${textId}", { fontSize: 40 })`),
         });
@@ -165,7 +166,7 @@ async function main() {
     let judged = 0;
     const r = await runReviseLoop({ maxIter: 1 }, {
       read: () => canvas,
-      render: async () => 'PNGSTUB',
+      render: async () => onePicture('PNGSTUB'),
       judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); edit('second judge'); return verdict(result === 'passed' ? {} : { variety: 2 }); },
       revise: async () => { edit('revise'); return `U("${textId}", { fontSize: 40 })`; },
     });
@@ -181,7 +182,7 @@ async function main() {
     let judged = 0;
     const r = await runReviseLoop({ maxIter: 2 }, {
       read: () => canvas,
-      render: async () => 'PNGSTUB',
+      render: async () => onePicture('PNGSTUB'),
       judge: async () => { if (++judged === 1) return verdict({ variety: 2 }); canvas.root.children![0].children = []; return verdict({}); },
       revise: async () => `U("document", { gap: 7 })\nU("${textId}", { fontSize: 40 })`,
     });
@@ -202,7 +203,7 @@ async function main() {
       let judged = 0;
       const run = runReviseLoop({ maxIter: 1 }, {
         read: () => canvas,
-        render: async () => 'PNGSTUB',
+        render: async () => onePicture('PNGSTUB'),
         judge: () => (++judged === 1 ? Promise.resolve(verdict({ variety: 2 })) : new Promise((res, rej) => { finish = res; fail = rej; ready(); })),
         revise: async () => ops,
       }).then((r) => r.stoppedReason, (e) => (e as Error).message);
@@ -226,7 +227,7 @@ async function main() {
     let error = '';
     await runReviseLoop({ maxIter: 3 }, {
       read: () => canvas,
-      render: async () => 'PNGSTUB',
+      render: async () => onePicture('PNGSTUB'),
       judge: async () => { const v = queue.shift(); if (!v) throw new Error('cancelled'); return v; },
       revise: async () => `U("${textId}", { fontSize: ${[40, 50][revised++]} })`,
     }).catch((err: Error) => { error = err.message; });
@@ -251,7 +252,7 @@ async function main() {
     let judged = 0;
     const r = await runReviseLoop({ maxIter: 1 }, {
       read: () => now,
-      render: async (c) => { rendered.push(`${c.root.children![0].children![0].fontSize} ${c.root.children![0].name} ${JSON.stringify(c.variables)}`); reload(`render${rendered.length}`); return 'PNGSTUB'; },
+      render: async (c) => { rendered.push(`${c.root.children![0].children![0].fontSize} ${c.root.children![0].name} ${JSON.stringify(c.variables)}`); reload(`render${rendered.length}`); return onePicture('PNGSTUB'); },
       judge: async () => { reload(`judge${++judged}`); return judged === 1 ? verdict({ variety: 2 }) : verdict({}); },
       revise: async ({ sceneGraph }) => { assert(sceneGraph.includes('|render1|judge1'), 'the reviser gets the tree as it is now'); reload('revise'); return `U("${textId}", { fontSize: 40 })`; },
     });
@@ -273,7 +274,7 @@ async function main() {
     const logged = () => readBuildLog(canvas.projectId).filter((e) => e.canvasId === canvas.id && e.critiqueOverall !== undefined).length;
     await runReviseLoop({ maxIter: 1 }, {
       read: () => (gone ? undefined : canvas),
-      render: async () => 'PNGSTUB',
+      render: async () => onePicture('PNGSTUB'),
       judge: async () => { if (at === `judge${++judged}`) gone = true; return judged === 1 ? verdict({ variety: 2 }) : verdict({}); },
       revise: async () => { if (at === 'revise') gone = true; return `U("${textId}", { fontSize: 40 })`; },
     }).catch((err: Error) => { error = err.message; });

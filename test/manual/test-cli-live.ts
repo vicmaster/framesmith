@@ -17,6 +17,7 @@ import { parseAndExecute } from '../../src/operations.js';
 import { complete, makeImage, type Provider } from '../../src/providers.js';
 import { shutdown } from '../../src/screenshot.js';
 import { reviseCanvas } from '../../src/reviser.js';
+import { onePicture } from '../one-picture.js';
 import type { SceneNode } from '../../src/types.js';
 
 let allPass = true;
@@ -40,14 +41,14 @@ const only = process.argv[2];
 for (const provider of (['codex', 'claude-code'] as Provider[]).filter((name) => !only || name === only)) {
   process.env.FRAMESMITH_LLM_PROVIDER = provider;
 
-  const [judged, judgeTime] = await timed(judgeCanvas(screens[0].png));
+  const [judged, judgeTime] = await timed(judgeCanvas(onePicture(screens[0].png)));
   check(`${provider}: judges a screen`, RUBRIC_AXES.every((axis) => judged.rubric[axis].rationale), `${judgeTime}, ${judged.score}/100, ${judged.model}`);
 
   const [flow, flowTime] = await timed(judgeFlow(screens));
   check(`${provider}: judges a flow, notes anchored to screens`, flow.screenNotes.length > 0 && !!flow.summary, `${flowTime}, ${flow.score}/100, ${flow.screenNotes.length} notes`);
 
   const [ops, reviseTime] = await timed(reviseCanvas({
-    screenshotBase64: screens[0].png, sceneGraph: JSON.stringify(root), suggestions: ['make the title clearly larger than the note'],
+    page: onePicture(screens[0].png), sceneGraph: JSON.stringify(root), suggestions: ['make the title clearly larger than the note'],
     failingAxes: [{ axis: 'hierarchy', score: 2, rationale: 'the title and the note have the same size' }],
   }));
   const results = parseAndExecute(structuredClone(root), ops);
