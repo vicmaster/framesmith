@@ -34,7 +34,7 @@ import { generateTypeScale, generateSpaceScale, resolveRatio, type RatioName } f
 import { generateColorSystem } from './color-system.js';
 import { applyGroundInk, generateDesignSystem, typeBase, PERSONALITY_NAMES, type PersonalityName } from './design-language.js';
 import { evaluateProject } from './project-evaluate.js';
-import { startViewer, getViewerUrl, setExternalViewerUrl } from './viewer.js';
+import { startViewer, getViewerUrl, setExternalViewerUrl, findStandaloneViewer } from './viewer.js';
 import { evaluateCanvas, describeGenreStamp, knownGenres, foldIssues } from './evaluate.js';
 import { stampPreset } from './genre.js';
 import { judgeCanvas, judgeFlow } from './llm-judge.js';
@@ -2910,7 +2910,7 @@ Order for the critique: a tool call's provider argument, then FRAMESMITH_LLM_PRO
 // --- viewer_url ---
 server.tool(
   'viewer_url',
-  'Get the URL of the web-based canvas viewer. The viewer runs automatically and shows a page per project (one card per canvas, with search and type tabs, refreshing live) and an Archive page. Share this URL with the user so they can open it in their browser.',
+  'Get the URL of the web-based canvas viewer. The viewer runs automatically and shows a page per project (one card per canvas, with search and type tabs, refreshing live) and an Archive page. Share this URL with the user so they can open it in their browser. The port differs between sessions, so share the URL returned here, never a remembered one; unless the user runs the standalone viewer (npx -p framesmith framesmith-viewer), it stops working when this session ends.',
   {},
   async () => {
     const url = getViewerUrl();
@@ -3023,16 +3023,6 @@ function trimDepth(node: SceneNode, maxDepth: number, currentDepth = 0): SceneNo
 }
 
 // --- Start ---
-/** Check if a standalone viewer is already running on the given port. */
-async function probeViewer(port: number): Promise<boolean> {
-  try {
-    const res = await fetch(`http://localhost:${port}/api/canvases`, { signal: AbortSignal.timeout(1000) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
 async function main() {
   // One-time migration of the pre-rebrand global store (~/.canvas-mcp → ~/.framesmith).
   migrateLegacyHome();

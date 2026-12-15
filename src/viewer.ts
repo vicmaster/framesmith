@@ -5,3 +5,4 @@ export { renderProjectPage, renderGalleryPage } from './viewer/pages/project.js'
 export { renderArchivePage } from './viewer/pages/archive.js';
 export { renderDetailPage } from './viewer/pages/detail.js';
 export { evalCacheKey, evalFor } from './viewer/scores.js';
+export { findStandaloneViewer } from './viewer/probe.js';

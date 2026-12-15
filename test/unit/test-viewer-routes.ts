@@ -5,7 +5,7 @@
 // Usage: npx tsx test/unit/test-viewer-routes.ts
 
 import '../env.js';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject } from '../../src/workspaces.js';
@@ -65,6 +65,8 @@ await expect('GET', `/canvas/${canvas.id}/json`, 200, 'application/json');
 await expect('GET', '/canvas/nope', 404);
 await expect('GET', '/archive', 200, 'text/html');
 await expect('GET', '/api/canvases', 200, 'application/json');
+const identity = await (await expect('GET', '/api/viewer', 200, 'application/json')).json() as { kind: string; home: string };
+check('a viewer is embedded unless started as the standalone one, and names its store', identity.kind === 'embedded' && identity.home === realpathSync(process.env.FRAMESMITH_HOME!), JSON.stringify(identity));
 const meta = await (await expect('GET', `/api/canvas/${canvas.id}/meta`, 200, 'application/json')).json() as { id: string; contentKey?: string };
 check('meta carries the id and a contentKey', meta.id === canvas.id && typeof meta.contentKey === 'string');
 await expect('GET', `/api/canvas/${canvas.id}/feedback`, 200, 'application/json');
