@@ -3,9 +3,8 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { readFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { getCanvas, listCanvases, archiveCanvas, unarchiveCanvas, deleteCanvas, ensureFresh, touchCanvas } from '../scene-graph.js';
-import { expandTree } from '../expand.js';
 import { renderToHtml } from '../renderer.js';
-import { getCanvasTokens } from '../workspaces.js';
+import { prepareRender } from '../prepare-render.js';
 import { getRepoLocation, archiveRepoCanvas, deleteRepoCanvas, updateRepoCanvas } from '../aggregate.js';
 import { DEFAULT_PROJECT_ID, type Canvas } from '../types.js';
 import { resolveSurface } from '../surfaces.js';
@@ -25,6 +24,10 @@ let runningPort: number | null = null;
 let externalViewerUrl: string | null = null;
 const BASE_PORT = 3001;
 const MAX_ATTEMPTS = 20;
+
+// A page can hold dozens of frames and reloads them as the agent works, so
+// without a network the same font must not be waited for in every one.
+const RETRY_FONT_AFTER_MS = 5 * 60_000;
 
 /**
  * Set an external viewer URL (used when a standalone viewer is already running).
@@ -164,14 +167,14 @@ export async function startViewer(port: number, { kind = 'embedded', nextFree = 
         if (!canvas) { res.writeHead(404); res.end('Not found'); return; }
         // Phase 25 slice D — ?theme=dark renders the dark token layer.
         const theme = url.searchParams.get('theme') === 'dark' ? 'dark' as const : undefined;
-        const resolved = expandTree(canvas.root, canvas, getCanvasTokens(canvas), { theme }).root;
+        const { resolved, renderOpts } = await prepareRender(canvas, theme, { retryAfterMs: RETRY_FONT_AFTER_MS });
         const defaultW = typeof canvas.root.width === 'number' ? canvas.root.width : 1440;
         const defaultH = typeof canvas.root.height === 'number' ? canvas.root.height : 900;
         const w = url.searchParams.has('w') ? parseInt(url.searchParams.get('w')!, 10) : defaultW;
         const h = url.searchParams.has('h') ? parseInt(url.searchParams.get('h')!, 10) : defaultH;
         // skeletonPulse: the live viewer is the ONE context where skeleton
         // blocks animate — screenshots/exports/diffs stay static.
-        const html = renderToHtml(resolved, w, h, canvas, { skeletonPulse: true });
+        const html = renderToHtml(resolved, w, h, canvas, { ...renderOpts, skeletonPulse: true });
         res.setHeader('Content-Type', 'text/html');
         res.end(html);
         return;

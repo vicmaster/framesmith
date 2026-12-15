@@ -17,8 +17,9 @@ import { bindRepo, initWorkspace } from './bind.js';
 import { parseAndExecute, ignoredShadowWarning } from './operations.js';
 import { promoteToComponent, copyNodesAcross } from './components.js';
 import { resolveVariables, setVariables, getVariables, applyPresetTokens, withoutRetiredSeeds, type PresetApplyResult } from './variables.js';
-import { renderToHtml, type RenderOptions } from './renderer.js';
-import { ensureFontsForRender, bodyFontFamilyFromTokens, resolveFamily, warmFamilies, resolveStylesheetUrl, isStylesheetUrl, collectReferencedFamilies, unverifiedFamiliesInOps } from './fonts.js';
+import { renderToHtml } from './renderer.js';
+import { prepareRender } from './prepare-render.js';
+import { resolveFamily, warmFamilies, resolveStylesheetUrl, isStylesheetUrl, collectReferencedFamilies, unverifiedFamiliesInOps } from './fonts.js';
 import { takeScreenshot, computeLayout, exportToFile, takeResponsiveScreenshots, computeDiff, shutdown } from './screenshot.js';
 import { takeDownloadNote } from './browser.js';
 import { listPresets, getPreset, registerPreset } from './presets.js';
@@ -1012,18 +1013,6 @@ The shared-app-shell workflow: build the shell once, create_component it, then c
   }
 );
 
-/** Phase 16 Slice A — shared pre-render step for every Chrome-rendering tool:
- * merge tokens, resolve $refs, and run the font backstop so any referenced
- * family renders in its real face (cache-first; resolution failure degrades to
- * the fallback stack + a warning, never a render failure). */
-async function prepareRender(canvas: Canvas, theme?: 'light' | 'dark'): Promise<{ resolved: SceneNode; renderOpts: RenderOptions; fontWarnings: string[] }> {
-  const merged = getCanvasTokens(canvas);
-  // Phase 32 slice B — instances expanded, then resolved: one tree.
-  const resolved = expandTree(canvas.root, canvas, merged, { theme }).root;
-  const { extraFonts, warnings } = await ensureFontsForRender(resolved, canvas, merged);
-  return { resolved, renderOpts: { extraFonts, bodyFontFamily: bodyFontFamilyFromTokens(merged) }, fontWarnings: warnings };
-}
-
 const PROVIDER_PARAM_DOC = 'Who judges this one call. Leave it out to use the user\'s setup (see ai_provider); pass it only when they ask for a particular one. "codex", "claude-code" and "command" work only if the user has chosen them.';
 
 /** The picture a critique judges: the artboard at 1x. Rejects once cancelled. */
@@ -1564,7 +1553,7 @@ server.tool(
   - families: ["Inter"] — EASIEST: resolve by name from Google Fonts (weights 400-700, cached locally). Merged into the existing declarations.
   - fonts: [{ family, url }] with a binary URL (.woff2/.woff/.ttf/.otf, https:// or data:) — replaces existing declarations wholesale. Pass [] to clear. Every render waits for these web fonts (up to 10 s) before capturing or measuring.
   - fonts: [{ family, url }] with a Google Fonts CSS URL (fonts.googleapis.com/css2?...) — the faces are extracted from the stylesheet and registered under YOUR family label (the label wins: { family: "mono", url: <JetBrains Mono css2 URL> } makes fontFamily: "mono" render JetBrains Mono; the result's "aliased" field shows the mapping).
-Fonts named in typography tokens load automatically at render time — you only need set_fonts for families outside the token system or from non-Google sources. Shorthand generics need no registration at all: fontFamily "mono" / "sans" render as CSS monospace / sans-serif.`,
+Fonts named in typography tokens load automatically at render time, in screenshots and in the viewer — you only need set_fonts for families outside the token system or from non-Google sources. Shorthand generics need no registration at all: fontFamily "mono" / "sans" render as CSS monospace / sans-serif.`,
   {
     canvasId: z.string().describe('Canvas ID'),
     fonts: z.array(z.object({
