@@ -103,7 +103,7 @@ export function seedViewerStore(): ViewerStore {
   // asserts both, so a scoring change shows up there, not in a page test.
   const dashboard = getCanvas(ids.dashboard)!;
   const { createdAt, lastModified } = dashboard;
-  applyStructure(dashboard, 'data-table', { targetId: dashboard.root.children!.find((n) => n.name === 'Main')?.id });
+  applyStructure(dashboard, 'data-table', { targetId: 'db-main' });
   touchCanvas(dashboard.id);
   Object.assign(dashboard, { createdAt, lastModified });
   ids.at95 = ids.dashboard;
