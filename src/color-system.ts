@@ -194,7 +194,9 @@ export function semanticMapping(primary: Ramp, neutral: Ramp): { light: Semantic
   // dark surfaces are darker than 900's L target on purpose; recompute the
   // surface-dependent picks against the ACTUAL surface.
   dark['text-secondary'] = pickStep(neutral, dark['bg-surface'], 4.6, 'lighter');
-  dark.accent = pickStep(primary, dark['bg-surface'], 4.6, 'lighter');
+  // The page is lighter than its cards here, and a button's label is the page
+  // color on the accent.
+  dark.accent = pickStepAll(primary, [dark['bg-primary'], dark['bg-surface']], 4.6, 'lighter');
   return { light, dark };
 }
 
