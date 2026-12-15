@@ -42,13 +42,14 @@ The standalone viewer:
 
 - **Persists across sessions** — URLs keep working after Claude / Cursor / Windsurf finishes
 - **Shared across projects** — multiple MCP sessions (from different projects) all use the same viewer
+- **Opens on the repo you start it in** — run it anywhere inside a repo that has a `.framesmith/workspace.json`, a fresh clone included, and it opens on that repo's first project with designs. It also records the repo in `~/.framesmith/registry.json`, as starting your coding agent there does, so it keeps showing it wherever you start it next. Set `FRAMESMITH_PROJECT_DIR` to start from another folder. If that `workspace.json` cannot be read (a merge conflict, say), the viewer says so in the terminal and leaves the repo out
 - **Auto-detects new canvases** — watches `~/.framesmith/canvases/` and every registered repo's `.framesmith/` for changes and picks them up immediately
 - **Auto-detected by MCP** — when the MCP server starts, it looks for a standalone viewer on ports 3001 to 3020 (or only on `FRAMESMITH_VIEWER_PORT` when set) and uses it instead of starting its own, if it reads the same `~/.framesmith` (or `FRAMESMITH_HOME`). Start the viewer first: a running server does not look again. A viewer from framesmith 2.9.0 or older cannot say which kind it is and is not used: restart it on the new version, or name it with `FRAMESMITH_VIEWER_URL`
 - **Yours only** — it listens on 127.0.0.1 and sends no CORS header, so other sites open in your browser can't read your canvases. Archiving, deleting and commenting are accepted only from the viewer's own pages (or from a script with no `Origin`, such as `curl`), and a request whose `Host` is not `127.0.0.1`, `localhost` or `[::1]` gets a 403, reads included, which blocks DNS rebinding
 
 ### Routes & API
 
-- **Home** (`/`) — redirects to the default project's page
+- **Home** (`/`) — redirects to the default project's page, or to the first project with designs of the repo the viewer was started in
 - **Project** (`/project/:id`) — one project's canvases as cards (score chip, type, size, edit date, state count), with a Live / Offline status, a search field (`?q=`) and Web / Mobile / Desktop app tabs (`?type=`) kept in the URL
 - **Archive** (`/archive`) — archived canvases as a tree grouped by project (newest archived first); `?canvas=<id>` selects one, shown with its preview, project, archived date, score and size, a **Restore to <project>** button and **Delete permanently** (asks in a dialog)
 - **Canvas detail** (`/canvas/:id`) — the rendered design, fitted to the pane with zoom (50–200%) and Fit buttons, breakpoint tabs (Mobile / Tablet / Desktop / Compare; a `desktop-app` canvas gets its window widths, the artboard and Compare), a **More** menu (View JSON, Copy canvas ID, Archive / Restore, Delete canvas) and a caption naming type, size and states; a canvas declared `mobile` opens 1:1 in a device frame with a **Show safe area** tool button instead of the tabs and zoom

@@ -5,6 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { getCanvas, listCanvases, archiveCanvas, unarchiveCanvas, deleteCanvas, ensureFresh, touchCanvas } from '../scene-graph.js';
 import { renderToHtml } from '../renderer.js';
 import { prepareRender } from '../prepare-render.js';
+import { getProject } from '../workspaces.js';
 import { getRepoLocation, archiveRepoCanvas, deleteRepoCanvas, updateRepoCanvas } from '../aggregate.js';
 import { DEFAULT_PROJECT_ID, type Canvas } from '../types.js';
 import { resolveSurface } from '../surfaces.js';
@@ -90,10 +91,12 @@ export interface ViewerOptions {
   kind?: ViewerKind;
   /** When the requested port is taken, use the next free one instead of failing. */
   nextFree?: boolean;
+  /** The project the start page goes to while it exists (default: the default project). */
+  startProject?: string;
 }
 
 /** Start the viewer on `port`, or with 0 on the first free port from 3001. */
-export async function startViewer(port: number, { kind = 'embedded', nextFree = false }: ViewerOptions = {}): Promise<number> {
+export async function startViewer(port: number, { kind = 'embedded', nextFree = false, startProject }: ViewerOptions = {}): Promise<number> {
   // Warm the viewer's own fonts in the background, once. Pages read the cache
   // on every render, so a warm-up that lands after the first page shows on the
   // next load; offline, the fallback stack draws until the viewer restarts.
@@ -312,9 +315,9 @@ export async function startViewer(port: number, { kind = 'embedded', nextFree = 
         return;
       }
 
-      // Index → default project
+      // Index → the start project
       if (path === '/') {
-        res.writeHead(302, { Location: `/project/${DEFAULT_PROJECT_ID}` });
+        res.writeHead(302, { Location: `/project/${startProject && getProject(startProject) ? startProject : DEFAULT_PROJECT_ID}` });
         res.end();
         return;
       }
