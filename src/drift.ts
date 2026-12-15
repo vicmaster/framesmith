@@ -205,9 +205,9 @@ function rowLook(row: SceneNode): string {
   return JSON.stringify([row.fill, texts]);
 }
 
-/** An icon, a text with no letter or digit (a bullet), a dot (an ellipse, or a childless frame or rectangle whose known
- * dimensions are all 12px or less — import can drop one of them), or an image
- * of 24px or less. */
+/** An icon, a bullet (a text with no letter or digit), a dot (an ellipse, or a
+ * childless frame or rectangle whose known dimensions are all 12px or less:
+ * import can drop one of them), or an image of 24px or less. */
 function isLeadingMark(node: SceneNode | undefined): boolean {
   if (!node) return false;
   if (node.type === 'icon' || node.type === 'ellipse') return true;
