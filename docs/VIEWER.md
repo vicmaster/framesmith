@@ -24,7 +24,7 @@ Designs are authored through MCP tool calls from your AI assistant — in the vi
 
 ## Running the viewer
 
-The viewer runs in one of two modes — embedded (auto-starts inside the MCP server process) or standalone (long-lived in its own terminal). Standalone is recommended; the embedded mode stops the moment your MCP session ends, so any viewer URL you shared becomes unreachable.
+The viewer runs in one of two modes — embedded (auto-starts inside the MCP server process) or standalone (long-lived in its own terminal). Standalone is recommended; the embedded mode stops the moment your MCP session ends, so any viewer URL you shared becomes unreachable. An embedded viewer shows only its own session's canvases, so each session without a standalone viewer runs its own, on the next free port from 3001.
 
 ### Standalone (recommended)
 
@@ -43,7 +43,7 @@ The standalone viewer:
 - **Persists across sessions** — URLs keep working after Claude / Cursor / Windsurf finishes
 - **Shared across projects** — multiple MCP sessions (from different projects) all use the same viewer
 - **Auto-detects new canvases** — watches `~/.framesmith/canvases/` and every registered repo's `.framesmith/` for changes and picks them up immediately
-- **Auto-detected by MCP** — when the MCP server starts, it probes for a running standalone viewer and uses it instead of starting its own
+- **Auto-detected by MCP** — when the MCP server starts, it looks for a standalone viewer on ports 3001 to 3020 (or only on `FRAMESMITH_VIEWER_PORT` when set) and uses it instead of starting its own, if it reads the same `~/.framesmith` (or `FRAMESMITH_HOME`). Start the viewer first: a running server does not look again. A viewer from framesmith 2.9.0 or older cannot say which kind it is and is not used: restart it on the new version, or name it with `FRAMESMITH_VIEWER_URL`
 - **Yours only** — it listens on 127.0.0.1 and sends no CORS header, so other sites open in your browser can't read your canvases. Archiving, deleting and commenting are accepted only from the viewer's own pages (or from a script with no `Origin`, such as `curl`), and a request whose `Host` is not `127.0.0.1`, `localhost` or `[::1]` gets a 403, reads included, which blocks DNS rebinding
 
 ### Routes & API
@@ -53,8 +53,8 @@ The standalone viewer:
 - **Archive** (`/archive`) — archived canvases as a tree grouped by project (newest archived first); `?canvas=<id>` selects one, shown with its preview, project, archived date, score and size, a **Restore to <project>** button and **Delete permanently** (asks in a dialog)
 - **Canvas detail** (`/canvas/:id`) — the rendered design, fitted to the pane with zoom (50–200%) and Fit buttons, breakpoint tabs (Mobile / Tablet / Desktop / Compare; a `desktop-app` canvas gets its window widths, the artboard and Compare), a **More** menu (View JSON, Copy canvas ID, Archive / Restore, Delete canvas) and a caption naming type, size and states; a canvas declared `mobile` opens 1:1 in a device frame with a **Show safe area** tool button instead of the tabs and zoom
 - **Raw HTML** (`/canvas/:id/html`) — the rendered HTML for embedding or inspection
-- **JSON API** (`/api/canvases`, `/api/canvas/:id/meta`, `/canvas/:id/inspector`) — programmatic access from `curl` or a local script (no CORS header, so not from a page on another site); each `/api/canvases` row carries the canvas's resolved `type` and `genre`, `/meta` carries a `contentKey` and a `feedbackKey`, and `/canvas/:id/inspector` returns `{ quality, design, nodeIndex }`
+- **JSON API** (`/api/viewer`, `/api/canvases`, `/api/canvas/:id/meta`, `/canvas/:id/inspector`) — programmatic access from `curl` or a local script (no CORS header, so not from a page on another site); `/api/viewer` returns `{ kind, home }`, where `kind` is `standalone` or `embedded` and `home` is the data folder it reads; each `/api/canvases` row carries the canvas's resolved `type` and `genre`, `/meta` carries a `contentKey` and a `feedbackKey`, and `/canvas/:id/inspector` returns `{ quality, design, nodeIndex }`
 - **Fonts** (`/assets/fonts/<file>`) — the viewer's own faces (Inter, Space Grotesk), served from the font cache (`~/.framesmith/fonts/`)
 - **Live auto-refresh** — the canvas page polls every 2 seconds and the project page every 3, so the browser updates as your agent runs `batch_design`; the project page reloads on any edit, rename, genre, type or state change, and the canvas page refreshes its Quality and Design system panels, its Feedback list and its comment counts without a reload
 
-Unbound canvases persist to `~/.framesmith/canvases/` as JSON files, and canvases in a bound repo persist to that repo's `.framesmith/` (see [`canvas_bind`](REFERENCE.md#canvas_bind)). Both survive process restarts, and a running server loads files another session or a git pull adds to either store (on the next listing, or when a tool is given the id). The viewer shows both: the global store plus every repo registered in `~/.framesmith/registry.json`. Set `FRAMESMITH_VIEWER_URL` in the MCP server env to point at a viewer running on a non-default port.
+Unbound canvases persist to `~/.framesmith/canvases/` as JSON files, and canvases in a bound repo persist to that repo's `.framesmith/` (see [`canvas_bind`](REFERENCE.md#canvas_bind)). Both survive process restarts, and a running server loads files another session or a git pull adds to either store (on the next listing, or when a tool is given the id). The standalone viewer shows both: the global store plus every repo registered in `~/.framesmith/registry.json`. Set `FRAMESMITH_VIEWER_URL` in the MCP server env to point at a viewer running outside ports 3001 to 3020 (or, when `FRAMESMITH_VIEWER_PORT` is set, on any other port).

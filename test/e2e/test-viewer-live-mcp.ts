@@ -19,8 +19,8 @@ function check(name: string, cond: boolean, extra?: string) {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${extra ? ` — ${extra}` : ''}`);
 }
 
-// A free port pinned for the embedded viewer: left to itself the server would
-// reuse any viewer already running on 3001–3020.
+// A free port pinned for the embedded viewer, away from the 3001–3020 a user's
+// own viewers run on.
 const viewerPort = await new Promise<number>((done) => {
   const s = createServer();
   s.listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => done(port)); });

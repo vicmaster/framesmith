@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { availableParallelism, tmpdir, userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { buildIcons, iconsStale } from './build-icons.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,6 +90,30 @@ const HEAVY_JOBS = JOBS_OVERRIDE || Math.max(1, Math.min(3, Math.floor(CORES / 2
  * on every start, about 90 seconds over the full tier. */
 const TSX = join(REPO, 'node_modules', '.bin', 'tsx');
 
+/** Every process under `pid`, however deep. */
+function descendants(pid: number): number[] {
+  const children = new Map<number, number[]>();
+  for (const line of execFileSync('ps', ['-axo', 'pid=,ppid='], { encoding: 'utf-8' }).split('\n')) {
+    const [child, parent] = line.trim().split(/\s+/).map(Number);
+    children.set(parent, [...(children.get(parent) ?? []), child]);
+  }
+  const under = (parent: number): number[] => (children.get(parent) ?? []).flatMap((child) => [child, ...under(child)]);
+  return under(pid);
+}
+
+/** End a test and all it started. Its process group is not enough: Puppeteer
+ * gives each Chrome a group of its own, and a test killed outright never gets
+ * to close it. */
+function killTest(child: ChildProcess): void {
+  if (!child.pid) return;
+  let started: number[] = [];
+  try { started = descendants(child.pid); } catch { /* no ps: the group is still killed */ }
+
+  for (const target of [-child.pid, ...started]) {
+    try { process.kill(target, 'SIGKILL'); } catch { /* already gone */ }
+  }
+}
+
 /** The tests running now, each with its temp folder. Their process groups
  * don't get the terminal's Ctrl-C, so the runner passes an interrupt on to
  * every one, and removes their folders, before exiting. */
@@ -97,7 +121,7 @@ const running = new Map<ChildProcess, string>();
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, () => {
     for (const [child, scratch] of running) {
-      if (child.pid) { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already gone */ } }
+      killTest(child);
       removeScratch(scratch);
     }
     process.exit(130);
@@ -148,7 +172,7 @@ function run(test: string): Promise<Result> {
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
-    const timer = setTimeout(() => process.kill(-child.pid!, 'SIGKILL'), TIMEOUT_MS);
+    const timer = setTimeout(() => killTest(child), TIMEOUT_MS);
     child.on('close', (code, signal) => {
       clearTimeout(timer);
       running.delete(child);

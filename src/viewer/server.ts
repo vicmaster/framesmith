@@ -1,6 +1,7 @@
 // Phase 33 slice A — the viewer's HTTP server and routes, moved from viewer.ts.
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { readFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { getCanvas, listCanvases, archiveCanvas, unarchiveCanvas, deleteCanvas, ensureFresh, touchCanvas } from '../scene-graph.js';
 import { expandTree } from '../expand.js';
 import { renderToHtml } from '../renderer.js';
@@ -18,6 +19,7 @@ import { renderDetailPage, renderInspectorParts } from './pages/detail.js';
 import { feedbackKey } from './feedback-key.js';
 import { VIEWER_FONT_FAMILIES } from './tokens.js';
 import { refusalReason } from './origin.js';
+import { viewerIdentity, type ViewerKind } from './probe.js';
 
 let runningPort: number | null = null;
 let externalViewerUrl: string | null = null;
@@ -70,21 +72,25 @@ function tryListen(httpServer: Server, port: number): Promise<number> {
   return new Promise((resolve, reject) => {
     const onError = (err: NodeJS.ErrnoException) => {
       httpServer.removeListener('error', onError);
-      if (err.code === 'EADDRINUSE') {
-        reject(err);
-      } else {
-        reject(err);
-      }
+      reject(err);
     };
     httpServer.on('error', onError);
     httpServer.listen(port, '127.0.0.1', () => {
       httpServer.removeListener('error', onError);
-      resolve(port);
+      resolve((httpServer.address() as AddressInfo).port);
     });
   });
 }
 
-export async function startViewer(port: number): Promise<number> {
+export interface ViewerOptions {
+  /** What GET /api/viewer says this is; only a standalone viewer is adopted by other servers. */
+  kind?: ViewerKind;
+  /** When the requested port is taken, use the next free one instead of failing. */
+  nextFree?: boolean;
+}
+
+/** Start the viewer on `port`, or with 0 on the first free port from 3001. */
+export async function startViewer(port: number, { kind = 'embedded', nextFree = false }: ViewerOptions = {}): Promise<number> {
   // Warm the viewer's own fonts in the background, once. Pages read the cache
   // on every render, so a warm-up that lands after the first page shows on the
   // next load; offline, the fallback stack draws until the viewer restarts.
@@ -106,6 +112,13 @@ export async function startViewer(port: number): Promise<number> {
         if (!font) { res.writeHead(404); res.end('Not found'); return; }
         res.writeHead(200, { 'Content-Type': font.mime, 'Cache-Control': 'max-age=31536000, immutable' });
         res.end(readFileSync(font.path));
+        return;
+      }
+
+      // API: which viewer this is, for an MCP server looking for one to adopt
+      if (path === '/api/viewer') {
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify(viewerIdentity(kind)));
         return;
       }
 
@@ -311,32 +324,25 @@ export async function startViewer(port: number): Promise<number> {
     }
   });
 
-  // Try sequential ports starting from BASE_PORT (or a specific port if given)
-  if (port > 0) {
-    // Specific port requested
-    const actualPort = await tryListen(httpServer, port);
-    runningPort = actualPort;
-    process.stderr.write(`Canvas viewer running at http://localhost:${actualPort}\n`);
-    return actualPort;
-  }
-
-  // Auto-assign: try 3001, 3002, 3003...
-  for (let i = 0; i < MAX_ATTEMPTS; i++) {
-    try {
-      const tryPort = BASE_PORT + i;
-      const actualPort = await tryListen(httpServer, tryPort);
-      runningPort = actualPort;
-      process.stderr.write(`Canvas viewer running at http://localhost:${actualPort}\n`);
-      return actualPort;
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw err;
-      // Port in use, try next
-    }
-  }
-
-  // Fallback: let OS assign
-  const actualPort = await tryListen(httpServer, 0);
+  const actualPort = await listenFrom(httpServer, port, nextFree);
   runningPort = actualPort;
   process.stderr.write(`Canvas viewer running at http://localhost:${actualPort}\n`);
   return actualPort;
+}
+
+/** Listen on the requested port (0: from BASE_PORT), trying the ones after it
+ * unless the caller wants exactly that port, then any port the OS gives. */
+async function listenFrom(httpServer: Server, port: number, nextFree: boolean): Promise<number> {
+  if (port > 0 && !nextFree) return tryListen(httpServer, port);
+
+  const first = port > 0 ? port : BASE_PORT;
+  const last = Math.min(first + MAX_ATTEMPTS - 1, 65535);
+  for (let next = first; next <= last; next++) {
+    try {
+      return await tryListen(httpServer, next);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw err;
+    }
+  }
+  return tryListen(httpServer, 0);
 }

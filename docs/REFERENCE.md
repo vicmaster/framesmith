@@ -93,6 +93,8 @@ Get the URL of the live viewer plus per-canvas URLs. Share these with the user s
 }
 ```
 
+The URL is a running [standalone viewer](VIEWER.md#standalone-recommended), which shows every canvas, or this session's own viewer, which shows its canvases and stops when the session ends. The port differs between sessions, so use the one returned.
+
 `canvas_create` already returns the per-canvas viewer URL in its response; reach for `viewer_url` when you want the gallery URL or to enumerate every existing canvas's URL in one call.
 
 ### `workspace_create` / `workspace_list` / `workspace_rename` / `workspace_delete`
@@ -1332,7 +1334,7 @@ The loop framesmith is built around — start from taste, adapt, and polish to t
 | Variable | Purpose |
 |----------|---------|
 | `FRAMESMITH_VIEWER_URL` | Point the MCP server at an external viewer (skips starting an embedded one). Use a loopback URL (`localhost` or `127.0.0.1`): the viewer refuses any other host name, so a proxy or tunnel that rewrites the host gets a 403. |
-| `FRAMESMITH_VIEWER_PORT` | Override the standalone viewer's port. |
+| `FRAMESMITH_VIEWER_PORT` | The viewer's port. The standalone viewer uses exactly this one. The MCP server looks for a standalone viewer there, and otherwise starts its own on it, or on the next free port when it is taken. |
 | `FRAMESMITH_CHROME_PATH` | Browser binary for screenshots/exports. Without it, framesmith tries `PUPPETEER_EXECUTABLE_PATH`, then an installed Chrome, Chrome for Testing, Chromium or Edge, then a Chrome it downloaded before (`~/.framesmith/browsers/`), then Puppeteer's cache (`~/.cache/puppeteer`); with none of those, the first render downloads Chrome once into `~/.framesmith/browsers/`. A path that is not a browser is an error, never skipped. Set it in the MCP server's env config — clients often launch servers with a minimal env. |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | Make the vision critique available. See [Choosing who does the critique](AI-PROVIDERS.md#choosing-who-does-the-critique). `OPENAI_API_KEY` can also make images, once [you choose it](AI-PROVIDERS.md#choosing-who-makes-the-images). |
 | `FRAMESMITH_LLM_PROVIDER` | Who does the critique: `anthropic`, `openai`, `codex`, `claude-code` or `command`. Outranks the choice saved with `ai_provider`. Any other value is ignored, and the result says so (`llmNote`, `flowNote`, or `note` in `canvas_revise`). |

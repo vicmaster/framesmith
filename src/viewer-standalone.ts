@@ -43,7 +43,7 @@ async function main() {
     : parseInt(process.env.FRAMESMITH_VIEWER_PORT ?? process.env.CANVAS_VIEWER_PORT ?? '0', 10);
 
   // Start HTTP viewer
-  await startViewer(port);
+  await startViewer(port, { kind: 'standalone' });
 
   const url = getViewerUrl();
   const repoDirs = readRegistry();
