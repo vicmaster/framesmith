@@ -3053,41 +3053,48 @@ async function main() {
     setExternalViewerUrl(externalUrl.replace(/\/$/, ''));
     process.stderr.write(`Using external viewer at ${externalUrl}\n`);
   } else {
-    // Check common ports for a standalone viewer already running
     const viewerPort = parseInt(process.env.FRAMESMITH_VIEWER_PORT ?? process.env.CANVAS_VIEWER_PORT ?? '0', 10);
     const portsToProbe = viewerPort > 0 ? [viewerPort] : Array.from({ length: 20 }, (_, i) => 3001 + i);
 
-    let foundExisting = false;
-    for (const p of portsToProbe) {
-      if (await probeViewer(p)) {
-        setExternalViewerUrl(`http://localhost:${p}`);
-        process.stderr.write(`Found standalone viewer at http://localhost:${p}, using it\n`);
-        foundExisting = true;
-        break;
-      }
-    }
-
-    if (!foundExisting) {
+    const standalonePort = await findStandaloneViewer(portsToProbe);
+    if (standalonePort) {
+      setExternalViewerUrl(`http://localhost:${standalonePort}`);
+      process.stderr.write(`Found standalone viewer at http://localhost:${standalonePort}, using it\n`);
+    } else {
+      // Another session's viewer may hold the port: take the next free one.
       try {
-        await startViewer(viewerPort);
+        await startViewer(viewerPort, { nextFree: true });
       } catch (err) {
         process.stderr.write(`Warning: Could not start viewer: ${(err as Error).message}\n`);
       }
     }
   }
 
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  // A client that quits, crashes or is killed closes our stdin, often with no
+  // signal, and the viewer's open port would keep the process running.
+  process.stdin.once('end', stop);
+  process.stdin.once('close', stop);
+  process.stdout.on('error', stop);
+  process.on('SIGINT', stop);
+  process.on('SIGTERM', stop);
 
-  process.on('SIGINT', async () => {
-    await shutdown();
-    process.exit(0);
-  });
+  await server.connect(new StdioServerTransport());
+}
 
-  process.on('SIGTERM', async () => {
-    await shutdown();
-    process.exit(0);
-  });
+/** How long a clean stop may take. MCP clients kill a server that lingers, and
+ * a killed server leaves its Chrome behind; exiting in time ends Chrome too. */
+const STOP_WITHIN_MS = 1_500;
+let stopping = false;
+
+/** Cancel the running calls, close Chrome and exit, which closes the viewer. */
+async function stop(): Promise<void> {
+  if (stopping) return;
+  stopping = true;
+
+  const late = new Promise((done) => setTimeout(done, STOP_WITHIN_MS));
+  const closed = server.close().then(shutdown).catch(() => { /* exiting ends what is left */ });
+  await Promise.race([closed, late]);
+  process.exit(0);
 }
 
 // Phase 23 slice C — CLI dispatch (spec C5). EXACT subcommand names only:
