@@ -15,6 +15,7 @@
 
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, mergeRepoWorkspace } from './workspaces.js';
 import { loadPersistedCanvases, ingestCanvases, getCanvas, deleteCanvas } from './scene-graph.js';
+import { setMirroredProjects } from './direction.js';
 import type { Canvas } from './types.js';
 import { readRegistry, readWorkspaceFile, readRepoCanvasEntries, writeCanvasFileAt, deleteCanvasFileAt } from './repo-store.js';
 import { watch, existsSync, type FSWatcher } from 'node:fs';
@@ -34,6 +35,7 @@ export function loadGlobalAndRegisteredRepos(): { repos: number; canvases: numbe
   loadPersistedCanvases();
   repoLocations.clear();
 
+  const projectDirs = new Map<string, string>();
   let repos = 0;
   let canvases = 0;
   for (const dir of readRegistry()) {
@@ -41,6 +43,7 @@ export function loadGlobalAndRegisteredRepos(): { repos: number; canvases: numbe
       const wf = readWorkspaceFile(dir);
       if (!wf) continue; // moved / deleted / unreadable — skip
       mergeRepoWorkspace(wf);
+      for (const project of wf.projects) projectDirs.set(project.id, dir);
       const entries = readRepoCanvasEntries(dir);
       ingestCanvases(entries.map((e) => e.canvas));
       for (const e of entries) repoLocations.set(e.canvas.id, { canvasDir: dir, absFile: e.absFile });
@@ -54,6 +57,7 @@ export function loadGlobalAndRegisteredRepos(): { repos: number; canvases: numbe
       continue;
     }
   }
+  setMirroredProjects(projectDirs);
   return { repos, canvases };
 }
 

@@ -4,6 +4,7 @@ import { listCanvases, type CanvasSummary } from '../scene-graph.js';
 import { getCanvasTokens } from '../workspaces.js';
 import { evaluateCanvas, resolveGenre, type EvaluationResult } from '../evaluate.js';
 import { resolveSurface } from '../surfaces.js';
+import { getDirection } from '../direction.js';
 
 /* ── Phase 19 Slice A — Quality panel ─────────────────────────────────────
  * The viewer surfaces the heuristic (fast, Chrome-free) canvas_evaluate so a
@@ -11,11 +12,12 @@ import { resolveSurface } from '../surfaces.js';
  * Read-only: computed for display, never written back to the scene graph. */
 
 // Cache fast-eval by a content hash of everything the evaluation actually
-// reads — the node tree, the merged tokens, the genre and preset,
-// and the component registry. NOT lastModified: metadata edits and hand-edits
-// of a repo-bound file don't reliably bump it (issue #150), and a stale score
-// that survives a legitimate fix makes the fix look broken. Bounded — drop
-// the oldest when it grows past a cap.
+// reads — the node tree, the merged tokens, the genre and preset, the
+// component registry, the project's direction and the supplied facts. NOT
+// lastModified: metadata edits and hand-edits of a repo-bound file don't
+// reliably bump it (issue #150), and a stale score that survives a legitimate
+// fix makes the fix look broken. Bounded — drop the oldest when it grows past
+// a cap.
 const scoreCache = new Map<string, EvaluationResult>();
 
 /** FNV-1a over the evaluation's actual inputs. Exported for tests. */
@@ -41,7 +43,7 @@ export function evalCacheKey(canvas: Canvas, states?: string[]): string {
   // Phase 24 slice C — the coverage check reads the canvas's designed state
   // variants, so adding/removing a variant must invalidate the base's score.
   const stateKey = (states ?? designedStatesFor(canvas.id)).slice().sort().join(',');
-  const payload = `${JSON.stringify(canvas.root)}|${tokens}|${genre}|${JSON.stringify(canvas.components ?? {})}|${stateKey}`;
+  const payload = `${JSON.stringify(canvas.root)}|${tokens}|${genre}|${JSON.stringify(canvas.components ?? {})}|${stateKey}|${JSON.stringify([getDirection(canvas.projectId), canvas.metadata?.facts])}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < payload.length; i++) {
     h ^= payload.charCodeAt(i);
