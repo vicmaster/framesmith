@@ -13,7 +13,7 @@
 // personality's output against the evaluator and the cliché tells.
 
 import { parseColor, contrastRatio } from './color-math.js';
-import { generateColorSystem } from './color-system.js';
+import { generateColorSystem, isDarkPage, type Page } from './color-system.js';
 import { generateTypeScale, generateSpaceScale, type RatioName } from './scales.js';
 import type { DesignVariables, ShadowSpec } from './types.js';
 import { STATE_LAYERS } from './primitives.js';
@@ -152,6 +152,8 @@ export interface DesignSystemResult {
   variables: DesignVariables;
   /** The color engine's full report (ramps + semantics + dark), passed through. */
   colorSystem: ReturnType<typeof generateColorSystem>;
+  /** What happened to `page`, so the caller can report a pair it kept out. */
+  groundInk?: { applied: boolean; contrast: number };
 }
 
 export interface DesignSystemOptions {
@@ -169,6 +171,10 @@ export interface DesignSystemOptions {
    * the caller's). A missing mono keeps the personality's. The personality
    * still sets radii, density, motion and the type scale. */
   fonts?: { display: string; body: string; mono?: string };
+  /** Phase 35 — the ground and ink of a direction's page. When they read
+   * against each other at AA (4.5:1) they become $bg-primary / $text-primary
+   * and every color is tuned for them; otherwise the generated page stays. */
+  page?: Page;
 }
 
 /** Phase 31 FR-A8 — Material 3's state-layer and disabled opacities; defined
@@ -206,8 +212,11 @@ export function generateDesignSystem(
     : base.fonts;
   const p = { ...base, fonts };
 
-  // Colors — the existing engine, unchanged.
-  const colorSystem = generateColorSystem(seedHex);
+  const contrast = opts.page ? pageContrast(opts.page) : 0;
+  const page = contrast >= 4.5 ? opts.page : undefined;
+  const onDark = page !== undefined && isDarkPage(page);
+
+  const colorSystem = generateColorSystem(seedHex, page);
   const colors: Record<string, string> = {};
   for (const [step, hex] of Object.entries(colorSystem.primary)) colors[`primary-${step}`] = hex;
   for (const [step, hex] of Object.entries(colorSystem.neutral)) colors[`neutral-${step}`] = hex;
@@ -265,23 +274,22 @@ export function generateDesignSystem(
     typography,
     spacing,
     radius,
-    elevation: p.elevation.light,
+    elevation: onDark ? p.elevation.dark : p.elevation.light,
     motion: p.motion,
     state: { ...STATE_LAYERS },
     dark: { colors: { ...colorSystem.dark, ...colorSystem.darkRange }, elevation: p.elevation.dark },
   };
 
-  return { personality: personalityName, intent: p.intent, fonts: p.fonts, variables, colorSystem };
+  return {
+    personality: personalityName, intent: p.intent, fonts: p.fonts, variables, colorSystem,
+    ...(opts.page ? { groundInk: { applied: page !== undefined, contrast } } : {}),
+  };
 }
 
-/** Phase 35 — write a direction's page ground and ink into the light layer
- * ($bg-primary / $text-primary) when they read against each other at AA
- * (4.5:1). Returns what happened, so the caller can report a pair it kept out. */
-export function applyGroundInk(variables: DesignVariables, ground: string, ink: string): { applied: boolean; contrast: number } {
+/** The contrast of a page's ink on its ground, at two decimals; 0 when either
+ * is not a color. */
+export function pageContrast({ ground, ink }: Page): number {
   const g = parseColor(ground);
   const i = parseColor(ink);
-  const contrast = g && i ? Math.round(contrastRatio(i, g) * 100) / 100 : 0;
-  if (contrast < 4.5) return { applied: false, contrast };
-  variables.colors = { ...variables.colors, 'bg-primary': ground, 'text-primary': ink };
-  return { applied: true, contrast };
+  return g && i ? Math.round(contrastRatio(i, g) * 100) / 100 : 0;
 }

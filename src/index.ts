@@ -33,7 +33,7 @@ import { applyPerturbation, compareLayouts, lastStressRun, PERTURBATION_NAMES, r
 import { buildEvaluateDirective } from './directive.js';
 import { generateTypeScale, generateSpaceScale, resolveRatio, type RatioName } from './scales.js';
 import { generateColorSystem } from './color-system.js';
-import { applyGroundInk, generateDesignSystem, typeBase, PERSONALITY_NAMES, type PersonalityName } from './design-language.js';
+import { generateDesignSystem, pageContrast, typeBase, PERSONALITY_NAMES, type PersonalityName } from './design-language.js';
 import { evaluateProject } from './project-evaluate.js';
 import { startViewer, getViewerUrl, setExternalViewerUrl, findStandaloneViewer } from './viewer.js';
 import { evaluateCanvas, describeGenreStamp, knownGenres, foldIssues } from './evaluate.js';
@@ -1382,7 +1382,7 @@ Personalities (required — pick a stance, don't default into sameness):
 - "soft" — warm, rounded, human (Plus Jakarta Sans + Inter, 12/16/20 radii, springy motion). For consumer apps, onboarding, anything friendly.
 - "data-dense" — instrument-panel density (Inter + a JetBrains Mono "figures" role, 13px pivot, minimal radii, near-flat depth). For dashboards, tables, monitoring.
 
-A personality says how the product BEHAVES (radii, density, motion, tracking, scale), not what it is about, and no personality is "the marketing one": a fixed font pair on every landing page is the generic look. A screen takes its faces and accent from its project's design_direction. When the target project (projectId, or the canvas's project) has one and you pass neither seed nor fonts, the chosen candidate's accent is the seed, its display and body faces replace the personality's pair, and its ground and ink become $bg-primary and $text-primary when they read at 4.5:1 or better (at canvas scope an inherited pair is kept unless preserveInherited: false; groundInk.applied reports what the canvas resolves); the result says fromDirection: true, names the direction ({ seed, chosen, name }) and reports groundInk ({ applied, ground, ink, contrast, note? }). Pass fonts ({ display, body, mono? }) yourself to replace the pair without a direction; pass seed or fonts and the direction is not used. Without a seed or a direction the call is refused.
+A personality says how the product BEHAVES (radii, density, motion, tracking, scale), not what it is about, and no personality is "the marketing one": a fixed font pair on every landing page is the generic look. A screen takes its faces and accent from its project's design_direction. When the target project (projectId, or the canvas's project) has one and you pass neither seed nor fonts, the chosen candidate's accent is the seed, its display and body faces replace the personality's pair, and its ground and ink become $bg-primary and $text-primary when they read at 4.5:1 or better, with every other color tuned for that page (a dark ground gets dark cards and the same colors in both themes; don't hand-set them) (at canvas scope an inherited pair is kept unless preserveInherited: false; groundInk.applied reports what the canvas resolves); the result says fromDirection: true, names the direction ({ seed, chosen, name }) and reports groundInk ({ applied, ground, ink, contrast, note? }). Pass fonts ({ display, body, mono? }) yourself to replace the pair without a direction; pass seed or fonts and the direction is not used. Without a seed or a direction the call is refused.
 
 On a canvas declared "mobile" the type pivot is the phone body (17px; 16 for data-dense); on a canvas declared "desktop-app" it is 14px (13 for data-dense) — the result reports baseSize and baseSizeSource ("mobile" | "desktop-app" | "explicit" | "personality"). Every system also writes the element-STATE tokens: a state section of opacities ({ hover: 0.08, focus: 0.10, pressed: 0.10, disabledContent: 0.38, disabledContainer: 0.12 } — Material 3's values; hover/focus/pressed are the share of the ink over a control's fill) plus the focus-ring and border-strong control colors; the result reports them as state and controls.
 
@@ -1422,11 +1422,17 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
       if (!seedHex) {
         return { content: [{ type: 'text', text: `Error: seed is required${found.problem ? ` (the project's direction could not be read: ${found.problem})` : ' unless the target project has a design_direction (then pass neither seed nor fonts and its accent and faces are used)'}.` }], isError: true };
       }
-      const typeOpts = { baseSize, ratio, surface: declared?.type, device: declared?.device ?? undefined, fonts: fonts ?? chosen?.type };
+      const page = chosen ? { ground: chosen.palette.ground, ink: chosen.palette.ink } : undefined;
+      // At canvas scope an inherited $bg-primary / $text-primary is kept by
+      // default. The colors are then tuned for the generated page, not for a
+      // ground this canvas won't have.
+      const keepsInheritedPage = page !== undefined && target !== undefined
+        && applyPresetTokens(structuredClone(target), { colors: { 'bg-primary': page.ground, 'text-primary': page.ink } }, getInheritedTokens(target), { preserveInherited }).preserved.length > 0;
+      const typeOpts = { baseSize, ratio, surface: declared?.type, device: declared?.device ?? undefined, fonts: fonts ?? chosen?.type, page: keepsInheritedPage ? undefined : page };
       const system = generateDesignSystem(seedHex, personality as PersonalityName, typeOpts);
       const base = typeBase(personality as PersonalityName, typeOpts);
       const vars = system.variables;
-      let groundInk: { applied: boolean; contrast: number; kept?: boolean } | undefined = chosen ? applyGroundInk(vars, chosen.palette.ground, chosen.palette.ink) : undefined;
+      const groundInk = page && (system.groundInk ?? { applied: false, contrast: pageContrast(page) });
 
       let preserved: PresetApplyResult['preserved'] = [];
       let wroteTo: Record<string, string>;
@@ -1490,12 +1496,6 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
       // two diverge exactly when preservation fired, which is when an agent
       // most needs the truth.
       const resolvedRoles = (canvasId ? getCanvasTokens(freshCanvas(canvasId)!).typography : vars.typography) ?? {};
-      // At canvas scope an inherited $bg-primary / $text-primary is kept by
-      // default, so report what the canvas resolves, not what was generated.
-      if (chosen && groundInk?.applied && canvasId) {
-        const resolved = getCanvasTokens(freshCanvas(canvasId)!).colors ?? {};
-        if (resolved['bg-primary'] !== chosen.palette.ground || resolved['text-primary'] !== chosen.palette.ink) groundInk = { ...groundInk, applied: false, kept: true };
-      }
 
       return { content: [
         { type: 'text', text: JSON.stringify({
@@ -1511,7 +1511,7 @@ The typography layer ships ROLE tokens the structures speak — $display / $head
             direction: { seed: found.direction!.seed, chosen: found.direction!.chosen, name: chosen.name },
             groundInk: groundInk!.applied
               ? { applied: true, ground: chosen.palette.ground, ink: chosen.palette.ink, contrast: groundInk!.contrast }
-              : { applied: false, ground: chosen.palette.ground, ink: chosen.palette.ink, contrast: groundInk!.contrast, note: groundInk!.kept
+              : { applied: false, ground: chosen.palette.ground, ink: chosen.palette.ink, contrast: groundInk!.contrast, note: keepsInheritedPage && groundInk!.contrast >= 4.5
                 ? 'The canvas inherits $bg-primary / $text-primary from its project or workspace design system, and those were kept (see preservedFromDesignSystem / designSystemConflicts). Re-run with preserveInherited: false, or generate at the project, to make the direction\'s ground and ink the page\'s.'
                 : `The direction's ink on its ground is ${groundInk!.contrast}:1, under the 4.5:1 AA floor, so $bg-primary and $text-primary keep the generated values. Choose an ink and ground that read, or set them with set_variables once they do.` },
           } : {}),
