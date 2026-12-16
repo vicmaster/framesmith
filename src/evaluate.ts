@@ -3031,7 +3031,7 @@ export async function evaluateCanvas(
         message: 'The canvas is empty — nothing has been designed yet. Stamp a structure (list_structures → apply_structure) or add content before evaluating.',
       }],
       summary: 'Canvas is empty — nothing has been designed yet.',
-      stats: { totalNodes: storedEntries.length, textNodes: 0, frameNodes: 0, maxDepth: 0, tokenUsagePercent: 0, componentReusePercent: 0 },
+      stats: { totalNodes: storedEntries.length, textNodes: 0, frameNodes: 0, maxDepth: 0, tokenUsagePercent: null, componentReusePercent: 0 },
       mode: options.mode,
       surface,
     };

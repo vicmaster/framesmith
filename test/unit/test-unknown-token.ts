@@ -488,6 +488,8 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
   delete none.root.fill;
   const nev = await evaluateCanvas(none, { mode: 'fast', categories: ['structure'] });
   check('a canvas with nothing a token could hold reports null, and no warning', nev.stats.tokenUsagePercent === null && !nev.issues.some((i) => /use design tokens/.test(i.message)), String(nev.stats.tokenUsagePercent));
+  const blank = await evaluateCanvas(canvasWith([]), { mode: 'fast', categories: ['structure'] });
+  check('a blank canvas reports null too', blank.stats.tokenUsagePercent === null, String(blank.stats.tokenUsagePercent));
 }
 
 if (!allPass) {
