@@ -286,7 +286,7 @@ c1=I(row, { type: "frame", width: "100%", maxWidth: 360, padding: 32, fill: "#0F
 ```js
 hero=I("document", { type: "frame", layout: "horizontal", gap: 48, responsive: "stack", alignItems: "center" })
 text=I(hero, { type: "frame", width: "50%", layout: "vertical", gap: 16 })
-img=I(hero, { type: "image", src: "public/hero.jpg", width: "50%" })
+img=I(hero, { type: "image", src: "public/hero.jpg", alt: "A hand holding a phone with the app open", width: "50%" })
 ```
 
 **Tag list** (wraps to next line as the row narrows):
