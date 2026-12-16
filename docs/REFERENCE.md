@@ -692,7 +692,7 @@ Structural drift detection — where `canvas_sync_from_url` answers *"how much d
 
 **How texts match.** The page is read as pieces of text in page order, split at every element and line break. A canvas text is on the page when it equals one piece, or several whole pieces in a row, so a sentence matches with a link, a styled word or a line break inside it. Part of a piece is not enough ("Save" is not found in "Save time"), and each piece counts once, so a text drawn twice and shipped once is reported. One limit: a sentence the page continues after a link or a styled word still matches up to there.
 
-Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is reported as a count, never per-string noise. Takes the same params as `canvas_sync_from_url` (`canvasId`, `url`, `viewport`, `selector`, `waitFor`, `auth`). Returns `{ inSync, findings, counts, versionHash, verdict }` — `inSync` is true only with zero error/warning findings.
+Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is reported as a count of those pieces, never per-string noise, and `counts.page.texts` counts pieces too. Takes the same params as `canvas_sync_from_url` (`canvasId`, `url`, `viewport`, `selector`, `waitFor`, `auth`). Returns `{ inSync, findings, counts, versionHash, verdict }` — `inSync` is true only with zero error/warning findings.
 
 Run it when picking up a canvas that describes a shipped view — designing on a drifted canvas means faithfully restyling a fiction. On findings, reconcile deliberately: update the canvas, fix the implementation, or flag the difference — never silently annotate it away.
 
