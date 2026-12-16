@@ -7,6 +7,7 @@
 import '../env.js';
 import { createCanvas } from '../../src/scene-graph.js';
 import { evaluateCanvas } from '../../src/evaluate.js';
+import { placePicture } from '../../src/image-gen.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { renderToHtml } from '../../src/renderer.js';
 import type { Canvas, SceneNode } from '../../src/types.js';
@@ -62,6 +63,15 @@ for (const [what, ops] of [
   canvas.root.children = [instance('one', 'A red mug'), instance('two')];
   const { found } = await evaluate(canvas);
   check('an instance describes its own picture with an override', found.length === 1 && found[0].nodeId === 'two' && html(canvas).includes('alt="A red mug"'), JSON.stringify(found));
+}
+
+// ── a new picture in the same place ─────────────────────────────────────────
+{
+  const canvas = canvasOf(`${image('alt: "A red mug"')}\n${image('alt: ""')}`);
+  const [described, decoration] = canvas.root.children!;
+  for (const node of [described, decoration]) placePicture(canvas.root, { image: node }, 'data:image/png;base64,BBBB');
+  check('a generated picture does not keep the old one\'s description', described.alt === undefined && described.src!.endsWith('BBBB'));
+  check('decoration stays decoration', decoration.alt === '');
 }
 
 console.log(allPass ? '\nALL CHECKS PASSED' : '\nSOME CHECKS FAILED');

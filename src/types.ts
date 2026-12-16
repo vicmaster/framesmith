@@ -240,7 +240,8 @@ export interface SceneNode {
   // Image
   src?: string;
   /** What the picture shows, for someone who can't see it; "" when it is
-   * decoration. Rendered as the img's alt, never as text. */
+   * decoration. Rendered as the img's alt, so it only shows if the picture
+   * cannot load. */
   alt?: string;
   objectFit?: 'cover' | 'contain' | 'fill' | 'none';
 

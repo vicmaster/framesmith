@@ -1125,7 +1125,7 @@ generate_image({ canvasId, nodeId: "cat-2-media", prompt: "A glass carafe of fil
 - The slot's shape, the canvas's background and accent colours, the style, "no text, no logos", and a line against generic AI gloss and clutter are added to the prompt.
 - In a frame, the picture replaces the placeholder icon and fills the frame, cropped to cover, with its corner radius. The slot needs a width and a height of its own, at least 16 px each.
 - It is saved as a JPEG sized for the slot at 2x, at most 1600 px on its longest side: 30 to 50 KB for a catalogue card, about 180 KB for a full-width banner.
-- Call it again on the same slot for another picture; the old one is not kept. A picture framesmith did not make, or that changed since, is protected: the call returns an error and spends nothing, unless it has `replace: true`.
+- Call it again on the same slot for another picture; the old one is not kept, nor is its `alt`, which described it (an empty one stays). Write the new one. A picture framesmith did not make, or that changed since, is protected: the call returns an error and spends nothing, unless it has `replace: true`.
 - If the slot is deleted or filled while the picture is being made, nothing is saved and the error says so. Other edits made meanwhile are kept.
 - Returns `{ nodeId, provider, model, prompt, style?, width, height, bytes, replaced? }`, where `nodeId` is the image node and `prompt` is what was sent. The same facts are kept in the canvas's JSON under `metadata.images`, by image node, so you can always see which pictures are generated and by whom (in the viewer: **More**, **View JSON**).
 
