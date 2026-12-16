@@ -7,7 +7,7 @@
 //
 // Usage: npx tsx test/e2e/test-design-system-from-direction.ts
 
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -97,8 +97,12 @@ try {
   const keptLight = json(await call('generate_design_system', { canvasId: c3.canvasId ?? c3.id, personality: 'technical' }));
   check('a canvas that keeps its light page gets a light system', keptLight.groundInk?.applied === false && keptLight.semantics?.['bg-surface'] === '#FFFFFF', JSON.stringify(keptLight.semantics));
 
-  // A ground and ink that don't read are kept out, and the result says why.
-  await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
+  // A ground and ink that don't read are refused at the roll. A record an older
+  // version rolled can still hold them: they are kept out, and the result says why.
+  const unread = await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
+  check('a pair under AA is refused at the roll', JSON.stringify(unread).includes('text needs 4.5:1'));
+  const file = join(home, 'directions.json');
+  writeFileSync(file, readFileSync(file, 'utf-8').replaceAll('#22292C', '#D2AE82').replaceAll('#EFF2EC', '#C9A273'));
   const weak = json(await call('generate_design_system', { projectId, personality: 'technical' }));
   check('a pair under AA is not applied, with a note', weak.groundInk?.applied === false && /4\.5:1/.test(weak.groundInk?.note ?? ''), JSON.stringify(weak.groundInk));
 } finally {
