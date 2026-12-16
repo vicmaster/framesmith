@@ -45,6 +45,7 @@ check('an absolute path', readPicture(hero, place) === data);
 check('a file: URL', readPicture(pathToFileURL(hero).href, place) === data);
 check('an asset: reference, as a canvas file on disk writes it', readPicture('asset:abc123.png', place) === data);
 check('an asset: reference cannot leave its folder', /not found/.test(errorOf(() => readPicture('asset:../../secrets.png', place))));
+check('a missing asset: names the folder', errorOf(() => readPicture('asset:nope.png', place)).includes(assets) && !/absolute/.test(errorOf(() => readPicture('asset:nope.png', place))));
 check('asset: without a bound repo says so', /asset:/.test(errorOf(() => readPicture('asset:abc123.png', { root }))));
 check('~ is the home folder', errorOf(() => readPicture('~/no-such-picture-8f2.png', place)).includes(join(homedir(), 'no-such-picture-8f2.png')));
 

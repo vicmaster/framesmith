@@ -84,6 +84,8 @@ const replaced = await tool('replace_matching_properties', { canvasId, match: { 
 check('replace_matching_properties takes a path', replaced.json.count === 1 && isRed(await centre(canvasId, placed.nodeIds.small)), replaced.text);
 const missing = await tool('replace_matching_properties', { canvasId, match: { type: 'image' }, set: { src: 'public/nope.png' } });
 check('...and refuses a bad one', /not found/.test(missing.text), missing.text);
+const preview = await tool('replace_matching_properties', { canvasId, match: { type: 'image' }, set: { src: 'public/nope.png' }, dryRun: true });
+check('...in a dry run too', /not found/.test(preview.text), preview.text);
 
 const list = (await tool('canvas_list', {})).json;
 const workspaceId = list.workspaces?.[0]?.id ?? list.workspaces?.[0]?.workspaceId ?? 'default-workspace';

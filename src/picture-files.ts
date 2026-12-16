@@ -2,7 +2,7 @@
 // is read when it is written, so the canvas holds the picture itself and looks
 // the same in every screenshot, in the viewer and on another machine.
 
-import { readFileSync, statSync, type Stats } from 'node:fs';
+import { existsSync, readFileSync, statSync, type Stats } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,7 +41,7 @@ function locate(path: string, { root, assets }: PicturePlace): string {
   if (path.startsWith(ASSET_SCHEME)) {
     if (!assets) throw new Error(`"${path}" is a picture of a project bound to a repo, and this one is not. Give the file's path.`);
     const name = path.slice(ASSET_SCHEME.length);
-    if (/[/\\]|\.\./.test(name)) throw new Error(`"${path}" was not found: asset: takes a file name in ${assets}.`);
+    if (!name || /[/\\]|\.\./.test(name) || !existsSync(join(assets, name))) throw new Error(`"${path}" was not found: asset: takes the name of a file in ${assets}.`);
     return join(assets, name);
   }
 

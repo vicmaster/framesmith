@@ -972,9 +972,11 @@ ALWAYS preview with dryRun: true first when the match value could be common (wid
 
     try {
       const opts = { scopeId: scope, type: type as SceneNode['type'] | undefined };
+      // Read before a dry run too, so its preview holds for the real one.
+      const written = inlinePictures(set, readPictures(set, readPictureFile)) as Partial<SceneNode>;
       const matched = dryRun
         ? collectMatchingNodes(canvas.root, match, opts)
-        : replaceMatchingProperties(canvas.root, match, inlinePictures(set, readPictures(set, readPictureFile)) as Partial<SceneNode>, opts);
+        : replaceMatchingProperties(canvas.root, match, written, opts);
       if (!dryRun) touchCanvas(canvasId);
       const matches = matched.map((n) => ({ id: n.id, type: n.type, ...(n.name ? { name: n.name } : {}) }));
       // Issue #151 — a `shadow` written where `shadows` is active is a silent
