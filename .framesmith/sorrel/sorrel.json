@@ -1,0 +1,2994 @@
+{
+  "components": {},
+  "createdAt": "2026-12-16T22:04:30.145Z",
+  "id": "xQE4-SEB5x",
+  "lastModified": "2026-12-16T22:27:24.826Z",
+  "metadata": {
+    "critique": {
+      "at": "2026-12-16T22:18:45.682Z",
+      "model": "gpt-6.1-terra",
+      "needsRevision": false,
+      "overall": 96,
+      "provider": "codex",
+      "rubric": {
+        "execution": {
+          "rationale": "Aligned section frames, consistent gutters, and strong contrast give the page polish, though the hero image crowds the headline area.",
+          "score": 4
+        },
+        "hierarchy": {
+          "rationale": "The oversized hero headline leads clearly to the description and buttons, while distinct section headings guide the scan down the page.",
+          "score": 5
+        },
+        "restraint": {
+          "rationale": "The limited copper, cream, and near-black palette supports the archival imagery without gratuitous effects.",
+          "score": 5
+        },
+        "specificity": {
+          "rationale": "Botanical plates, engraved lettering, copper tones, and the cut–ink–pull explanation make the design specific to the print collection.",
+          "score": 5
+        },
+        "variety": {
+          "rationale": "An asymmetrical hero, mixed-width product grid, dark process section, room gallery, and scaled size comparison create a varied page.",
+          "score": 5
+        }
+      }
+    },
+    "directionReview": {
+      "answers": [
+        {
+          "evidence": [
+            "VKR-QruCkY",
+            "sptHKZ9VKq",
+            "269pcHMOxi"
+          ],
+          "id": "first-screen",
+          "note": "Copper fills the first screen; the left half of the crown imperial is hatched into it and the right half is the coloured print on its sheet, in register.",
+          "pass": true
+        },
+        {
+          "evidence": [
+            "xYdUl0XLOR",
+            "dYMJF9tLLl",
+            "W264H0UKHA",
+            "1S6VK0M3P5",
+            "N2MUNeDxOZ",
+            "sptHKZ9VKq",
+            "p5KbDm6lU8",
+            "6tiLD9dLv9",
+            "eZbhz6_neG",
+            "MC7QOsFCNk",
+            "kl_k2GS9G8",
+            "II32r6p9GB",
+            "3xWBz5Q-EN"
+          ],
+          "id": "signature",
+          "note": "The first line of every headline, the flower, the fern and the shop name are cut in line hatching, and a bevelled plate mark frames every section but the foot. The second line of each headline stays solid: it is the printed half.",
+          "pass": true
+        },
+        {
+          "evidence": [
+            "VKR-QruCkY",
+            "PL3PFFVwxn",
+            "Wp9WasucCG",
+            "xYdUl0XLOR",
+            "dYMJF9tLLl",
+            "W264H0UKHA",
+            "1S6VK0M3P5",
+            "N2MUNeDxOZ",
+            "6tiLD9dLv9",
+            "hT_SkZOTpQ"
+          ],
+          "id": "world",
+          "note": "Brushed copper with a shine and ink left at the rim, letters cut into it, and an engraver lifting a curl of copper. A reviewer who saw only screenshots named the copper plate first.",
+          "pass": true
+        },
+        {
+          "id": "refused",
+          "note": "No paper texture behind anything: the grounds are copper, flat near-black and flat cream. Paper grain is only inside the prints.",
+          "pass": true
+        }
+      ],
+      "at": "2026-12-16T22:27:24.826Z",
+      "chosen": 4,
+      "hash": "sha256r:fcad21c833cc0266",
+      "seed": "bb3414f6d5f4fe18"
+    },
+    "imageStyle": "Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces",
+    "images": {
+      "2XMcyTeV9y": {
+        "at": "2026-12-16T22:07:12.151Z",
+        "bytes": 162742,
+        "hash": "9b6151ee816b91f5",
+        "height": 1374,
+        "model": "default",
+        "prompt": "The end of a narrow hallway in an old house: a pale clay-coloured plaster wall with one thin dark-wood picture frame hanging flat on the wall, seen exactly straight on with no perspective, upright portrait shape about 3 wide to 4 tall, holding a completely blank plain off-white sheet of paper, large, in the centre of the picture. Below it a simple wooden bench with a folded wool blanket and a pair of worn boots on a stone floor.\n\nShape: tall, about 1 to 1.2. The edges may be cropped, so keep the subject near the middle.\nIt sits in a screen design with these colours: background #C57146, accent #170C06. Choose tones that go well with them.\nStyle: Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces\nNo text, no lettering, no logos, no border. Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.",
+        "provider": "codex",
+        "style": "Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces",
+        "width": 1145
+      },
+      "CoJWpu9XcD": {
+        "at": "2026-12-16T22:07:09.683Z",
+        "bytes": 67479,
+        "hash": "ae926e09b266ab3e",
+        "height": 756,
+        "model": "default",
+        "prompt": "A bedroom wall painted deep muted green with one thin dark-wood picture frame hanging flat on the wall, seen exactly straight on with no perspective, upright portrait shape about 3 wide to 4 tall, holding a completely blank plain off-white sheet of paper, in the left half of the picture above a low linen-covered headboard; on the right a small bedside lamp, unlit.\n\nShape: wide, about 1.7 to 1. The edges may be cropped, so keep the subject near the middle.\nIt sits in a screen design with these colours: background #C57146, accent #170C06. Choose tones that go well with them.\nStyle: Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces\nNo text, no lettering, no logos, no border. Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.",
+        "provider": "codex",
+        "style": "Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces",
+        "width": 1285
+      },
+      "h6FEfO9HB5": {
+        "at": "2026-12-16T22:07:10.475Z",
+        "bytes": 88242,
+        "hash": "fb178305615bc3c9",
+        "height": 756,
+        "model": "default",
+        "prompt": "A kitchen wall of soft off-white plaster with one thin dark-wood picture frame hanging flat on the wall, seen exactly straight on with no perspective, upright portrait shape about 3 wide to 4 tall, holding a completely blank plain off-white sheet of paper, in the right half of the picture. To the left an open wooden shelf with stoneware bowls and a jug, the worktop edge along the bottom.\n\nShape: wide, about 1.7 to 1. The edges may be cropped, so keep the subject near the middle.\nIt sits in a screen design with these colours: background #C57146, accent #170C06. Choose tones that go well with them.\nStyle: Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces\nNo text, no lettering, no logos, no border. Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.",
+        "provider": "codex",
+        "style": "Natural window light, quiet and slightly warm, real photograph, muted plaster tones, soft shadows, no people's faces",
+        "width": 1285
+      },
+      "hT_SkZOTpQ": {
+        "at": "2026-12-16T22:07:10.110Z",
+        "bytes": 105219,
+        "hash": "0a4d5b5d5cec1fc9",
+        "height": 660,
+        "model": "default",
+        "prompt": "Close view of an engraver's hands at a workbench, pushing a burin into a polished copper plate that rests on a leather pad, a thin bright curl of copper rising from the tool. Dark workshop, the copper glows. The plate shows a few finely cut curved lines, no readable marks.\n\nShape: wide, about 2.0 to 1. The edges may be cropped, so keep the subject near the middle.\nIt sits in a screen design with these colours: background #C57146, accent #170C06. Choose tones that go well with them.\nNo text, no lettering, no logos, no border. Avoid generic AI gloss, unnecessary text, watermarks, and visual clutter.",
+        "provider": "codex",
+        "width": 1320
+      }
+    },
+    "provenance": {
+      "at": "2026-12-16T22:08:05.865Z",
+      "genre": "commerce"
+    }
+  },
+  "name": "Sorrel",
+  "projectId": "fY-ksoMCY5",
+  "root": {
+    "children": [
+      {
+        "at": {
+          "mobile": {
+            "minHeight": null,
+            "overflow": null,
+            "padding": 8
+          },
+          "tablet": {
+            "minHeight": 720,
+            "padding": 14
+          }
+        },
+        "children": [
+          {
+            "at": {
+              "mobile": {
+                "gap": 6,
+                "minHeight": null,
+                "padding": [
+                  0,
+                  16,
+                  0,
+                  16
+                ]
+              },
+              "tablet": {
+                "minHeight": 692,
+                "padding": [
+                  0,
+                  30,
+                  30,
+                  30
+                ]
+              }
+            },
+            "children": [
+              {
+                "alt": "",
+                "at": {},
+                "height": "100%",
+                "id": "VKR-QruCkY",
+                "maxWidth": "none",
+                "name": "Wiped copper",
+                "objectFit": "fill",
+                "position": "absolute",
+                "src": "asset:30f5ad7420cebbfd.jpg",
+                "type": "image",
+                "width": "100%",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "borderBottom": {
+                  "color": "$copper-light",
+                  "width": 3
+                },
+                "borderLeft": {
+                  "color": "$copper-deep",
+                  "width": 3
+                },
+                "borderRight": {
+                  "color": "$copper-light",
+                  "width": 3
+                },
+                "borderTop": {
+                  "color": "$copper-deep",
+                  "width": 3
+                },
+                "bottom": 0,
+                "children": [],
+                "cornerRadius": "$radius-lg",
+                "id": "eZbhz6_neG",
+                "name": "Plate mark",
+                "position": "absolute",
+                "right": 0,
+                "type": "frame",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "alignItems": "center",
+                "at": {
+                  "mobile": {
+                    "minHeight": 64
+                  }
+                },
+                "children": [
+                  {
+                    "at": {
+                      "mobile": {
+                        "fontSize": 27
+                      },
+                      "tablet": {
+                        "fontSize": 28
+                      }
+                    },
+                    "color": "$text-primary",
+                    "content": "Sorrel",
+                    "fontFamily": "Spectral",
+                    "fontSize": 30,
+                    "fontWeight": 600,
+                    "id": "q5UxztGOiX",
+                    "letterSpacing": -0.8,
+                    "name": "Mark",
+                    "type": "text"
+                  },
+                  {
+                    "alignItems": "center",
+                    "at": {
+                      "mobile": {
+                        "hidden": true
+                      }
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "id": "qOYB5tS3ad",
+                        "label": "The prints",
+                        "maxWidth": "100%",
+                        "type": "link"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "id": "eBeu_Y3HGT",
+                        "label": "How a plate is made",
+                        "maxWidth": "100%",
+                        "type": "link"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "id": "kNv41XDhSl",
+                        "label": "Sizes and prices",
+                        "maxWidth": "100%",
+                        "type": "link"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "icon": "shopping-bag",
+                        "id": "VTQeENDeDB",
+                        "label": "Basket",
+                        "maxWidth": "100%",
+                        "type": "button",
+                        "variant": "ghost"
+                      }
+                    ],
+                    "gap": "$space-lg",
+                    "id": "p8CZ0TbcAc",
+                    "justifyContent": "end",
+                    "layout": "horizontal",
+                    "minWidth": 0,
+                    "name": "Links",
+                    "responsive": "wrap",
+                    "type": "frame",
+                    "width": "80%"
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "hidden": false
+                      }
+                    },
+                    "children": [
+                      {
+                        "ariaLabel": "Basket",
+                        "color": "$text-primary",
+                        "icon": "shopping-bag",
+                        "id": "CiZl4Em5RJ",
+                        "type": "button",
+                        "variant": "ghost"
+                      },
+                      {
+                        "ariaLabel": "Open the menu",
+                        "color": "$text-primary",
+                        "icon": "menu",
+                        "id": "WpzAdGXLcy",
+                        "type": "button",
+                        "variant": "ghost"
+                      }
+                    ],
+                    "hidden": true,
+                    "id": "xQVFm-gyKG",
+                    "layout": "horizontal",
+                    "name": "Phone links",
+                    "type": "frame"
+                  }
+                ],
+                "id": "_c0XOp-bmu",
+                "justifyContent": "space-between",
+                "layout": "horizontal",
+                "minHeight": 80,
+                "name": "Nav",
+                "position": "relative",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "width": "100%"
+                  },
+                  "tablet": {
+                    "width": 350
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "Cut in copper,",
+                    "at": {
+                      "mobile": {
+                        "height": 166,
+                        "src": "asset:35affe3734645fc8.png",
+                        "width": 280
+                      },
+                      "tablet": {
+                        "height": 166,
+                        "src": "asset:35affe3734645fc8.png",
+                        "width": 280
+                      }
+                    },
+                    "height": 289,
+                    "id": "xYdUl0XLOR",
+                    "name": "Headline, cut",
+                    "objectFit": "contain",
+                    "src": "asset:41884ea6507a8f03.png",
+                    "type": "image",
+                    "width": 497
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "fontSize": 50
+                      },
+                      "tablet": {
+                        "fontSize": 50
+                      }
+                    },
+                    "color": "$text-primary",
+                    "content": "printed for your wall.",
+                    "fontFamily": "Spectral",
+                    "fontSize": 88,
+                    "fontWeight": 500,
+                    "id": "2nhfagtDFZ",
+                    "letterSpacing": -2.6,
+                    "lineHeight": 0.98,
+                    "maxWidth": 560,
+                    "minWidth": 0,
+                    "name": "Headline, printed",
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "color": "$text-primary",
+                    "content": "Sorrel prints old botanical plates again, for a shelf or for a whole wall. Flowers, fruit and one fern, the youngest from 1856.",
+                    "fontSize": "$body",
+                    "id": "nLH4r6a6zm",
+                    "maxWidth": 470,
+                    "minWidth": 0,
+                    "name": "Lead",
+                    "type": "text",
+                    "width": "100%"
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "layout": "vertical"
+                      }
+                    },
+                    "children": [
+                      {
+                        "at": {
+                          "mobile": {
+                            "width": "100%"
+                          }
+                        },
+                        "color": "$paper",
+                        "fill": "$text-primary",
+                        "id": "kudI50McYJ",
+                        "label": "See the eight prints",
+                        "maxWidth": "100%",
+                        "size": "lg",
+                        "type": "button"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "width": "100%"
+                          }
+                        },
+                        "color": "$text-primary",
+                        "fill": "transparent",
+                        "id": "ZgBQ7gDpqY",
+                        "label": "How a plate is made",
+                        "maxWidth": "100%",
+                        "size": "lg",
+                        "stroke": "$text-primary",
+                        "type": "button",
+                        "variant": "secondary"
+                      }
+                    ],
+                    "gap": "$space-sm",
+                    "id": "taXqOB7IkL",
+                    "layout": "horizontal",
+                    "name": "Actions",
+                    "responsive": "wrap",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "cDS6jFfLpS",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Words",
+                "position": "relative",
+                "type": "frame",
+                "width": 600
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "hidden": false
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "",
+                    "height": 435,
+                    "id": "Kwl1tyDptb",
+                    "maxWidth": "none",
+                    "name": "Engraved flower",
+                    "objectFit": "cover",
+                    "position": "absolute",
+                    "src": "asset:73d09aabffb1760d.png",
+                    "type": "image",
+                    "width": 342,
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "children": [
+                      {
+                        "alt": "A crown imperial, half cut in the copper plate and half as the finished print: coral bells under a tuft of green leaves",
+                        "height": 435,
+                        "id": "CstzpVtM6t",
+                        "maxWidth": "none",
+                        "name": "Finished print",
+                        "objectFit": "cover",
+                        "position": "absolute",
+                        "src": "asset:61982a2970c21c95.jpg",
+                        "type": "image",
+                        "width": 342,
+                        "x": -168,
+                        "y": 0
+                      }
+                    ],
+                    "height": 435,
+                    "id": "269pcHMOxi",
+                    "name": "Print sheet",
+                    "overflow": "hidden",
+                    "position": "absolute",
+                    "shadow": "$elevation.overlay",
+                    "type": "frame",
+                    "width": 174,
+                    "x": 168,
+                    "y": 0
+                  }
+                ],
+                "height": 435,
+                "hidden": true,
+                "id": "-ruW9kpQDc",
+                "layout": "none",
+                "maxWidth": "none",
+                "name": "Plate and print, phone",
+                "position": "relative",
+                "type": "frame",
+                "width": 342
+              }
+            ],
+            "cornerRadius": "$radius-lg",
+            "id": "k2O3eOhTT4",
+            "justifyContent": "space-between",
+            "layout": "vertical",
+            "minHeight": 860,
+            "name": "Plate",
+            "overflow": "hidden",
+            "padding": [
+              0,
+              "$space-xl",
+              "$space-xl",
+              "$space-xl"
+            ],
+            "position": "relative",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "at": {
+              "mobile": {
+                "hidden": true
+              },
+              "tablet": {
+                "height": 465,
+                "width": 366,
+                "x": 372,
+                "y": 104
+              }
+            },
+            "children": [
+              {
+                "alt": "",
+                "at": {
+                  "tablet": {
+                    "height": 465,
+                    "width": 366
+                  }
+                },
+                "height": 760,
+                "id": "sptHKZ9VKq",
+                "maxWidth": "none",
+                "name": "Engraved half",
+                "objectFit": "cover",
+                "position": "absolute",
+                "src": "asset:73d09aabffb1760d.png",
+                "type": "image",
+                "width": 598,
+                "x": 0,
+                "y": 0
+              },
+              {
+                "at": {
+                  "tablet": {
+                    "height": 465,
+                    "width": 187,
+                    "x": 179
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "A crown imperial, half cut in the copper plate and half as the finished print: coral bells under a tuft of green leaves",
+                    "at": {
+                      "tablet": {
+                        "height": 465,
+                        "width": 366,
+                        "x": -179
+                      }
+                    },
+                    "height": 760,
+                    "id": "9PqtkDhT-A",
+                    "maxWidth": "none",
+                    "name": "Finished print",
+                    "objectFit": "cover",
+                    "position": "absolute",
+                    "src": "asset:61982a2970c21c95.jpg",
+                    "type": "image",
+                    "width": 598,
+                    "x": -293,
+                    "y": 0
+                  }
+                ],
+                "height": 760,
+                "id": "_JE9AEy7wO",
+                "name": "Print sheet",
+                "overflow": "hidden",
+                "position": "absolute",
+                "shadow": "$elevation.overlay",
+                "type": "frame",
+                "width": 305,
+                "x": 293,
+                "y": 0
+              }
+            ],
+            "height": 760,
+            "id": "_bwtZFUBcz",
+            "layout": "none",
+            "maxWidth": "none",
+            "name": "Plate and print",
+            "position": "absolute",
+            "type": "frame",
+            "width": 598,
+            "x": 782,
+            "y": 98
+          }
+        ],
+        "fill": "$bg-primary",
+        "id": "ErEoTJKOel",
+        "layout": "vertical",
+        "minHeight": 900,
+        "name": "Hero",
+        "overflow": "hidden",
+        "padding": "$space-md",
+        "position": "relative",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "at": {
+          "mobile": {
+            "gap": "$space-lg",
+            "padding": [
+              "$space-2xl",
+              "$space-md",
+              "$space-2xl",
+              "$space-md"
+            ]
+          },
+          "tablet": {
+            "padding": [
+              "$space-2xl",
+              "$space-lg",
+              "$space-3xl",
+              "$space-lg"
+            ]
+          }
+        },
+        "children": [
+          {
+            "at": {
+              "mobile": {
+                "bottom": 8,
+                "right": 8,
+                "x": 8,
+                "y": 8
+              },
+              "tablet": {
+                "bottom": 10,
+                "right": 10,
+                "x": 10,
+                "y": 10
+              }
+            },
+            "borderBottom": {
+              "color": "$copper-light",
+              "width": 3
+            },
+            "borderLeft": {
+              "color": "$copper-deep",
+              "width": 3
+            },
+            "borderRight": {
+              "color": "$copper-light",
+              "width": 3
+            },
+            "borderTop": {
+              "color": "$copper-deep",
+              "width": 3
+            },
+            "bottom": 20,
+            "children": [
+              {
+                "alt": "",
+                "height": "100%",
+                "id": "PL3PFFVwxn",
+                "name": "Copper",
+                "objectFit": "fill",
+                "src": "asset:ee81f75b80b147b2.jpg",
+                "type": "image",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-lg",
+            "fill": "$copper-lit",
+            "id": "MC7QOsFCNk",
+            "name": "Plate mark",
+            "overflow": "hidden",
+            "position": "absolute",
+            "right": 20,
+            "type": "frame",
+            "x": 20,
+            "y": 20
+          },
+          {
+            "alignItems": "end",
+            "at": {
+              "mobile": {
+                "alignItems": "start",
+                "gap": "$space-sm"
+              }
+            },
+            "children": [
+              {
+                "children": [
+                  {
+                    "alt": "Eight plates,",
+                    "at": {
+                      "mobile": {
+                        "height": 60,
+                        "width": 299
+                      },
+                      "tablet": {
+                        "height": 72,
+                        "width": 359
+                      }
+                    },
+                    "height": 100,
+                    "id": "dYMJF9tLLl",
+                    "name": "Shop title, cut",
+                    "objectFit": "contain",
+                    "src": "asset:cdec2ad7d7b50e8c.png",
+                    "type": "image",
+                    "width": 498
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "fontSize": 40
+                      },
+                      "tablet": {
+                        "fontSize": 46
+                      }
+                    },
+                    "color": "$text-primary",
+                    "content": "eight prints",
+                    "fontSize": "$title",
+                    "id": "oaamvBeXEz",
+                    "minWidth": 0,
+                    "name": "Shop title",
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": 0,
+                "id": "o7hFlKTdGH",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Shop title, both halves",
+                "type": "frame"
+              },
+              {
+                "color": "$text-primary",
+                "content": "Each one is an ink print made from a scan of the original sheet. Nothing is redrawn.",
+                "fontSize": "$body",
+                "id": "qx__-vdJnX",
+                "maxWidth": 420,
+                "minWidth": 0,
+                "name": "Shop note",
+                "type": "text",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-xl",
+            "id": "ZEZJ7kHqkl",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "name": "Shop heading",
+            "position": "relative",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "at": {
+              "mobile": {
+                "gap": "$space-sm",
+                "gridColumns": 2,
+                "rowGap": "$space-lg"
+              },
+              "tablet": {
+                "gap": "$space-md",
+                "gridColumns": 2,
+                "rowGap": "$space-xl"
+              }
+            },
+            "children": [
+              {
+                "children": [
+                  {
+                    "alt": "Three white passion-flowers with blue crowns among dark leaves",
+                    "at": {
+                      "mobile": {
+                        "height": 230
+                      },
+                      "tablet": {
+                        "height": 420
+                      }
+                    },
+                    "height": 412,
+                    "id": "aUl3cSQN58",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:3703fe26df6a94fc.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Blue passion-flower",
+                            "fontSize": "$heading",
+                            "id": "o5iRcgvfcl",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Thornton, 1807. Detail shown.",
+                            "fontSize": "$label",
+                            "id": "00VF4YO9AP",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "5cTyYRkOOg",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Blue passion-flower words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "J1NREV7v8g",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "2pioRlVhB7",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Blue passion-flower caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "gridColumn": 2,
+                "id": "uWO-U7KKCZ",
+                "layout": "vertical",
+                "name": "Blue passion-flower",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "Six figs in two columns on brown, green through yellow to violet",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "o3SvXfYrkn",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:d870d52c64e23048.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Six figs",
+                            "fontSize": "$heading",
+                            "id": "6InzP48tH-",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Brookshaw, 1812",
+                            "fontSize": "$label",
+                            "id": "yfpPqpCDn5",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "MUGx4Nwcox",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Six figs words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "cho2n6fVO1",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "2pSTrno5j2",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Six figs caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "lLLR7TN04V",
+                "layout": "vertical",
+                "name": "Six figs",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "A turban lily with curled red petals, its bulb and seed drawn beside it",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "f3YUDVvyxs",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:ef01489fd86e2ae6.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Turban lily",
+                            "fontSize": "$heading",
+                            "id": "JwYiKmFXN6",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "De Gouy, 1816",
+                            "fontSize": "$label",
+                            "id": "bbTeUw4AoT",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "3rqK3u-x7c",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Turban lily words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "iExE-E7rPR",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "B3yS1JTnV7",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Turban lily caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "Mp2rpJhNRz",
+                "layout": "vertical",
+                "name": "Turban lily",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "A pink rose with five buds on a thorned stem",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "F6BjeFfWRy",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:3883b7fd0a1b473b.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Bengal rose",
+                            "fontSize": "$heading",
+                            "id": "eVSmx-so7j",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Redouté, 1824",
+                            "fontSize": "$label",
+                            "id": "fbOWEIQHyG",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "BEyPgJQywt",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Bengal rose words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "F_58wXzfXk",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "LElqX1yrNU",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Bengal rose caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "nIeW9pfO_E",
+                "layout": "vertical",
+                "name": "Bengal rose",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "A martynia in flower with two brown moths beside it",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "2VsiuvZVN4",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:c56d8aa824603bac.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Martynia",
+                            "fontSize": "$heading",
+                            "id": "fXlnHqkPP4",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Ehret, 1748",
+                            "fontSize": "$label",
+                            "id": "k0vkLVr-BL",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "djaT56ziXv",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Martynia and moths words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "8YekmxrGXQ",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "38nkMz7OAh",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Martynia and moths caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "RvghiyXZBD",
+                "layout": "vertical",
+                "name": "Martynia and moths",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "Red cherries hanging in pairs, one cut open to the stone",
+                    "at": {
+                      "mobile": {
+                        "height": 230
+                      },
+                      "tablet": {
+                        "height": 420
+                      }
+                    },
+                    "height": 412,
+                    "id": "r6VGjpx8hY",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:1aaee4a554a16f01.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Red cherries",
+                            "fontSize": "$heading",
+                            "id": "TxU55suO80",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Brookshaw, 1812. Detail shown.",
+                            "fontSize": "$label",
+                            "id": "0ZglVuEZNI",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "OiAXbwuotm",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Cherries, dark and red words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "GbRV62Z8lL",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "voch368h1Q",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Cherries, dark and red caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "gridColumn": 2,
+                "id": "zGOF5cKQap",
+                "layout": "vertical",
+                "name": "Cherries, dark and red",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "A crown imperial, coral bells under a tuft of green leaves",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "c7kbqzKltR",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:61982a2970c21c95.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Crown imperial",
+                            "fontSize": "$heading",
+                            "id": "GTcAr3qghk",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Redouté, 1827",
+                            "fontSize": "$label",
+                            "id": "_p1IsVs4xB",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "CXd20hRkSz",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Crown imperial words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "mEnI0nWCHm",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "9_uOkUDIF9",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Crown imperial caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "U98IRrPHl-",
+                "layout": "vertical",
+                "name": "Crown imperial",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "A green beech fern with three fronds and its roots",
+                    "at": {
+                      "mobile": {
+                        "height": 232
+                      },
+                      "tablet": {
+                        "height": 460
+                      }
+                    },
+                    "height": 412,
+                    "id": "NvQx7WLrv8",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:412cb0a05a3c87e9.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alignItems": "start",
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "at": {
+                              "mobile": {
+                                "fontSize": 19,
+                                "letterSpacing": 0
+                              }
+                            },
+                            "color": "$text-primary",
+                            "content": "Beech fern",
+                            "fontSize": "$heading",
+                            "id": "hd3fvhJsgH",
+                            "type": "text"
+                          },
+                          {
+                            "color": "$text-primary",
+                            "content": "Bradbury, 1856",
+                            "fontSize": "$label",
+                            "id": "MPNAqnQQew",
+                            "type": "text"
+                          }
+                        ],
+                        "gap": "$space-3xs",
+                        "id": "5JJmFOpdhC",
+                        "layout": "vertical",
+                        "minWidth": 0,
+                        "name": "Beech fern words",
+                        "type": "frame",
+                        "width": "100%"
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 19
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "$42",
+                        "fontSize": "$heading",
+                        "fontWeight": 500,
+                        "id": "Ky8o9-S99B",
+                        "minWidth": "fit-content",
+                        "tabularNums": true,
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "b1QAMnKQOP",
+                    "justifyContent": "space-between",
+                    "layout": "horizontal",
+                    "name": "Beech fern caption",
+                    "type": "frame",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "8OQpzXUMfy",
+                "layout": "vertical",
+                "name": "Beech fern",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "alignItems": "center",
+                "at": {
+                  "mobile": {
+                    "alignItems": "start",
+                    "gap": "$space-md",
+                    "layout": "vertical",
+                    "padding": "$space-md"
+                  }
+                },
+                "children": [
+                  {
+                    "at": {
+                      "mobile": {
+                        "padding": [
+                          "$space-md",
+                          0,
+                          "$space-md",
+                          0
+                        ],
+                        "width": "58%"
+                      }
+                    },
+                    "children": [
+                      {
+                        "color": "$text-primary",
+                        "content": "Can't choose one?",
+                        "fontSize": "$heading",
+                        "id": "0hDDm6ntWU",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "All eight on postcards, so you can live with them for a week first.",
+                        "fontSize": "$body",
+                        "id": "2h9pSAEJ4h",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$paper",
+                        "fill": "$text-primary",
+                        "id": "Rw_P4gq0KE",
+                        "label": "Add the set, $12",
+                        "maxWidth": "100%",
+                        "type": "button"
+                      }
+                    ],
+                    "gap": "$space-xs",
+                    "id": "edVEEFK4be",
+                    "justifyContent": "end",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Set words",
+                    "padding": [
+                      "$space-lg",
+                      0,
+                      "$space-lg",
+                      0
+                    ],
+                    "type": "frame",
+                    "width": 270
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "gap": "$space-xs",
+                        "width": "100%"
+                      }
+                    },
+                    "children": [
+                      {
+                        "alt": "Postcard: passion-flower",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "iF-9POJZTQ",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:7c5272411c978002.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: figs",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "vCVIlhjhsI",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:a8b54a0a65c143ea.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: lily",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "Mdj6USfhK8",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:d516657ed64c630d.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: rose",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "MYJjv1CXMW",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:314fad96a1fdd0d4.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: martynia",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "Oq7hDt5IH1",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:ba11f408cd951e2c.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: cherries",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "BuODjr1LRA",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:514c3b1ca7dbe18a.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: crown imperial",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "fiDCZr_Fkh",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:cfd272417250f0e4.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "Postcard: fern",
+                        "at": {
+                          "mobile": {
+                            "height": 96
+                          }
+                        },
+                        "height": 110,
+                        "id": "aGuPQObupQ",
+                        "objectFit": "cover",
+                        "shadow": "$elevation.raised",
+                        "src": "asset:7f8c1c1f005b8e34.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": "$space-sm",
+                    "gridColumns": 4,
+                    "id": "loNctqtn87",
+                    "layout": "grid",
+                    "minWidth": 0,
+                    "name": "Eight postcards",
+                    "type": "frame",
+                    "width": 356
+                  }
+                ],
+                "cornerRadius": "$radius-lg",
+                "gap": "$space-lg",
+                "gridColumn": 2,
+                "id": "yr5P8GEdkr",
+                "justifyContent": "space-between",
+                "layout": "horizontal",
+                "name": "Postcard set",
+                "overflow": "hidden",
+                "padding": "$space-lg",
+                "stroke": "$copper-deep",
+                "strokeWidth": 2,
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-lg",
+            "gridColumns": 4,
+            "id": "JjMLfUMbFG",
+            "layout": "grid",
+            "name": "Prints",
+            "position": "relative",
+            "rowGap": "$space-2xl",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-xl",
+        "id": "hAUSox7QYi",
+        "layout": "vertical",
+        "name": "The prints",
+        "padding": [
+          "$space-3xl",
+          "$space-2xl",
+          "$space-3xl",
+          "$space-2xl"
+        ],
+        "position": "relative",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "end",
+        "at": {
+          "mobile": {
+            "gap": "$space-lg",
+            "padding": [
+              "$space-2xl",
+              "$space-md",
+              "$space-2xl",
+              "$space-md"
+            ]
+          },
+          "tablet": {
+            "gap": "$space-xl",
+            "padding": [
+              "$space-2xl",
+              "$space-lg",
+              "$space-2xl",
+              "$space-lg"
+            ]
+          }
+        },
+        "children": [
+          {
+            "at": {
+              "mobile": {
+                "bottom": 8,
+                "right": 8,
+                "x": 8,
+                "y": 8
+              },
+              "tablet": {
+                "bottom": 10,
+                "right": 10,
+                "x": 10,
+                "y": 10
+              }
+            },
+            "borderBottom": {
+              "color": "$ink-lit",
+              "width": 3
+            },
+            "borderLeft": {
+              "color": "$bg-primary",
+              "width": 3
+            },
+            "borderRight": {
+              "color": "$ink-lit",
+              "width": 3
+            },
+            "borderTop": {
+              "color": "$bg-primary",
+              "width": 3
+            },
+            "bottom": 20,
+            "children": [],
+            "cornerRadius": "$radius-lg",
+            "id": "kl_k2GS9G8",
+            "name": "Plate mark",
+            "position": "absolute",
+            "right": 20,
+            "type": "frame",
+            "x": 20,
+            "y": 20
+          },
+          {
+            "at": {
+              "mobile": {
+                "width": "100%"
+              },
+              "tablet": {
+                "width": "58%"
+              }
+            },
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "alt": "Cut, inked",
+                        "at": {
+                          "mobile": {
+                            "height": 58,
+                            "width": 250
+                          },
+                          "tablet": {
+                            "height": 69,
+                            "width": 300
+                          }
+                        },
+                        "height": 96,
+                        "id": "W264H0UKHA",
+                        "name": "How title, cut",
+                        "objectFit": "contain",
+                        "src": "asset:b4c34f022446f2af.png",
+                        "type": "image",
+                        "width": 416
+                      },
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 40
+                          },
+                          "tablet": {
+                            "fontSize": 46
+                          }
+                        },
+                        "color": "$paper",
+                        "content": "and pulled",
+                        "fontSize": "$title",
+                        "id": "foA2nq8-JU",
+                        "minWidth": 0,
+                        "name": "How title",
+                        "type": "text",
+                        "width": "100%"
+                      }
+                    ],
+                    "gap": 0,
+                    "id": "xCuurE1dLV",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "How title, both halves",
+                    "type": "frame"
+                  },
+                  {
+                    "color": "$paper",
+                    "content": "How the originals were made, one sheet at a time. Ours are printed from scans of them.",
+                    "fontSize": "$body",
+                    "id": "8rj-PhJfPh",
+                    "maxWidth": 560,
+                    "name": "How intro",
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": "$space-md",
+                "id": "zNFqyuFLE6",
+                "layout": "vertical",
+                "name": "Fern story",
+                "type": "frame"
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "height": 220
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "An engraver pushes a steel point into a copper plate, raising a thin curl of metal",
+                    "height": "100%",
+                    "id": "hT_SkZOTpQ",
+                    "name": "Engraver",
+                    "objectFit": "cover",
+                    "src": "asset:38f40ebf7c3b86b8.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  }
+                ],
+                "height": 400,
+                "id": "XjU79hpECA",
+                "name": "Engraver at work",
+                "overflow": "hidden",
+                "type": "frame",
+                "width": "100%"
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "gap": "$space-md"
+                  },
+                  "tablet": {
+                    "gap": "$space-md",
+                    "layout": "vertical"
+                  }
+                },
+                "children": [
+                  {
+                    "at": {
+                      "tablet": {
+                        "width": "100%"
+                      }
+                    },
+                    "borderTop": {
+                      "color": "$bg-primary",
+                      "width": 2
+                    },
+                    "children": [
+                      {
+                        "color": "$paper",
+                        "content": "Cut",
+                        "fontSize": "$heading",
+                        "id": "h6Xn1hQxPv",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$paper",
+                        "content": "A steel point pushes a thin curl of copper out of every line.",
+                        "fontSize": "$body",
+                        "id": "y1viopVWe7",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-2xs",
+                    "id": "Nu4LQZLMpE",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Cut",
+                    "padding": [
+                      "$space-sm",
+                      0,
+                      0,
+                      0
+                    ],
+                    "type": "frame",
+                    "width": "33%"
+                  },
+                  {
+                    "at": {
+                      "tablet": {
+                        "width": "100%"
+                      }
+                    },
+                    "borderTop": {
+                      "color": "$bg-primary",
+                      "width": 2
+                    },
+                    "children": [
+                      {
+                        "color": "$paper",
+                        "content": "Ink",
+                        "fontSize": "$heading",
+                        "id": "k-_5aUaGDN",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$paper",
+                        "content": "Ink is rubbed into the lines and the plate is wiped clean.",
+                        "fontSize": "$body",
+                        "id": "HQkyo87EFu",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-2xs",
+                    "id": "ZyR-JzCgGX",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Ink",
+                    "padding": [
+                      "$space-sm",
+                      0,
+                      0,
+                      0
+                    ],
+                    "type": "frame",
+                    "width": "33%"
+                  },
+                  {
+                    "at": {
+                      "tablet": {
+                        "width": "100%"
+                      }
+                    },
+                    "borderTop": {
+                      "color": "$bg-primary",
+                      "width": 2
+                    },
+                    "children": [
+                      {
+                        "color": "$paper",
+                        "content": "Pull",
+                        "fontSize": "$heading",
+                        "id": "s-EaGfdxsP",
+                        "type": "text"
+                      },
+                      {
+                        "color": "$paper",
+                        "content": "Damp paper goes through the press and lifts the ink out.",
+                        "fontSize": "$body",
+                        "id": "kttB_vZ8xk",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-2xs",
+                    "id": "Ko4YXkrl8x",
+                    "layout": "vertical",
+                    "minWidth": 0,
+                    "name": "Pull",
+                    "padding": [
+                      "$space-sm",
+                      0,
+                      0,
+                      0
+                    ],
+                    "type": "frame",
+                    "width": "33%"
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "g_MnqKo2jJ",
+                "layout": "horizontal",
+                "name": "Steps",
+                "responsive": "stack",
+                "type": "frame",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-xl",
+            "id": "6WUeD-IlC2",
+            "justifyContent": "space-between",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "How words",
+            "type": "frame",
+            "width": 700
+          },
+          {
+            "at": {
+              "mobile": {
+                "width": "100%"
+              },
+              "tablet": {
+                "width": "42%"
+              }
+            },
+            "children": [
+              {
+                "alt": "",
+                "at": {
+                  "mobile": {
+                    "height": 400,
+                    "width": "100%"
+                  },
+                  "tablet": {
+                    "height": 440
+                  }
+                },
+                "height": 660,
+                "id": "p5KbDm6lU8",
+                "name": "Engraved fern",
+                "objectFit": "contain",
+                "src": "asset:9d9294bbff259d63.png",
+                "type": "image",
+                "width": "100%"
+              },
+              {
+                "color": "$paper",
+                "content": "One plate drew itself",
+                "fontSize": "$heading",
+                "id": "fqW7sae__M",
+                "type": "text",
+                "width": "100%"
+              },
+              {
+                "color": "$paper",
+                "content": "In the 1850s Henry Bradbury laid real ferns on soft lead and rolled them flat under a press. The plant left its own picture in the metal, down to the hairs on its roots.",
+                "fontSize": "$body",
+                "id": "XwoJvLq5DB",
+                "maxWidth": 500,
+                "type": "text",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-md",
+            "id": "ZWGUnkZU7W",
+            "layout": "vertical",
+            "minWidth": 0,
+            "name": "The fern",
+            "position": "relative",
+            "type": "frame",
+            "width": 540
+          }
+        ],
+        "fill": "$text-primary",
+        "gap": "$space-3xl",
+        "id": "JksxyOPk4s",
+        "justifyContent": "space-between",
+        "layout": "horizontal",
+        "name": "How a plate is made",
+        "padding": [
+          "$space-3xl",
+          "$space-2xl",
+          "$space-3xl",
+          "$space-2xl"
+        ],
+        "position": "relative",
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "at": {
+          "mobile": {
+            "gap": "$space-md",
+            "padding": [
+              "$space-2xl",
+              "$space-md",
+              "$space-2xl",
+              "$space-md"
+            ]
+          },
+          "tablet": {
+            "padding": [
+              "$space-2xl",
+              "$space-lg",
+              "$space-2xl",
+              "$space-lg"
+            ]
+          }
+        },
+        "children": [
+          {
+            "at": {
+              "mobile": {
+                "bottom": 8,
+                "right": 8,
+                "x": 8,
+                "y": 8
+              },
+              "tablet": {
+                "bottom": 10,
+                "right": 10,
+                "x": 10,
+                "y": 10
+              }
+            },
+            "borderBottom": {
+              "color": "$copper-light",
+              "width": 3
+            },
+            "borderLeft": {
+              "color": "$copper-deep",
+              "width": 3
+            },
+            "borderRight": {
+              "color": "$copper-light",
+              "width": 3
+            },
+            "borderTop": {
+              "color": "$copper-deep",
+              "width": 3
+            },
+            "bottom": 20,
+            "children": [
+              {
+                "alt": "",
+                "height": "100%",
+                "id": "Wp9WasucCG",
+                "name": "Copper",
+                "objectFit": "fill",
+                "src": "asset:bd7b456a0c37b637.jpg",
+                "type": "image",
+                "width": "100%"
+              }
+            ],
+            "cornerRadius": "$radius-lg",
+            "fill": "$copper-lit",
+            "id": "II32r6p9GB",
+            "name": "Plate mark",
+            "overflow": "hidden",
+            "position": "absolute",
+            "right": 20,
+            "type": "frame",
+            "x": 20,
+            "y": 20
+          },
+          {
+            "children": [
+              {
+                "alt": "They like",
+                "at": {
+                  "mobile": {
+                    "height": 60,
+                    "width": 223
+                  },
+                  "tablet": {
+                    "height": 72,
+                    "width": 267
+                  }
+                },
+                "height": 100,
+                "id": "1S6VK0M3P5",
+                "name": "Rooms title, cut",
+                "objectFit": "contain",
+                "src": "asset:9bee3bd4fbeb0366.png",
+                "type": "image",
+                "width": 371
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "fontSize": 40
+                  },
+                  "tablet": {
+                    "fontSize": 46
+                  }
+                },
+                "color": "$text-primary",
+                "content": "a plain wall",
+                "fontSize": "$title",
+                "id": "CvXu4epAdE",
+                "minWidth": 0,
+                "name": "Rooms title",
+                "position": "relative",
+                "type": "text"
+              }
+            ],
+            "gap": 0,
+            "id": "BnitZSsGYh",
+            "layout": "vertical",
+            "name": "Rooms title, both halves",
+            "position": "relative",
+            "type": "frame"
+          },
+          {
+            "at": {
+              "mobile": {
+                "gap": "$space-sm"
+              }
+            },
+            "children": [
+              {
+                "at": {
+                  "mobile": {
+                    "height": 431,
+                    "width": 350
+                  },
+                  "tablet": {
+                    "height": 418,
+                    "width": 340
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "A hallway with the passion-flower print framed above a wooden bench",
+                    "height": "100%",
+                    "id": "2XMcyTeV9y",
+                    "name": "Hallway room",
+                    "objectFit": "cover",
+                    "src": "asset:dbc097a0a8560762.jpg",
+                    "type": "image",
+                    "width": "100%"
+                  },
+                  {
+                    "alt": "",
+                    "at": {
+                      "mobile": {
+                        "height": 178,
+                        "width": 134,
+                        "x": 107,
+                        "y": 40
+                      },
+                      "tablet": {
+                        "height": 173,
+                        "width": 130,
+                        "x": 104,
+                        "y": 39
+                      }
+                    },
+                    "height": 330,
+                    "id": "C7QrnEca7g",
+                    "name": "Framed print",
+                    "objectFit": "cover",
+                    "opacity": 0.94,
+                    "position": "absolute",
+                    "src": "asset:6240593c532b1b77.jpg",
+                    "type": "image",
+                    "width": 248,
+                    "x": 196,
+                    "y": 75
+                  }
+                ],
+                "height": 800,
+                "id": "jYNNCcyIhu",
+                "layout": "none",
+                "name": "Hallway",
+                "overflow": "hidden",
+                "position": "relative",
+                "type": "frame",
+                "width": 645
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "gap": "$space-sm",
+                    "width": 350
+                  },
+                  "tablet": {
+                    "gap": "$space-xs",
+                    "width": 340
+                  }
+                },
+                "children": [
+                  {
+                    "at": {
+                      "mobile": {
+                        "height": 209,
+                        "width": 350
+                      },
+                      "tablet": {
+                        "height": 203,
+                        "width": 340
+                      }
+                    },
+                    "children": [
+                      {
+                        "alt": "A kitchen wall with the figs framed beside a shelf of bowls",
+                        "height": "100%",
+                        "id": "h6FEfO9HB5",
+                        "name": "Kitchen room",
+                        "objectFit": "cover",
+                        "src": "asset:9f11984e13947b11.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "",
+                        "at": {
+                          "mobile": {
+                            "height": 112,
+                            "width": 84,
+                            "x": 203,
+                            "y": 32
+                          },
+                          "tablet": {
+                            "height": 109,
+                            "width": 82,
+                            "x": 197,
+                            "y": 31
+                          }
+                        },
+                        "height": 207,
+                        "id": "Qv9Soa6LI7",
+                        "name": "Framed print",
+                        "objectFit": "cover",
+                        "opacity": 0.94,
+                        "position": "absolute",
+                        "src": "asset:5636a23ad1f58e71.jpg",
+                        "type": "image",
+                        "width": 155,
+                        "x": 373,
+                        "y": 59
+                      }
+                    ],
+                    "height": 385,
+                    "id": "rVVv8OhRWX",
+                    "layout": "none",
+                    "name": "Kitchen",
+                    "overflow": "hidden",
+                    "position": "relative",
+                    "type": "frame",
+                    "width": 645
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "height": 209,
+                        "width": 350
+                      },
+                      "tablet": {
+                        "height": 203,
+                        "width": 340
+                      }
+                    },
+                    "children": [
+                      {
+                        "alt": "A green bedroom with the beech fern framed above the bed",
+                        "height": "100%",
+                        "id": "CoJWpu9XcD",
+                        "name": "Bedroom room",
+                        "objectFit": "cover",
+                        "src": "asset:1ed7e7652736757a.jpg",
+                        "type": "image",
+                        "width": "100%"
+                      },
+                      {
+                        "alt": "",
+                        "at": {
+                          "mobile": {
+                            "height": 86,
+                            "width": 57,
+                            "x": 93,
+                            "y": 31
+                          },
+                          "tablet": {
+                            "height": 83,
+                            "width": 56,
+                            "x": 90,
+                            "y": 30
+                          }
+                        },
+                        "height": 158,
+                        "id": "A-eWO0QCto",
+                        "name": "Framed print",
+                        "objectFit": "cover",
+                        "opacity": 0.94,
+                        "position": "absolute",
+                        "src": "asset:412cb0a05a3c87e9.jpg",
+                        "type": "image",
+                        "width": 106,
+                        "x": 171,
+                        "y": 57
+                      }
+                    ],
+                    "height": 385,
+                    "id": "2ogQ1do6OK",
+                    "layout": "none",
+                    "name": "Bedroom",
+                    "overflow": "hidden",
+                    "position": "relative",
+                    "type": "frame",
+                    "width": 645
+                  }
+                ],
+                "gap": "$space-lg",
+                "id": "g89sVLpsNb",
+                "layout": "vertical",
+                "name": "Two rooms",
+                "type": "frame",
+                "width": 645
+              }
+            ],
+            "gap": "$space-lg",
+            "id": "XTngPBIbzR",
+            "layout": "horizontal",
+            "name": "Rooms",
+            "position": "relative",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "color": "$text-primary",
+            "content": "The rooms are generated pictures. The prints in the frames are ours.",
+            "fontSize": "$label",
+            "id": "aS5FrcpK1N",
+            "name": "Rooms note",
+            "position": "relative",
+            "type": "text"
+          }
+        ],
+        "fill": "$bg-primary",
+        "gap": "$space-xl",
+        "id": "Oh3n6enmoy",
+        "layout": "vertical",
+        "name": "On your wall",
+        "padding": [
+          "$space-3xl",
+          "$space-2xl",
+          "$space-3xl",
+          "$space-2xl"
+        ],
+        "position": "relative",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "at": {
+          "mobile": {
+            "gap": "$space-lg",
+            "padding": [
+              "$space-2xl",
+              "$space-md",
+              "$space-2xl",
+              "$space-md"
+            ]
+          },
+          "tablet": {
+            "padding": [
+              "$space-2xl",
+              "$space-lg",
+              "$space-3xl",
+              "$space-lg"
+            ]
+          }
+        },
+        "children": [
+          {
+            "at": {
+              "mobile": {
+                "bottom": 8,
+                "right": 8,
+                "x": 8,
+                "y": 8
+              },
+              "tablet": {
+                "bottom": 10,
+                "right": 10,
+                "x": 10,
+                "y": 10
+              }
+            },
+            "borderBottom": {
+              "color": "$bg-surface",
+              "width": 3
+            },
+            "borderLeft": {
+              "color": "$paper-deep",
+              "width": 3
+            },
+            "borderRight": {
+              "color": "$bg-surface",
+              "width": 3
+            },
+            "borderTop": {
+              "color": "$paper-deep",
+              "width": 3
+            },
+            "bottom": 20,
+            "children": [],
+            "cornerRadius": "$radius-lg",
+            "id": "3xWBz5Q-EN",
+            "name": "Plate mark",
+            "position": "absolute",
+            "right": 20,
+            "type": "frame",
+            "x": 20,
+            "y": 20
+          },
+          {
+            "alignItems": "end",
+            "at": {
+              "mobile": {
+                "alignItems": "start",
+                "gap": "$space-sm"
+              }
+            },
+            "children": [
+              {
+                "children": [
+                  {
+                    "alt": "One plate,",
+                    "at": {
+                      "mobile": {
+                        "height": 59,
+                        "width": 245
+                      },
+                      "tablet": {
+                        "height": 71,
+                        "width": 294
+                      }
+                    },
+                    "height": 98,
+                    "id": "N2MUNeDxOZ",
+                    "name": "Sizes title, cut",
+                    "objectFit": "contain",
+                    "src": "asset:d5ed7dfcc3367eb1.png",
+                    "type": "image",
+                    "width": 408
+                  },
+                  {
+                    "at": {
+                      "mobile": {
+                        "fontSize": 40
+                      },
+                      "tablet": {
+                        "fontSize": 46
+                      }
+                    },
+                    "color": "$text-primary",
+                    "content": "three sizes",
+                    "fontSize": "$title",
+                    "id": "LELk0vjco7",
+                    "minWidth": 0,
+                    "name": "Sizes title",
+                    "type": "text",
+                    "width": "100%"
+                  }
+                ],
+                "gap": 0,
+                "id": "wPUhZFbTUj",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Sizes title, both halves",
+                "type": "frame"
+              },
+              {
+                "color": "$text-primary",
+                "content": "Drawn here to scale with each other. Heavy cotton paper, posted flat.",
+                "fontSize": "$body",
+                "id": "K1pywjWWpk",
+                "maxWidth": 420,
+                "minWidth": 0,
+                "type": "text",
+                "width": "100%"
+              }
+            ],
+            "gap": "$space-xl",
+            "id": "vFb6GWzQGb",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "name": "Sizes heading",
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "end",
+            "at": {
+              "mobile": {
+                "gap": "$space-xs"
+              },
+              "tablet": {
+                "gap": "$space-lg"
+              }
+            },
+            "children": [
+              {
+                "at": {
+                  "mobile": {
+                    "minWidth": 88
+                  }
+                },
+                "children": [
+                  {
+                    "alt": "",
+                    "at": {
+                      "mobile": {
+                        "height": 68,
+                        "width": 52
+                      },
+                      "tablet": {
+                        "height": 112,
+                        "width": 86
+                      }
+                    },
+                    "height": 224,
+                    "id": "ic6FZw2TiF",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:ef01489fd86e2ae6.jpg",
+                    "type": "image",
+                    "width": 172
+                  },
+                  {
+                    "children": [
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 18,
+                            "letterSpacing": 0
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "Plate, $42",
+                        "fontSize": "$heading",
+                        "id": "2oP8z_W6oQ",
+                        "tabularNums": true,
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "26 × 34 cm",
+                        "fontSize": "$label",
+                        "id": "RY_MclVhnF",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-3xs",
+                    "id": "11ap3gfQdE",
+                    "layout": "vertical",
+                    "name": "Plate words",
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "Aki4tuqCiQ",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Plate",
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "",
+                    "at": {
+                      "mobile": {
+                        "height": 130,
+                        "width": 100
+                      },
+                      "tablet": {
+                        "height": 214,
+                        "width": 165
+                      }
+                    },
+                    "height": 429,
+                    "id": "Ehs4rcvg-5",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:ef01489fd86e2ae6.jpg",
+                    "type": "image",
+                    "width": 330
+                  },
+                  {
+                    "children": [
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 18,
+                            "letterSpacing": 0
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "Wall, $88",
+                        "fontSize": "$heading",
+                        "id": "faZHM4z5B_",
+                        "tabularNums": true,
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "50 × 65 cm",
+                        "fontSize": "$label",
+                        "id": "nedhtc917m",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-3xs",
+                    "id": "TeH9zfZcd-",
+                    "layout": "vertical",
+                    "name": "Wall words",
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "kB1X94SRD2",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Wall",
+                "type": "frame"
+              },
+              {
+                "children": [
+                  {
+                    "alt": "",
+                    "at": {
+                      "mobile": {
+                        "height": 182,
+                        "width": 140
+                      },
+                      "tablet": {
+                        "height": 300,
+                        "width": 231
+                      }
+                    },
+                    "height": 601,
+                    "id": "HrkQzKwbCR",
+                    "objectFit": "cover",
+                    "shadow": "$elevation.raised",
+                    "src": "asset:ef01489fd86e2ae6.jpg",
+                    "type": "image",
+                    "width": 462
+                  },
+                  {
+                    "children": [
+                      {
+                        "at": {
+                          "mobile": {
+                            "fontSize": 18,
+                            "letterSpacing": 0
+                          }
+                        },
+                        "color": "$text-primary",
+                        "content": "Large, $130",
+                        "fontSize": "$heading",
+                        "id": "GhWcGLk5Ey",
+                        "tabularNums": true,
+                        "type": "text"
+                      },
+                      {
+                        "color": "$text-primary",
+                        "content": "70 × 91 cm",
+                        "fontSize": "$label",
+                        "id": "hpi2qdUFw5",
+                        "type": "text"
+                      }
+                    ],
+                    "gap": "$space-3xs",
+                    "id": "WJNGAzzauY",
+                    "layout": "vertical",
+                    "name": "Tall words",
+                    "type": "frame"
+                  }
+                ],
+                "gap": "$space-sm",
+                "id": "ILCyNiRwPF",
+                "layout": "vertical",
+                "minWidth": 0,
+                "name": "Tall",
+                "type": "frame"
+              }
+            ],
+            "gap": "$space-2xl",
+            "id": "u2pFA5oNC1",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "name": "Sizes to scale",
+            "type": "frame",
+            "width": "100%"
+          },
+          {
+            "alignItems": "center",
+            "at": {
+              "mobile": {
+                "alignItems": "start",
+                "gap": "$space-md"
+              }
+            },
+            "borderTop": {
+              "color": "$bg-primary",
+              "width": 2
+            },
+            "children": [
+              {
+                "color": "$text-primary",
+                "content": "Oak or black ash frames add $60, $95 or $140 by size.",
+                "fontSize": "$body",
+                "id": "gMA9iLa2MV",
+                "minWidth": 0,
+                "type": "text"
+              },
+              {
+                "at": {
+                  "mobile": {
+                    "width": "100%"
+                  }
+                },
+                "color": "$paper",
+                "fill": "$text-primary",
+                "id": "sB-pPpk1fw",
+                "label": "Choose a print",
+                "maxWidth": "100%",
+                "size": "lg",
+                "type": "button"
+              }
+            ],
+            "gap": "$space-xl",
+            "id": "9yhgdGRiJS",
+            "justifyContent": "space-between",
+            "layout": "horizontal",
+            "name": "Frames and order",
+            "padding": [
+              "$space-lg",
+              0,
+              0,
+              0
+            ],
+            "responsive": "stack",
+            "type": "frame",
+            "width": "100%"
+          }
+        ],
+        "fill": "$paper",
+        "gap": "$space-2xl",
+        "id": "Dci1uzvSic",
+        "layout": "vertical",
+        "name": "Sizes and prices",
+        "padding": [
+          "$space-3xl",
+          "$space-2xl",
+          "$space-3xl",
+          "$space-2xl"
+        ],
+        "position": "relative",
+        "type": "frame",
+        "width": "100%"
+      },
+      {
+        "alignItems": "start",
+        "at": {
+          "mobile": {
+            "gap": 30,
+            "padding": [
+              40,
+              20,
+              30,
+              20
+            ]
+          },
+          "tablet": {
+            "padding": [
+              60,
+              30,
+              40,
+              30
+            ]
+          }
+        },
+        "children": [
+          {
+            "color": "$paper",
+            "content": "The scans come from the Cleveland Museum of Art, which lets anyone use them.",
+            "fontSize": "$label",
+            "id": "Opzb5Nygtc",
+            "maxWidth": 460,
+            "minWidth": 0,
+            "type": "text",
+            "width": "100%"
+          },
+          {
+            "alt": "Sorrel",
+            "at": {
+              "mobile": {
+                "height": 102
+              },
+              "tablet": {
+                "height": 206
+              }
+            },
+            "height": 383,
+            "id": "6tiLD9dLv9",
+            "name": "Engraved name",
+            "objectFit": "contain",
+            "src": "asset:39cc54fc72ac4155.png",
+            "type": "image",
+            "width": "100%"
+          }
+        ],
+        "fill": "$text-primary",
+        "gap": "$space-2xl",
+        "id": "WOutqPcHNG",
+        "justifyContent": "space-between",
+        "layout": "vertical",
+        "name": "Foot",
+        "padding": [
+          "$space-3xl",
+          "$space-2xl",
+          "$space-2xl",
+          "$space-2xl"
+        ],
+        "responsive": "stack",
+        "type": "frame",
+        "width": "100%"
+      }
+    ],
+    "fill": "$bg-primary",
+    "gap": 0,
+    "height": 900,
+    "id": "YR8WuYtW6V",
+    "layout": "vertical",
+    "name": "Document",
+    "padding": 0,
+    "type": "document",
+    "width": 1440
+  },
+  "variables": {}
+}

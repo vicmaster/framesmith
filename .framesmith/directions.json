@@ -1,4 +1,120 @@
 {
+  "fY-ksoMCY5": {
+    "at": "2026-12-16T22:03:08.799Z",
+    "candidates": [
+      {
+        "firstScreen": "One drawer pulled open with a tulip study lying in it, the closed drawers below naming what they hold",
+        "name": "Plan Chest",
+        "palette": {
+          "accent": "#E3A73B",
+          "ground": "#1E3A34",
+          "ink": "#F0EEE2",
+          "strategy": "drenched"
+        },
+        "refuses": "A white product grid with equal cards",
+        "signature": "Full-width drawer fronts with a brass label holder; the open drawer shows the print at true proportion",
+        "thesis": "The shop is a chest: you pull a drawer open and the print is lying in it",
+        "type": {
+          "body": "Archivo",
+          "display": "Archivo Narrow"
+        },
+        "world": "The shallow enamelled drawers of a print room's plan chest, each with a brass card holder"
+      },
+      {
+        "firstScreen": "The case from the front: five panes, one tall print in the middle pane, the route it travelled below",
+        "name": "Wardian Case",
+        "palette": {
+          "accent": "#D4472A",
+          "ground": "#DCE7E3",
+          "ink": "#14302B",
+          "strategy": "quiet"
+        },
+        "refuses": "A moody dark botanical look with gold script",
+        "signature": "Thin glazing bars that pane the page like the case's roof, with a print standing inside each pane",
+        "thesis": "Every plant on these walls survived a voyage, and the page keeps it under glass",
+        "type": {
+          "body": "Hanken Grotesk",
+          "display": "Gloock"
+        },
+        "world": "The sealed glass case that carried living plants home on the deck of a ship"
+      },
+      {
+        "firstScreen": "A fern in white across the whole blue sheet, the headline in the space its fronds leave",
+        "name": "Sun Print",
+        "palette": {
+          "accent": "#F2C94C",
+          "ground": "#143B6E",
+          "ink": "#EFF5F6",
+          "strategy": "drenched"
+        },
+        "refuses": "Pictures in boxes on a neutral page",
+        "signature": "White plant silhouettes printed straight into the blue ground, with uneven brushed edges where the coating stops",
+        "thesis": "The plant makes the picture: what was covered stays white, what the sun reached turns blue",
+        "type": {
+          "body": "Instrument Sans",
+          "display": "Young Serif"
+        },
+        "world": "A sheet of cyanotype paper left in the sun with a fern lying on it"
+      },
+      {
+        "firstScreen": "Lot 1, Ammirael Winckel: the tulip at full height beside its name and its weight",
+        "name": "Bulb Auction",
+        "palette": {
+          "accent": "#BF1730",
+          "ground": "#F2D3CE",
+          "ink": "#2A1014",
+          "strategy": "several"
+        },
+        "refuses": "Calm lifestyle photography with a small caption",
+        "signature": "Lot lines: a huge lot number, the flower's old name, its weight in aces and today's price on one ruled row",
+        "thesis": "These flowers once cost more than a house, so each one is sold by name, like a lot",
+        "type": {
+          "body": "Work Sans",
+          "display": "Abril Fatface"
+        },
+        "world": "The handwritten sale list of a Dutch tulip auction in 1637, with each bulb's name and weight in aces"
+      },
+      {
+        "firstScreen": "The plate edge to edge, a leaf half cut into it, the finished print pulled off to one side",
+        "name": "Copperplate",
+        "palette": {
+          "accent": "#F6E9D8",
+          "ground": "#C57146",
+          "ink": "#170C06",
+          "strategy": "one-colour"
+        },
+        "refuses": "Paper texture as a background",
+        "signature": "Headlines and leaves as engraved line hatching cut into the copper, with a plate mark pressed around each section",
+        "thesis": "You are looking at the plate before the paper: the metal, the cut line, the ink left in it",
+        "type": {
+          "body": "Karla",
+          "display": "Spectral"
+        },
+        "world": "The polished copper plate an engraver cut the leaf into, wiped and ready for the press"
+      },
+      {
+        "firstScreen": "The same lily in three mounts side by side, the third being cut",
+        "name": "Mount Cutter",
+        "palette": {
+          "accent": "#2C6E4F",
+          "ground": "#E6E9EC",
+          "ink": "#1F242B",
+          "strategy": "several"
+        },
+        "refuses": "A frame configurator full of dropdowns",
+        "signature": "Wide flat mounts with a bright bevelled cut edge, in four board colours, around every picture",
+        "thesis": "A print is finished by its mount: choose the colour and watch the same flower change",
+        "type": {
+          "body": "Public Sans",
+          "display": "Schibsted Grotesk"
+        },
+        "world": "The stack of coloured mount boards beside a framer's bevel cutter"
+      }
+    ],
+    "chosen": 4,
+    "chosenBy": "seed",
+    "seed": "bb3414f6d5f4fe18"
+  },
   "repo-proj-6rIpo7mV": {
     "at": "2026-12-11T13:07:03.282Z",
     "candidates": [
