@@ -109,6 +109,7 @@ export function collectReferencedFamilies(root: SceneNode, merged?: DesignVariab
   };
   const walk = (node: SceneNode) => {
     add(node.fontFamily);
+    for (const changes of Object.values(node.at ?? {})) add(changes?.fontFamily);
     for (const child of node.children ?? []) walk(child);
   };
   walk(root);

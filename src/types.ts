@@ -117,11 +117,26 @@ export interface ShadowSpec {
   color: string; inset?: boolean;
 }
 
+export type SizeName = 'tablet' | 'mobile';
+
 export interface SceneNode {
   id: string;
   type: NodeType;
   name?: string;
   children?: SceneNode[];
+
+  /** Leaves the node out of the design. With `at`, at some sizes only. */
+  hidden?: boolean;
+  /** What changes on a smaller screen (src/sizes.ts): any of the node's
+   * properties but what it is and holds. `tablet` is below 1024px, `mobile`
+   * below 768px, on top of the tablet's. */
+  at?: Partial<Record<SizeName, Partial<SceneNode>>>;
+  /** Internal (src/sizes.ts): properties given for the size being drawn, which
+   * the render must not scale down again. Never author it. */
+  exact?: string[];
+  /** Internal (variables.ts resolveSizes): these changes are the whole node at
+   * that size, resolved. Never author it. */
+  settled?: true;
 
   // Layout
   width?: number | string;

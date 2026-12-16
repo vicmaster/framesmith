@@ -6,6 +6,7 @@ import { classifyFamily, firstFamily } from './font-class.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
 import { getCanvasTokens } from './workspaces.js';
 import { renderToHtml, type RenderOptions } from './renderer.js';
+import { artboardWidth, changesOn, SIZES, treeAt } from './sizes.js';
 import { expandTree } from './expand.js';
 import { DERIVED_COLORS, lookupToken, refPath, themeTokens, tokenKind, tokenRefs, tokenSites, type RefSite, type TokenKind } from './variables.js';
 import { computeLayout, type LayoutRect } from './screenshot.js';
@@ -835,19 +836,29 @@ function iconSlots(root: SceneNode): Array<{ node: SceneNode; path: string; ref:
     // `flat` gates the fix: one with no id of its own has no op to target.
     if (typeof ref === 'string' || required) out.push({ node: reported, path, ref: typeof ref === 'string' ? ref : '', flat: flat && hasId, required });
   };
+  const slots = (n: SceneNode, slot: typeof add) => {
+    if (n.type === 'icon') slot(n, 'icon', n.icon, true, true);
+    else if (n.type === 'button') slot(n, 'icon', n.icon, true, false);
+    // Phase 31 slice B — the desktop-app primitives draw their `icon` too.
+    else if (n.type === 'link' || n.type === 'nav-item' || n.type === 'tree-row' || n.type === 'menu-row' || n.type === 'text-input') slot(n, 'icon', n.icon, true, false);
+    else if (n.type === 'list-row' || n.type === 'nav-bar') {
+      slot(n, 'leading.icon', n.leading?.icon, false, false);
+      if (n.type === 'nav-bar' && Array.isArray(n.trailing)) n.trailing.slice(0, 2).forEach((a, i) => slot(n, `trailing[${i}].icon`, a?.icon, false, false));
+    } else if (n.type === 'tab-bar') {
+      (Array.isArray(n.items) ? n.items as Array<TabItem | null> : []).forEach((it, i) => slot(n, `items[${i}].icon`, it?.icon, false, true));
+      if (n.variant === 'fab') slot(n, 'fab.icon', n.fab?.icon, false, false);
+    }
+  };
   (function walk(n: SceneNode) {
     const outer = anchor;
     if (typeof n.id === 'string') anchor = n.id;
-    if (n.type === 'icon') add(n, 'icon', n.icon, true, true);
-    else if (n.type === 'button') add(n, 'icon', n.icon, true, false);
-    // Phase 31 slice B — the desktop-app primitives draw their `icon` too.
-    else if (n.type === 'link' || n.type === 'nav-item' || n.type === 'tree-row' || n.type === 'menu-row' || n.type === 'text-input') add(n, 'icon', n.icon, true, false);
-    else if (n.type === 'list-row' || n.type === 'nav-bar') {
-      add(n, 'leading.icon', n.leading?.icon, false, false);
-      if (n.type === 'nav-bar' && Array.isArray(n.trailing)) n.trailing.slice(0, 2).forEach((a, i) => add(n, `trailing[${i}].icon`, a?.icon, false, false));
-    } else if (n.type === 'tab-bar') {
-      (Array.isArray(n.items) ? n.items as Array<TabItem | null> : []).forEach((it, i) => add(n, `items[${i}].icon`, it?.icon, false, true));
-      if (n.variant === 'fab') add(n, 'fab.icon', n.fab?.icon, false, false);
+    slots(n, add);
+    // An icon only a smaller screen draws is as blank there.
+    for (const { name: size } of SIZES) {
+      const changes = n.at?.[size];
+      if (changes) slots({ ...n, ...changes }, (_node, path, ref, _flat, required) => {
+        if (path.split(/[.[]/)[0] in changes) add(n, `at.${size}.${path}`, ref, false, required);
+      });
     }
     n.children?.forEach(walk);
     anchor = outer;
@@ -910,7 +921,7 @@ function checkUnknownIcons(canvas: Canvas): EvaluationIssue[] {
     if (ref && getIconSvg(ref, 24, undefined, node.iconStyle)) continue;
     if (!ref && !required) continue;
 
-    const where = node.type === 'icon' ? '' : ` (${node.type} ${path})`;
+    const where = node.type === 'icon' && path === 'icon' ? '' : ` (${node.type} ${path})`;
     if (!ref) {
       issues.push({
         category: 'structure',
@@ -1037,15 +1048,16 @@ function ladderStep(name: string): string | undefined {
 
 /** The value at a ref site on an object (a node or an override). */
 function valueAt(obj: unknown, site: RefSite): unknown {
-  let v = (obj as Record<string, unknown> | undefined)?.[site.key];
+  const holder = site.size ? (obj as SceneNode | undefined)?.at?.[site.size] : obj;
+  let v = (holder as Record<string, unknown> | undefined)?.[site.key];
   if (site.at !== undefined) v = Array.isArray(v) ? v[site.at] : undefined;
   if (site.sub) v = v && typeof v === 'object' ? (v as Record<string, unknown>)[site.sub] : undefined;
   return v;
 }
 
 /** M5 (d): the sites a rename op can rewrite whole through the U parser. */
-const fixableSite = (site: RefSite) =>
-  (!site.sub && site.at === undefined) || ((site.key === 'padding' || site.key === 'cornerRadius') && !site.sub) || NESTED_BORDER.has(site.key);
+const fixableSite = (site: RefSite) => !site.size && (
+  (!site.sub && site.at === undefined) || ((site.key === 'padding' || site.key === 'cornerRadius') && !site.sub) || NESTED_BORDER.has(site.key));
 const NESTED_BORDER = new Set(['borderTop', 'borderRight', 'borderBottom', 'borderLeft']);
 
 function checkUnknownTokens(canvas: Canvas, tokens: DesignVariables): EvaluationIssue[] {
@@ -2860,7 +2872,7 @@ function checkCoverage(canvas: Canvas, designedStates: string[]): { result: Chec
   // shipped loading screen flashes real-looking data next to placeholders.
   if (canvas.metadata?.variant) {
     if (canvas.metadata.variant.state === 'loading') {
-      const root = expandTree(canvas.root, canvas).root;
+      const root = treeAt(expandTree(canvas.root, canvas).root, artboardWidth(canvas.root));
       const hasSkeleton = (n: SceneNode): boolean =>
         n.type === 'skeleton' || (n.children ?? []).some(hasSkeleton);
       if (hasSkeleton(root)) {
@@ -2906,7 +2918,7 @@ function checkCoverage(canvas: Canvas, designedStates: string[]): { result: Chec
     return { result: { score: 100, issues: [] } };
   }
 
-  const expanded = expandTree(canvas.root, canvas).root;
+  const expanded = treeAt(expandTree(canvas.root, canvas).root, artboardWidth(canvas.root));
   const inv: ReturnType<typeof extractInventory> & { textInputs?: number } = extractInventory(expanded);
   inv.textInputs = countTextInputs(expanded, new Set(inv.tables.map((t) => t.nodeId)));
   // Name what was read as a table, so a wrong reading can be seen and fixed.
@@ -2943,6 +2955,27 @@ function stateFindings(light: EvaluationIssue[], dark: EvaluationIssue[]): Evalu
   const key = (i: EvaluationIssue) => `${i.rule}|${i.severity}|${(i.nodeIds ?? [i.nodeId]).join(',')}|${i.message}`;
   const seen = new Set(light.map(key));
   return [...light, ...dark.filter((i) => !seen.has(key({ ...i, message: i.message.replace(' in the dark theme', '') })))];
+}
+
+/** A fix is written on the node itself. On an artboard narrow enough for a
+ * size's changes, the value it corrects can come from `at`: the fix would change
+ * the wider design and not the finding, so it says where the value is instead. */
+function keepFixesOffSizes(issues: EvaluationIssue[], root: SceneNode, width: number): EvaluationIssue[] {
+  const sized = new Map<string, { size: string; changes: object }>();
+  (function walk(n: SceneNode) {
+    const found = changesOn(n, width);
+    if (found) sized.set(n.id, found);
+    n.children?.forEach(walk);
+  })(root);
+  if (!sized.size) return issues;
+
+  return issues.map((i) => {
+    const at = i.fix && sized.get(i.nodeId);
+    const key = at && Object.keys(at.changes).find((k) => new RegExp(`[{,]\\s*"?${k}"?:`).test(i.fix!.op));
+    if (!key) return i;
+    const { fix: _fix, ...rest } = i;
+    return { ...rest, suggestion: `${i.suggestion ? `${i.suggestion} ` : ''}Its ${key} comes from at.${at!.size}: change it there.` };
+  });
 }
 
 /** Phase 32 slice B (K4) — a finding on a node inside a component instance is
@@ -3001,8 +3034,11 @@ export async function evaluateCanvas(
   // renderer draws them, so every check sees inside components. `rawTree` is
   // the same expansion with $refs as authored; `owners` maps each node inside
   // an instance to it, for the findings pass at the end.
-  const { root: resolvedRoot, owners } = expandTree(canvas.root, canvas, mergedTokens);
-  const rawTree = expandTree(canvas.root, canvas).root;
+  // Both are settled at the artboard's width: what it hides is not judged.
+  const artboard = artboardWidth(canvas.root);
+  const { root: expandedRoot, owners } = expandTree(canvas.root, canvas, mergedTokens);
+  const resolvedRoot = treeAt(expandedRoot, artboard);
+  const rawTree = treeAt(expandTree(canvas.root, canvas).root, artboard);
   // Phase 30 slice B — one composition of the type, genre and preset rulesets
   // serves the cliche relaxation and the surface report.
   const declared = resolveSurface(canvas);
@@ -3066,7 +3102,7 @@ export async function evaluateCanvas(
     // the worse theme: a dark-only failure must hurt.
     // A dark page's dark layer repeats its base colors: one theme, one check.
     const hasDark = Object.entries(mergedTokens.dark?.colors ?? {}).some(([name, value]) => mergedTokens.colors?.[name] !== value);
-    const darkRoot = hasDark ? expandTree(canvas.root, canvas, mergedTokens, { theme: 'dark' }).root : undefined;
+    const darkRoot = hasDark ? treeAt(expandTree(canvas.root, canvas, mergedTokens, { theme: 'dark' }).root, artboard) : undefined;
     let color = light;
     if (darkRoot) {
       const dark = checkColorContrast(buildTreeContext(darkRoot), 'dark');
@@ -3220,7 +3256,7 @@ export async function evaluateCanvas(
   }
 
   // K4 — findings on nodes inside an instance are reported on the instance.
-  for (const [name, result] of results) results.set(name, { ...result, issues: reportOnInstances(result.issues, owners, canvas) });
+  for (const [name, result] of results) results.set(name, { ...result, issues: reportOnInstances(keepFixesOffSizes(result.issues, canvas.root, artboard), owners, canvas) });
 
   const overallScore = aggregateScores(results, CATEGORY_WEIGHTS);
   const allIssues = [...results.values()].flatMap((r) => r.issues);

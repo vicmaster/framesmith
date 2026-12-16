@@ -3,6 +3,7 @@ import { getIconSvg } from './icons.js';
 import { aliasFamilyStack } from './fonts.js';
 import { usableSafeArea } from './surfaces.js';
 import { expandTree, hasInstances } from './expand.js';
+import { treeAt } from './sizes.js';
 import { getCanvasTokens } from './workspaces.js';
 import {
   BUTTON_FONT, BUTTON_PADDING, CHROME_EDGE, FAB_RAISE, FAB_SIZE, FLOATING_INSET, NAV_ACTION, NAV_BAR_HEIGHT, NAV_BAR_LARGE_HEIGHT, TAB_BAND,
@@ -121,6 +122,7 @@ export function renderToHtml(root: SceneNode, width = 1440, height = 900, canvas
   if (canvas && hasInstances(root, canvas)) {
     root = expandTree(root, canvas, getCanvasTokens(canvas), { theme: opts?.theme }).root;
   }
+  root = treeAt(root, width);
   const registered = registeredFamilies(canvas);
   const columnWidth = Math.min(typeof root.width === 'number' ? root.width : width, width);
   const designWidth = pageWidth(root);
@@ -752,13 +754,14 @@ function buildStyles(node: SceneNode, rc: RenderCtx): string {
 
   // Padding
   if (node.padding !== undefined) {
+    const pad = paddingOf(node);
     if (typeof node.padding === 'number') {
-      s.push(`padding: ${responsivePadding(node.padding)}`);
+      s.push(`padding: ${pad(node.padding)}`);
     } else if (Array.isArray(node.padding) && node.padding.every((p) => typeof p === 'number')) {
       if (node.padding.length === 2) {
-        s.push(`padding: ${responsivePadding(node.padding[0] as number)} ${responsivePadding(node.padding[1] as number)}`);
+        s.push(`padding: ${pad(node.padding[0] as number)} ${pad(node.padding[1] as number)}`);
       } else {
-        s.push(`padding: ${(node.padding as number[]).map(responsivePadding).join(' ')}`);
+        s.push(`padding: ${(node.padding as number[]).map(pad).join(' ')}`);
       }
     }
   }
@@ -845,7 +848,7 @@ function buildStyles(node: SceneNode, rc: RenderCtx): string {
   }
 
   // Text
-  if (node.fontSize) s.push(`font-size: ${responsiveFontSize(node.fontSize, rc.designWidth)}`);
+  if (node.fontSize) s.push(`font-size: ${isExact(node, 'fontSize') ? `${node.fontSize}px` : responsiveFontSize(node.fontSize, rc.designWidth)}`);
   if (node.fontFamily) s.push(`font-family: ${aliasFamilyStack(node.fontFamily, registered)}`); // "mono"/"sans" → CSS generics unless registered under that label (#134)
   if (node.fontWeight) s.push(`font-weight: ${node.fontWeight}`);
   if (node.color) s.push(`color: ${node.color}`);
@@ -2036,7 +2039,7 @@ function findNearestContainer(ancestors: SceneNode[]): SceneNode | undefined {
  * content never starts or ends under it. */
 function safeAreaPadding(node: SceneNode, rc: RenderCtx): string[] {
   const insets = usableSafeArea(node.safeArea);
-  const sides = paddingSides(node.padding);
+  const sides = paddingSides(node);
   const out: string[] = [];
   for (const edge of ['top', 'bottom'] as const) {
     const inset = insets[edge];
@@ -2066,7 +2069,7 @@ function heldChromeStyles(node: SceneNode, rc: RenderCtx): string[] {
   })(node);
   if (!found) return [];
 
-  const sides = paddingSides(node.padding);
+  const sides = paddingSides(node);
   return [
     ...(['top', 'bottom'] as const).filter((edge) => reach[edge] > 0).map((edge) => `padding-${edge}: max(${sides[edge]}, ${reach[edge]}px)`),
     ...(effectivePosition(node) ? [] : ['position: relative']),
@@ -2114,8 +2117,9 @@ function positionStyles(node: SceneNode, rc: RenderCtx): string[] {
 
 /** The authored top/bottom padding as buildStyles emits it (0px when absent or
  * not numeric). */
-function paddingSides(padding: SceneNode['padding']): { top: string; bottom: string } {
-  const px = (v: unknown) => (typeof v === 'number' ? responsivePadding(v) : '0px');
+function paddingSides(node: SceneNode): { top: string; bottom: string } {
+  const { padding } = node;
+  const px = (v: unknown) => (typeof v === 'number' ? paddingOf(node)(v) : '0px');
   if (typeof padding === 'number') return { top: px(padding), bottom: px(padding) };
   // CSS shorthand order: one or two values share top/bottom; three or four
   // put bottom third.
@@ -2133,6 +2137,11 @@ export function renderedPaddingPx(value: number, viewportWidth: number): number 
   const min = Math.max(8, Math.round(value * 0.25));
   return Math.min(value, Math.max(min, (value / DESIGN_WIDTH) * viewportWidth));
 }
+
+/** Whether a number was given for the size being drawn (src/sizes.ts). */
+const isExact = (node: SceneNode, key: 'fontSize' | 'padding'): boolean => typeof node[key] !== 'string' && !!node.exact?.includes(key);
+
+const paddingOf = (node: SceneNode) => (isExact(node, 'padding') ? (value: number) => `${value}px` : responsivePadding);
 
 function responsivePadding(value: number): string {
   if (value < PADDING_SCALE_MIN) return `${value}px`;

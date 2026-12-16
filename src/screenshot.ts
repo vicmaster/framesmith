@@ -160,7 +160,7 @@ export async function takeScreenshot(html: string, options: ScreenshotOptions = 
 
     if (nodeId) {
       const element = await page.$(`[data-node-id="${nodeId}"]`);
-      if (!element) throw new Error(`Node "${nodeId}" not found in rendered HTML`);
+      if (!element) throw new Error(notDrawn(nodeId));
       screenshotBuffer = await element.screenshot({ type: 'png' });
     } else {
       screenshotBuffer = await page.screenshot({ type: 'png', fullPage: false });
@@ -225,6 +225,8 @@ export async function takePagePictures(
     return { width, height, screenHeight, pictures };
   });
 }
+
+const notDrawn = (nodeId: string) => `Node "${nodeId}" not found in rendered HTML: no such node, or it is hidden at this width.`;
 
 export interface LayoutRect {
   nodeId: string;
@@ -435,7 +437,7 @@ export async function exportToFile(html: string, options: ExportOptions): Promis
 
       if (nodeId) {
         const element = await page.$(`[data-node-id="${nodeId}"]`);
-        if (!element) throw new Error(`Node "${nodeId}" not found in rendered HTML`);
+        if (!element) throw new Error(notDrawn(nodeId));
         screenshotBuffer = await element.screenshot({ type: format });
       } else {
         screenshotBuffer = await page.screenshot({ type: format, fullPage: false });
