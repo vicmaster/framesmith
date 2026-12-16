@@ -184,7 +184,7 @@ An inserted or replacing node may carry its subtree as inline `children`; every 
 
 **Returns** `{ ok, nodeIds, results }`. `nodeIds` maps each bound variable to the node ID it created — e.g. `{ "header": "n_a1b2" }` — so you can target those nodes in later calls (bindings only live within a single call). `results` lists each op's outcome in order; an op that succeeded but will not fully take effect carries a `warning` (a `shadow` beside an active `shadows`, a chart `highlight` entry outside the series data). If the call wrote a `fontFamily` nothing can serve yet (not cached, registered, or system/generic), a `Font warnings` content item names it — a cache-only check with no network call, so it's a heads-up, not exhaustive.
 
-**Node types:** `frame`, `text`, `rectangle`, `ellipse`, `image` (`src`, `objectFit`; a `cornerRadius` clips the picture), `icon`, `path`, `component`, `instance`, `toggle`, `checkbox`, `radio`, `select`, `chart`, `skeleton` (loading-placeholder block — token-derived neutral fill; pulses subtly in the live viewer, always static in screenshots/exports so diffs stay deterministic; `pulse: false` opts a block out), the mobile primitives `status-bar`, `home-indicator`, `nav-bar`, `tab-bar`, `button`, `list-row`, `sheet` (see [Mobile primitives](#mobile-primitives)), and the desktop-app primitives `link`, `text-input`, `nav-item`, `tabs`, `tree-row`, `menu-row`, `property-row`, `divider` (see [Desktop-app primitives](#desktop-app-primitives)), and the overlays `tooltip`, `popover`, `menu`, `modal`, `toast`, `drawer` (see [Overlays](#overlays))
+**Node types:** `frame`, `text`, `rectangle`, `ellipse`, `image` (`src`: a file path, a URL or a data URI, see [Pictures from disk](#pictures-from-disk); `objectFit`; a `cornerRadius` clips the picture), `icon`, `path`, `component`, `instance`, `toggle`, `checkbox`, `radio`, `select`, `chart`, `skeleton` (loading-placeholder block — token-derived neutral fill; pulses subtly in the live viewer, always static in screenshots/exports so diffs stay deterministic; `pulse: false` opts a block out), the mobile primitives `status-bar`, `home-indicator`, `nav-bar`, `tab-bar`, `button`, `list-row`, `sheet` (see [Mobile primitives](#mobile-primitives)), and the desktop-app primitives `link`, `text-input`, `nav-item`, `tabs`, `tree-row`, `menu-row`, `property-row`, `divider` (see [Desktop-app primitives](#desktop-app-primitives)), and the overlays `tooltip`, `popover`, `menu`, `modal`, `toast`, `drawer` (see [Overlays](#overlays))
 
 **Properties:** `fill`, `gradient`, `stroke`, `strokeWidth`, `strokeStyle`, `borderTop`, `borderRight`, `borderBottom`, `borderLeft`, `cornerRadius`, `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `layout` (`"horizontal"` | `"vertical"` | `"grid"`), `gap`, `rowGap`, `gridColumns`, `gridColumn`, `gridRow`, `padding`, `alignItems`, `justifyContent`, `fontSize`, `fontFamily`, `fontWeight`, `color`, `content`, `textAlign`, `lineHeight`, `letterSpacing` (px), `textDecoration`, `textTransform`, `textOverflow` (`"ellipsis"` — designed single-line truncation; `canvas_stress` reports clips behind it as info), `tabularNums`, `fontVariationSettings`, `src`, `objectFit`, `opacity`, `shadow` (CSS string, or `"$elevation.<name>"` referencing an elevation token), `shadows`, `blur`, `backdropBlur`, `backdropFilter`, `overflow`, `wrap`, `position` (`"absolute"` | `"relative"` | `"fixed"` | `"sticky"`), `x`, `y`, `bottom`, `right`, `icon`, `iconSize`, `iconColor`, `iconStyle`, `checked`, `disabled`, `value`, `d`, `viewBox`, `strokeLinecap`, `strokeLinejoin`, `strokeDasharray`, `animation`, `transition` (object, or `"$motion.<name>"` referencing a motion token), `kind`, `series`, `segments`, `innerRatio`, `centerValue`, `centerLabel`, `sparkKind`, `xDomain`, `yDomain`, `curve`, `gridlines`, `xLabels`, `yLabels`, `componentId`, `overrides`, `safeArea` (`{ top, bottom }`, document root only — insets the renderer adds to the root's top and bottom padding; `canvas_create` with `type: "mobile"` writes the device's), `name` (a readable label — `find_nodes` and component overrides match on it), `pulse` (skeleton only), `responsive` (`"stack"` | `"wrap"`)
 
@@ -1089,6 +1089,20 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
   "stoppedReason": "passed"
 }
 ```
+
+### Pictures from disk
+
+Write a file's path where a picture goes, in `batch_design` or in `replace_matching_properties`'s `set`:
+
+```
+hero=I("document", { type: "image", src: "public/hero.jpg", width: "100%", height: 480, objectFit: "cover" })
+```
+
+- **Where it looks.** A relative path starts at the project's root: the folder holding `.framesmith/` once bound, else the nearest one above the server's folder with a `.git`, else that folder itself. Absolute paths, `~/…` and `file:` URLs work too. `/images/hero.jpg` is a path on this machine, not on your site.
+- **What it takes.** PNG, JPEG, GIF, WebP, AVIF and SVG, up to 10 MB, recognised by their content and not their name. Anything else is refused.
+- **A copy is kept.** The file is read once, when you write it, and used as it is, with no resizing. Write `src` again after the file changes. In a bound repo the copy is a file in `.framesmith/assets/`, and `asset:<file>`, as the canvas's JSON names it, works as a `src`.
+- **A bad path changes nothing.** The whole batch stops before its first operation, and the error names every path that failed and where it looked.
+- A list row's `leading.image` takes a path the same way. Operations a vision model suggests (`canvas_revise`) never read files.
 
 ### `generate_image`
 

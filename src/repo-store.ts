@@ -22,7 +22,7 @@ import { mkdirSync, writeFileSync, readFileSync, readdirSync, unlinkSync, exists
 import { basename, dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import type { Canvas, DesignVariables, BuildLogEntry } from './types.js';
-import { externalizeAssets, rehydrateAssets } from './assets.js';
+import { ASSETS_DIR, externalizeAssets, rehydrateAssets } from './assets.js';
 
 export const REPO_DIR_NAME = '.framesmith';
 export const WORKSPACE_FILE = 'workspace.json';
@@ -445,6 +445,14 @@ export function findRepoRoot(startDir: string): string {
  * clients that don't launch the server in the user's project directory. */
 export function projectStartDir(): string {
   return process.env.FRAMESMITH_PROJECT_DIR ?? process.env.CANVAS_MCP_PROJECT_DIR ?? process.cwd();
+}
+
+/** Where an agent's file paths start: the bound repo's root, or the root it
+ * would get. */
+export function picturePlace(): { root: string; assets?: string } {
+  return backend.kind === 'repo'
+    ? { root: backend.root, assets: join(backend.dir, ASSETS_DIR) }
+    : { root: findRepoRoot(projectStartDir()) };
 }
 
 // --- Repo registry (Slice 2) ---

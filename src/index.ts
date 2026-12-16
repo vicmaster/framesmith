@@ -12,7 +12,8 @@ import { canvasVersionHash, checkVersionHash } from './version.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, patchWorkspaceDesignSystem, patchProjectDesignSystem, patchCanvasTokens, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
 import { validateCandidates, getDirection, writeDirection, newSeed, isSeed, pick, validateReview, reviewStatus, checkEvidence, findRegions, regionIndex, MIN_CANDIDATES, MAX_CANDIDATES, type Candidate, type Direction, type Conventional, type ReviewAnswer, type DirectionReviewRecord } from './direction.js';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID } from './types.js';
-import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, registerRepo, migrateLegacyHome, appendBuildLog, recordPresetInBuildLog, readBuildLog } from './repo-store.js';
+import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, registerRepo, migrateLegacyHome, appendBuildLog, recordPresetInBuildLog, readBuildLog, picturePlace } from './repo-store.js';
+import { inlinePictures, readPicture, readPictures } from './picture-files.js';
 import { bindRepo, initWorkspace } from './bind.js';
 import { parseAndExecute, ignoredShadowWarning } from './operations.js';
 import { promoteToComponent, copyNodesAcross } from './components.js';
@@ -123,7 +124,7 @@ const WORKFLOW_CHEATSHEET = [
   'Author at one target width (the canvas artboard — pass width/height to canvas_create for another size; for a phone app screen pass type: "mobile", which sizes the artboard to the device and reserves its safe-area insets on the root); reference tokens with $name (e.g. fill: "$surface").',
   'screenshot → review the render → iterate.',
   'canvas_evaluate → resolve EVERY comment (canvas_autofix apply: true for the mechanical subset / batch_design for the rest) → re-evaluate → repeat until the inspector is CLEAN (zero warnings, zero errors, zero cliché tells, and a passed direction review unless the user declared the project conventional). That\'s the readiness gate — not the score, which is always reported and worth climbing toward (aim for > 95) but no longer withholds readiness once nothing blocking is left. Only present once CLEAN.',
-  'Pictures: fill the image slots that matter with generate_image, once the user has chosen who makes images (ai_provider); screenshot and look at them.',
+  'Pictures: use the project\'s own where it has them (src takes a file path, src: "public/hero.jpg"); fill the other image slots that matter with generate_image, once the user has chosen who makes images (ai_provider); screenshot and look at them.',
   'Final polish when a provider is configured: canvas_evaluate mode "llm" (the five-axis vision rubric) → canvas_revise on failing axes → re-judge until it passes or canvas_revise stops. The heuristic gate is the floor; the critique loop is the ceiling — make it the standard last step before presenting, not an exception. It never blocks: still-failing axes after canvas_revise stops get named to the user, not looped on. Without a provider it is skipped and a note says why, nothing else changes.',
   'One canvas per screen / state; let the per-project build log nudge you to vary structure.',
   'Data screens: design every state — canvas_add_variant for "empty" / "loading" ("error" for forms) + the empty-state / skeleton-table / skeleton-stat-card scaffolds (coverage warns until they exist; each variant inherits its base\'s direction review, so review the base) — and run canvas_stress before presenting (fix clips/overflows with fluid widths, then re-run until CLEAN — a FRAGILE run keeps canvas_evaluate NOT READY until a full CLEAN run).',
@@ -794,6 +795,9 @@ server.tool(
   }
 );
 
+/** A picture file an agent names, from the project folder. */
+const readPictureFile = (path: string) => readPicture(path, picturePlace());
+
 // --- batch_design ---
 server.tool(
   'batch_design',
@@ -811,7 +815,7 @@ Use "document" to reference the root node. Bind results to reuse IDs: header=I("
 Concatenate bindings: U(header+"/childId", {...})
 Returns { ok, nodeIds, results }: nodeIds maps each bound variable to the node ID it created (e.g. { "header": "n_a1b2" }) — record it and use those IDs to target nodes in later calls (bindings only live within a single call). results lists each op's outcome in order. If the call wrote a fontFamily nothing can serve yet (not cached, not registered, not system/generic), an extra "Font warnings" content item names it — cache-only check, no network, so it can't catch everything set_fonts/network resolution would.
 
-Pictures: an image node takes src (a URL or data URI); its cornerRadius clips the picture. No picture to use? generate_image makes one for an image node, or for a frame that is empty or holds only an icon. A picture read_nodes showed as "<inline image/jpeg, 52 KB>" cannot be written back (nothing is changed when you try): leave src out to keep it, use M() or C() to move or copy the node.
+Pictures: an image node takes src (a file path, a URL or a data URI); its cornerRadius clips the picture. The user has the picture on disk? Write its path, src: "public/hero.jpg" (relative to the project's root, or absolute), and never paste it as base64: the file is read once and the canvas keeps its own copy, so write src again after the file changes. PNG, JPEG, GIF, WebP, AVIF or SVG up to 10 MB; a list-row's leading.image takes a path too. A path that holds no picture stops the whole batch before anything changes. No picture to use? generate_image makes one for an image node, or for a frame that is empty or holds only an icon. A picture read_nodes showed as "<inline image/jpeg, 52 KB>" cannot be written back (nothing is changed when you try): leave src out to keep it, use M() or C() to move or copy the node.
 
 Node types: frame, text, rectangle, ellipse, image, icon, path, component, instance, toggle, checkbox, radio, select, chart, skeleton, status-bar, home-indicator, nav-bar, tab-bar, button, list-row, sheet, link, text-input, nav-item, tabs, tree-row, menu-row, property-row, divider, tooltip, popover, menu, modal, toast, drawer
 Properties: fill, gradient, stroke, strokeWidth, strokeStyle, borderTop, borderRight, borderBottom, borderLeft, cornerRadius, width, height, minWidth, minHeight, maxWidth, layout ("horizontal"|"vertical"|"grid"), gap (0 = flush, never flagged as off-scale), rowGap, gridColumns, gridColumn, gridRow, padding, alignItems, justifyContent, fontSize, fontFamily, fontWeight, color, content, textAlign, lineHeight, letterSpacing (px), textDecoration, textTransform ("uppercase" etc. — don't bake casing into content), textOverflow ("ellipsis" — designed single-line truncation for labels that must survive hostile-length content; canvas_stress reports clips behind it as info, not warnings), tabularNums (fixed-width digits so number columns align — table scaffolds and chart ticks carry it by default), fontVariationSettings (variable-font axes, e.g. '"wght" 650'), src, objectFit, opacity, shadow, shadows (plural wins — a \`shadow\` written where \`shadows\` is set is ignored, and the op result carries a warning saying so), blur, backdropBlur, backdropFilter, overflow, wrap, position ("absolute"|"relative"|"fixed"|"sticky"), x, y, bottom, right, icon, iconSize, iconColor, iconStyle, checked, disabled, state, value, pulse, d, viewBox, strokeLinecap, strokeLinejoin, strokeDasharray, animation, transition (object, or the string "$motion.<name>" referencing a motion token), kind, series, segments, innerRatio, centerValue, centerLabel, sparkKind, xDomain, yDomain, curve, gridlines, xLabels, yLabels, componentId, overrides, safeArea ({ top, bottom }, document root only — insets the renderer adds to the root's top/bottom padding; canvas_create type "mobile" writes the device's), responsive, and the mobile primitives' props: time, appearance, title, subtitle, leading, trailing, largeTitle, items, variant, fab, label, iconPosition, size, divider, detent, grabber, secondaryColor, badgeColor, and the desktop-app primitives' props: ariaLabel, external, links, count, dotColor, active, depth, collapsed, expanded, shortcut, destructive, submenu, labelWidth, placeholder, rows, error, orientation, inset, and the overlays' props: text, anchor, closeLabel, actions, tone, action, scrim
@@ -880,7 +884,7 @@ Read the framesmith://guidelines resource for common patterns (pricing tiers, tw
     const canvas = freshCanvas(canvasId);
     if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
 
-    const results = parseAndExecute(canvas.root, operations, canvas);
+    const results = parseAndExecute(canvas.root, operations, canvas, readPictureFile);
     touchCanvas(canvasId);
     // Map each bound variable to the node ID it created, so the agent can target
     // the right nodes in follow-up U/D/M ops without counting result positions.
@@ -943,7 +947,7 @@ server.tool(
   'replace_matching_properties',
   `Bulk property edit: find every node whose properties equal ALL the \`match\` entries (AND across keys) and apply the \`set\` properties to each in one call — instead of hand-writing one batch_design U() per node ("set width: "100%" on all nodes currently width: 110" is one call, not 68).
 
-A picture shown by read_nodes as "<inline …>" cannot be matched or written. Matching is by value equality: numbers/strings literally (a $token ref like "$surface" matches as its literal string), structured values (gradient, shadows, padding arrays) by shape. Narrow the blast radius with \`scope\` (limit to a subtree) and/or \`type\` (only nodes of that type). \`set\` cannot change id or type — use batch_design R() to retype a node.
+A picture shown by read_nodes as "<inline …>" cannot be matched or written; a src in `set` can be a file path, as in batch_design. Matching is by value equality: numbers/strings literally (a $token ref like "$surface" matches as its literal string), structured values (gradient, shadows, padding arrays) by shape. Narrow the blast radius with \`scope\` (limit to a subtree) and/or \`type\` (only nodes of that type). \`set\` cannot change id or type — use batch_design R() to retype a node.
 
 ALWAYS preview with dryRun: true first when the match value could be common (width: 150 can match far more nodes than intended): it returns the matched nodes ({ id, type, name }) and count without writing. The non-dry result returns the same match list plus ok — mirrors batch_design's shape.`,
   {
@@ -970,7 +974,7 @@ ALWAYS preview with dryRun: true first when the match value could be common (wid
       const opts = { scopeId: scope, type: type as SceneNode['type'] | undefined };
       const matched = dryRun
         ? collectMatchingNodes(canvas.root, match, opts)
-        : replaceMatchingProperties(canvas.root, match, set as Partial<SceneNode>, opts);
+        : replaceMatchingProperties(canvas.root, match, inlinePictures(set, readPictures(set, readPictureFile)) as Partial<SceneNode>, opts);
       if (!dryRun) touchCanvas(canvasId);
       const matches = matched.map((n) => ({ id: n.id, type: n.type, ...(n.name ? { name: n.name } : {}) }));
       // Issue #151 — a `shadow` written where `shadows` is active is a silent
