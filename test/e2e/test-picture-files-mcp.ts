@@ -98,8 +98,5 @@ check('an asset: reference from the canvas file is drawn at once', reused.ok ===
 
 await client.close();
 await shutdown();
-if (!allPass) {
-  console.log('\nSOME CHECKS FAILED');
-  process.exit(1);
-}
-console.log('\nALL CHECKS PASSED');
+console.log(allPass ? '\nALL CHECKS PASSED' : '\nSOME CHECKS FAILED');
+process.exit(allPass ? 0 : 1);
