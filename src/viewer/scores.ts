@@ -2,7 +2,8 @@
 import type { Canvas } from '../types.js';
 import { listCanvases, type CanvasSummary } from '../scene-graph.js';
 import { getCanvasTokens } from '../workspaces.js';
-import { evaluateCanvas, resolveGenre, type EvaluationResult } from '../evaluate.js';
+import { evaluateCanvas, resolveGenre, reviewBase, type EvaluationResult } from '../evaluate.js';
+import { canvasVersionHash } from '../version.js';
 import { resolveSurface } from '../surfaces.js';
 import { getDirection } from '../direction.js';
 
@@ -13,7 +14,7 @@ import { getDirection } from '../direction.js';
 
 // Cache fast-eval by a content hash of everything the evaluation actually
 // reads — the node tree, the merged tokens, the genre and preset, the
-// component registry, the project's direction and the supplied facts. NOT
+// component registry, the project's direction, its review and the facts. NOT
 // lastModified: metadata edits and hand-edits of a repo-bound file don't
 // reliably bump it (issue #150), and a stale score that survives a legitimate
 // fix makes the fix look broken. Bounded — drop the oldest when it grows past
@@ -32,6 +33,14 @@ export function designedStatesFor(canvasId: string, listing?: CanvasSummary[]): 
   return (listing ?? listCanvases()).find((r) => r.id === canvasId)?.variants?.map((v) => v.state) ?? [];
 }
 
+/** What the direction review's standing is read from: the record and the version
+ * it was given for, the base screen's on a state variant. */
+function reviewKey(canvas: Canvas): string {
+  const reviewed = reviewBase(canvas) ?? canvas;
+  const record = reviewed.metadata?.directionReview;
+  return record ? `${JSON.stringify(record)}${canvasVersionHash(reviewed)}` : '';
+}
+
 export function evalCacheKey(canvas: Canvas, states?: string[]): string {
   // Phase 30: type, genre and preset are separate axes, and each changes the
   // score (they select the rulesets that run).
@@ -43,7 +52,7 @@ export function evalCacheKey(canvas: Canvas, states?: string[]): string {
   // Phase 24 slice C — the coverage check reads the canvas's designed state
   // variants, so adding/removing a variant must invalidate the base's score.
   const stateKey = (states ?? designedStatesFor(canvas.id)).slice().sort().join(',');
-  const payload = `${JSON.stringify(canvas.root)}|${tokens}|${genre}|${JSON.stringify(canvas.components ?? {})}|${stateKey}|${JSON.stringify([getDirection(canvas.projectId), canvas.metadata?.facts])}`;
+  const payload = `${JSON.stringify(canvas.root)}|${tokens}|${genre}|${JSON.stringify(canvas.components ?? {})}|${stateKey}|${JSON.stringify([getDirection(canvas.projectId), canvas.metadata?.facts])}|${reviewKey(canvas)}`;
   let h = 0x811c9dc5;
   for (let i = 0; i < payload.length; i++) {
     h ^= payload.charCodeAt(i);

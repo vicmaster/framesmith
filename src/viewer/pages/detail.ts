@@ -5,6 +5,7 @@ import { listCanvases } from '../../scene-graph.js';
 import { resolveSurface, usableSafeArea, deviceProfile, windowProfile, WINDOW_PROFILES, DEFAULT_WINDOW, DEFAULT_DEVICE, type DeviceProfile } from '../../surfaces.js';
 import { foldIssues, resolveGenre, type EvaluationResult, type EvaluationIssue } from '../../evaluate.js';
 import { isPresetName } from '../../genre.js';
+import { verdictOf } from '../../directive.js';
 import { openFeedbackCount } from '../../feedback.js';
 import { withoutRetiredSeeds } from '../../variables.js';
 import { baseCss, COMPONENTS_CSS } from '../styles.js';
@@ -175,6 +176,8 @@ export function renderQualityPanel(ev: EvaluationResult | null, canvas: Canvas):
     return `<div class="insp-section"><div class="insp-empty">${empty ? 'An empty canvas has no score yet.' : 'The score could not be computed for this canvas.'}</div></div>`;
   }
   const below = ev.overallScore < BAR;
+  // As the agent is told, but for a stress run, which only its own session knows.
+  const { ready, notReadyBecause } = verdictOf(ev, openFeedbackCount(canvas));
   const folded = foldIssues(ev.issues);
   const ordered = [...folded].sort((a, b) => severityRank(a.severity) - severityRank(b.severity));
   const cats = [...ev.categories].sort((a, b) => a.score - b.score);
@@ -194,8 +197,9 @@ export function renderQualityPanel(ev: EvaluationResult | null, canvas: Canvas):
     <div class="insp-section score-block">
       <div class="score-line">
         <div class="score-figure"><span class="score-value">${ev.overallScore}</span><span class="score-scale">/ 100</span></div>
-        <span class="verdict-chip${below ? ' verdict-chip--below' : ''}">${below ? 'Below the bar' : 'At the bar'}</span>
+        <span class="verdict-chip${below || !ready ? ' verdict-chip--below' : ''}">${!ready ? 'Not ready' : below ? 'Below the bar' : 'At the bar'}</span>
       </div>
+      ${notReadyBecause ? `<div class="score-reason score-reason--verdict">${esc(notReadyBecause.replace(/^./, (c) => c.toUpperCase()))}.</div>` : ''}
       <div class="score-reason">${esc(reason)}</div>
       ${built.length ? `<div class="score-built">Built from ${esc(built.join(' · '))}</div>` : ''}
       ${crit ? `<div class="score-critique">Vision critique ${crit.overall}/100${crit.needsRevision ? ' · needs revision' : ''}</div>` : ''}
@@ -418,6 +422,7 @@ ${FAVICON_HTML}
   .verdict-chip { font-size: var(--font-caption); font-weight: 600; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--neutral-tint); color: var(--text-secondary); white-space: nowrap; }
   .verdict-chip--below { background: var(--warning-tint); color: var(--warning); }
   .score-reason { font-size: var(--font-label); color: var(--text-secondary); }
+  .score-reason--verdict { color: var(--text-primary); font-weight: 500; }
   .score-built, .score-critique { font-size: var(--font-caption); color: var(--text-secondary); }
   .categories { gap: 0; }
   .category { display: flex; align-items: center; gap: var(--space-sm); height: 32px; }

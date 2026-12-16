@@ -6,7 +6,8 @@
 import { getCanvas, listCanvases, type CanvasSummary } from '../../scene-graph.js';
 import { getProject } from '../../workspaces.js';
 import { resolveSurface, type SurfaceType } from '../../surfaces.js';
-import { resolveGenre } from '../../evaluate.js';
+import { verdictOf } from '../../directive.js';
+import { resolveGenre, type EvaluationResult } from '../../evaluate.js';
 import { DEFAULT_PROJECT_ID } from '../../types.js';
 import { baseCss, COMPONENTS_CSS, MOBILE_TOGGLE_CSS, SIDEBAR_CSS } from '../styles.js';
 import { FAVICON_HTML, MOBILE_TOGGLE_HTML, icon, renderSidebar, renderTabs } from '../components.js';
@@ -27,10 +28,22 @@ export function editedLabel(iso: string, now = new Date()): string {
   return `Edited ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }), timeZone: 'UTC' })}`;
 }
 
-/** The score chip on a card's thumbnail: quiet at the bar, amber below it. */
-function scoreChip(score: number): string {
+const REVIEW_LABELS = { missing: 'review to do', stale: 'review again', failed: 'review failed' } as const;
+
+/** The score chip on a card's thumbnail: quiet at the bar, amber below it. A
+ * screen whose direction review is open says so beside the score. A project with
+ * no direction has no review to be open: marking every card would say nothing. */
+function scoreChip(ev: EvaluationResult): string {
+  const score = ev.overallScore;
   const below = score < BAR;
-  return `<span class="score-chip${below ? ' score-chip--below' : ''}" title="Quality score ${score} of 100${below ? ', below the bar' : ''}">${score}</span>`;
+  const review = openReview(ev);
+  const title = `Quality score ${score} of 100${below ? ', below the bar' : ''}${review ? `. Not ready: ${verdictOf(ev).notReadyBecause}` : ''}`;
+  return `<span class="score-chip${below || review ? ' score-chip--below' : ''}" title="${esc(title)}">${score}${review ? ` · ${review}` : ''}</span>`;
+}
+
+function openReview(ev: EvaluationResult): string | undefined {
+  const status = ev.directionReview?.gates && ev.directionReview.status;
+  return status && status !== 'passed' ? REVIEW_LABELS[status] : undefined;
 }
 
 /** What the gallery's live poll compares (FR-B4): for each base canvas, its
@@ -62,6 +75,7 @@ export async function renderProjectPage(projectId: string, _port: number): Promi
   const shown = baseRows(rows, projectId);
   const typeCounts: Record<SurfaceType, number> = { web: 0, mobile: 0, 'desktop-app': 0 };
   let below = 0;
+  let unreviewed = 0;
 
   const cards = await Promise.all(shown.map(async (c) => {
     const canvas = getCanvas(c.id)!;
@@ -71,10 +85,11 @@ export async function renderProjectPage(projectId: string, _port: number): Promi
     const states = c.variants?.map((v) => v.state) ?? [];
     const ev = await evalFor(canvas, states);
     if (ev && ev.overallScore < BAR) below++;
+    if (ev && openReview(ev)) unreviewed++;
     const meta = [TYPE_LABELS[type], `${w} × ${h}`, editedLabel(c.lastModified), ...(states.length ? [`${states.length} state${states.length === 1 ? '' : 's'}`] : [])].filter(Boolean).join(' · ');
     return `
       <article class="card" data-canvas-id="${esc(c.id)}" data-name="${esc(c.name.toLowerCase())}" data-type="${type}">
-        ${renderThumb(canvas, ev ? scoreChip(ev.overallScore) : '')}
+        ${renderThumb(canvas, ev ? scoreChip(ev) : '')}
         <div class="card-copy">
           <a class="card-name" href="/canvas/${esc(c.id)}" title="${esc(c.name)}">${esc(c.name)}</a>
           <div class="card-meta" title="${esc(meta)}">${esc(meta)}</div>
@@ -83,7 +98,7 @@ export async function renderProjectPage(projectId: string, _port: number): Promi
   }));
 
   const n = shown.length;
-  const summary = `${n} canvas${n === 1 ? '' : 'es'}${n === 0 ? '' : below === 0 ? ' · all at the bar' : ` · ${below} below the bar`}`;
+  const summary = `${n} canvas${n === 1 ? '' : 'es'}${n === 0 ? '' : below === 0 ? ' · all at the bar' : ` · ${below} below the bar`}${unreviewed ? ` · ${unreviewed} review${unreviewed === 1 ? '' : 's'} open` : ''}`;
   const tabs = renderTabs([
     { id: 'all', label: 'All', count: n, selected: true },
     ...(Object.keys(typeCounts) as SurfaceType[]).filter((t) => typeCounts[t] > 0).map((t) => ({ id: t, label: TYPE_LABELS[t], count: typeCounts[t] })),

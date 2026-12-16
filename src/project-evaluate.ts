@@ -12,6 +12,8 @@
 import type { Canvas } from './types.js';
 import type { SceneNode } from './types.js';
 import { evaluateCanvas, rgbToHsl, parseColor } from './evaluate.js';
+import { countBlocking, verdictOf, type StressState } from './directive.js';
+import { openFeedbackCount } from './feedback.js';
 import { getCanvasTokens } from './workspaces.js';
 import { shapeHash } from './shape-hash.js';
 
@@ -30,6 +32,9 @@ export interface ProjectCanvasRow {
   canvasId: string;
   name: string;
   score: number;
+  /** Whether this screen can be shown, and if not, why: the score alone can't say. */
+  ready: boolean;
+  notReadyBecause?: string;
   /** Directive-blocking issue count (same rule as canvas_evaluate). */
   blocking: number;
   states: string[];
@@ -84,17 +89,19 @@ function subtreeSize(node: SceneNode): number {
 export async function evaluateProject(
   canvases: Canvas[],
   statesByCanvas: Map<string, string[]>,
+  stressOf: (canvas: Canvas) => StressState | undefined = () => undefined,
 ): Promise<ProjectEvaluation> {
   const findings: ProjectFinding[] = [];
   const rows: ProjectCanvasRow[] = [];
 
   for (const c of canvases) {
     const r = await evaluateCanvas(c, { mode: 'fast', designedStates: statesByCanvas.get(c.id) ?? [] });
-    const blocking = r.issues.filter((i) => i.category === 'cliche' || i.severity === 'error' || i.severity === 'warning').length;
+    const blocking = countBlocking(r);
     rows.push({
       canvasId: c.id,
       name: c.name,
       score: r.overallScore,
+      ...verdictOf(r, openFeedbackCount(c), stressOf(c)),
       blocking,
       states: statesByCanvas.get(c.id) ?? [],
       missingStates: r.coverage?.missing ?? [],

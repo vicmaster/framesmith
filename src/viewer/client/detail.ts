@@ -57,7 +57,9 @@ export function detailScript(canvas: Canvas, w: number, h: number, surfaceType: 
         // The panels catch up on their own keys, which move only after a fetch
         // succeeds, so a failed or slow one is retried on the next poll. An
         // edit also re-reads the comments: their "node gone" flags can change.
-        if (meta.contentKey && meta.contentKey !== inspectorKey) refreshInspector(meta.contentKey);
+        // The verdict on the Quality tab counts open comments too.
+        const qualityKey = (meta.contentKey || '') + (meta.feedbackKey || '');
+        if (meta.contentKey && qualityKey !== inspectorKey) refreshInspector(qualityKey);
         if ((meta.feedbackKey && meta.feedbackKey !== feedbackKey) || (meta.contentKey && meta.contentKey !== feedbackContentKey)) loadFeedback(meta.feedbackKey, meta.contentKey);
       } catch {
         setLive(false);
@@ -541,7 +543,7 @@ export function detailScript(canvas: Canvas, w: number, h: number, surfaceType: 
 
     // FR-D4 — swap the Quality and Design system panels (and the node index)
     // when the canvas changes, keeping the scroll position.
-    let inspectorKey = contentKey;
+    let inspectorKey = contentKey + feedbackKey;
     let inspectorSeq = 0;
     async function refreshInspector(key) {
       const seq = ++inspectorSeq;

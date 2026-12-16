@@ -829,7 +829,7 @@ Returns `{ canvasId, type, device, source, previous, purpose?, previousPurpose?,
 
 Auto-score a design against quality heuristics. Returns an overall score (0–100), per-category scores, per-node actionable issues, and a **`directive`** — a present/keep-working verdict. Designed for generator-evaluator loops: build with `batch_design`, score with `canvas_evaluate`, fix the issues targeting the returned `nodeId`s, repeat until the directive says `READY`.
 
-The **`directive`** is the operating contract that keeps unfinished work off the user's screen. Readiness turns on **blocking findings, not the score**: it reads `READY TO PRESENT` when there are zero errors, zero warnings, **and** zero cliché tells (no `FRAGILE` stress verdict, and a passed direction review unless the user declared the project conventional, see below); otherwise `NOT READY` with what to resolve. (Cliché tells block even at info severity — they're the slop signal; pure advisories like "consider extracting components" are optional.) The score is always reported alongside the directive and remains the quality bar to aim for (**> 95**) — but it no longer withholds readiness on its own: once nothing blocking is left, a design at or below the bar still reads `READY`, and the directive says so explicitly, naming the advisory findings as the remaining lever. Resolve everything blocking and re-evaluate until it says `READY` before showing the design to the user.
+The result starts with the verdict: **`ready`**, and when it is false **`notReadyBecause`**, a few words such as "its direction review failed on the signature". The score follows. It says how the mechanical checks went, so a design can score 100 and still not be ready: say both, or neither. The **`directive`** is the operating contract that keeps unfinished work off the user's screen. Readiness turns on **blocking findings, not the score**: it reads `READY TO PRESENT` when there are zero errors, zero warnings, **and** zero cliché tells (no `FRAGILE` stress verdict, and a passed direction review unless the user declared the project conventional, see below); otherwise `NOT READY` with what to resolve. (Cliché tells block even at info severity — they're the slop signal; pure advisories like "consider extracting components" are optional.) The score is always reported alongside the directive and remains the quality bar to aim for (**> 95**) — but it no longer withholds readiness on its own: once nothing blocking is left, a design at or below the bar still reads `READY`, and the directive says so explicitly, naming the advisory findings as the remaining lever. Resolve everything blocking and re-evaluate until it says `READY` before showing the design to the user.
 
 Open point-and-tell comments block too: when the canvas has any, the result carries `openFeedback: n` and the directive stays blocking even at a READY score — the human's note outranks the heuristics. Read them with `get_feedback`, address each, close them with `resolve_feedback`.
 
@@ -903,6 +903,9 @@ The weights are relative, not points out of 100. Each category scores 0–100, a
 
 ```json
 {
+  "ready": false,
+  "notReadyBecause": "1 issue to resolve",
+  "directive": "NOT READY — 87/100 with 1 issue(s) to resolve. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells. Do NOT show this design to the user yet.",
   "overallScore": 87,
   "categories": [{ "name": "spacing", "score": 90, "issueCount": 1, "weight": 20 }],
   "issues": [
@@ -914,13 +917,12 @@ The weights are relative, not points out of 100. Each category scores 0–100, a
       "suggestion": "Increase contrast by darkening/lightening the text or background."
     }
   ],
-  "summary": "Overall quality: Good (87/100). Strongest: spacing (90/100). Weakest: color (75/100)...",
+  "summary": "Mechanical checks: 87/100. Strongest: spacing (90/100). Weakest: color (75/100)...",
   "stats": { "totalNodes": 14, "textNodes": 5, "frameNodes": 8, "maxDepth": 4, "tokenUsagePercent": 61, "componentReusePercent": 0 },
   "mode": "fast",
   "surface": { "type": "web", "device": null, "source": "default", "rulesOn": ["desktop-app-artboard", "mobile-artboard"], "rulesOff": [], "conflicts": [] },
   "genre": { "active": null, "source": null, "relaxed": [], "notRelaxed": [{ "tell": "accent-hue", "relaxedBy": ["material"] }] },
-  "coverage": { "dataBearing": true, "states": [], "missing": ["empty", "loading"] },
-  "directive": "NOT READY — 87/100 with 1 issue(s) to resolve. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells. Do NOT show this design to the user yet."
+  "coverage": { "dataBearing": true, "states": [], "missing": ["empty", "loading"] }
 }
 ```
 
@@ -1053,7 +1055,7 @@ The set-level review no single canvas can give: per-screen score summaries plus 
 | `mode` | string? | `"fast"` (default — heuristic roll-up, no Chrome, no model) or `"llm"` — adds the **flow critique** |
 | `provider` | string? | llm mode only: who judges this one call (default: [your setup](AI-PROVIDERS.md#choosing-who-does-the-critique)) |
 
-Returns `{ canvases: [{ canvasId, name, score, blocking, states, missingStates, tokenUsagePercent }], findings, counts, verdict }`. **Advisory, not a gate**: only the per-canvas directives block presenting — this reviews coherence and points at fixes. Every finding names its evidence (which canvases, which values). Variants are excluded from the rows and feed their base's states column. `tokenUsagePercent` is `null` for a screen with no value a token could hold, and `token-adoption` skips it. The default mode is Chrome-free and needs no API key.
+Returns `{ canvases: [{ canvasId, name, score, ready, notReadyBecause?, blocking, states, missingStates, tokenUsagePercent }], findings, counts, verdict }`. **Advisory, not a gate**: only the per-canvas directives block presenting — this reviews coherence and points at fixes. Every finding names its evidence (which canvases, which values). Variants are excluded from the rows and feed their base's states column. `tokenUsagePercent` is `null` for a screen with no value a token could hold, and `token-adoption` skips it. The default mode is Chrome-free and needs no API key.
 
 **`mode: "llm"` — the flow critique.** Up to 8 screens are rendered and judged *together* (one multi-image call) against a fixed flow rubric — `navigation-consistency`, `terminology-consistency`, `state-visibility`, `hierarchy-consistency` — each 1–5 with a rationale, plus per-screen notes naming the canvas (notes naming unknown screens are dropped in parsing; anchoring stays honest). Screens past the cap are listed in `flowSkipped` — pass `canvasIds` to pick the flow yourself; nothing is silently dropped. Each screen is one picture of its artboard; screens whose page goes on below it are listed in `flowFirstScreenOnly`, so judge those whole with `canvas_evaluate`. Needs Chrome and a [provider](AI-PROVIDERS.md#choosing-who-does-the-critique); **without one the full heuristic roll-up still returns, with a `flowNote` instead of an error** — same contract as `canvas_evaluate`'s llm mode.
 

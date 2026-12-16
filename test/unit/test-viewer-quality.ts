@@ -26,7 +26,9 @@ const dash = getCanvas(store.ids.dashboard)!;
 const ev = await evaluateCanvas(dash, { mode: 'fast', designedStates: [] });
 const html = renderQualityPanel(ev, dash);
 check('the score and scale', /<span class="score-value">95<\/span><span class="score-scale">\/ 100<\/span>/.test(html));
-check('below the bar the chip says so, in the warning style', html.includes('<span class="verdict-chip verdict-chip--below">Below the bar</span>'));
+check('with issues to resolve the chip says it is not ready, and how many', html.includes('<span class="verdict-chip verdict-chip--below">Not ready</span>') && /\d+ issues? to resolve/.test(text(html)));
+const settled = { ...ev, issues: ev.issues.filter((i) => i.category !== 'cliche' && i.severity === 'info') };
+check('with none left, below the bar the chip says so, in the warning style', renderQualityPanel(settled, dash).includes('<span class="verdict-chip verdict-chip--below">Below the bar</span>'));
 const weakest = [...ev.categories].sort((a, b) => a.score - b.score)[0];
 check('the reason names the weakest category', text(html).includes(`${weakest.name === 'cliche' ? 'Cliché' : weakest.name[0].toUpperCase() + weakest.name.slice(1)} holds it back:`), weakest.name);
 check('provenance reads "Built from …"', /<div class="score-built">Built from [^<]+<\/div>/.test(html));
@@ -51,7 +53,7 @@ check('the suggestion is a tooltip, not text', !folded.some((i) => i.suggestion 
 
 // At the bar, and clean.
 const at96 = getCanvas(store.ids.at96)!;
-check('at 96 the chip says At the bar', renderQualityPanel(await evaluateCanvas(at96, { mode: 'fast' }), at96).includes('<span class="verdict-chip">At the bar</span>'));
+check('at 96 the chip says At the bar', renderQualityPanel({ ...await evaluateCanvas(at96, { mode: 'fast' }), issues: [] }, at96).includes('<span class="verdict-chip">At the bar</span>'));
 const clean = getCanvas(store.ids['marquee-hero'])!;
 const cleanEv = await evaluateCanvas(clean, { mode: 'fast' });
 const cleanHtml = renderQualityPanel(cleanEv, clean);
