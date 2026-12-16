@@ -115,7 +115,7 @@ const find = (root: SceneNode, pred: (n: SceneNode) => boolean): SceneNode | nul
     tag: 'div',
     styles: { display: 'flex', flexDirection: 'row', visibility: 'visible' },
     children: [
-      el({ tag: 'img', attrs: { src: 'https://example.com/a.png' }, rect: { x: 0, y: 0, w: 32, h: 32 } }),
+      el({ tag: 'img', attrs: { src: 'https://example.com/a.png', alt: '' }, rect: { x: 0, y: 0, w: 32, h: 32 } }),
       el({ tag: 'img', attrs: { src: '/relative.png', alt: 'avatar' }, rect: { x: 0, y: 0, w: 32, h: 32 } }),
       el({ tag: 'svg', svgPaths: checkD, svgViewBox: '0 0 24 24', rect: { x: 0, y: 0, w: 16, h: 16 }, styles: { display: 'inline', color: 'rgb(34, 197, 94)', visibility: 'visible' } }),
       el({ tag: 'svg', svgPaths: ['M 1 2 L 3 4 Z'], svgViewBox: '0 0 24 24', rect: { x: 0, y: 0, w: 16, h: 16 }, styles: { display: 'inline', visibility: 'visible' } }),
@@ -124,6 +124,7 @@ const find = (root: SceneNode, pred: (n: SceneNode) => boolean): SceneNode | nul
   const { root, report } = domToSceneGraph(raw);
   const kids = root.children!;
   expect('absolute img → image node', kids[0].type === 'image' && kids[0].src === 'https://example.com/a.png');
+  expect('an empty alt survives: the page says it is decoration', kids[0].alt === '');
   expect('relative img → placeholder + warning', kids[1].type === 'frame' && kids[1].fill === '#E5E7EB' && report.warnings.some((w) => w.includes('relative.png')));
   expect('recognized svg → icon node', kids[2].type === 'icon' && kids[2].icon === 'check' && kids[2].iconSize === 16 && kids[2].iconColor === 'rgb(34, 197, 94)');
   expect('unrecognized svg → path + report', kids[3].type === 'path' && kids[3].d === 'M 1 2 L 3 4 Z' && report.unmatchedIcons.length === 1);

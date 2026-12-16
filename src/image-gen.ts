@@ -53,6 +53,8 @@ export function othersPicture(canvas: Canvas, { image }: Slot): string | undefin
 export function placePicture(root: SceneNode, slot: Slot, src: string, name?: string): SceneNode {
   if (slot.image) {
     slot.image.src = src;
+    // It described the old picture. "" stays: the place is decoration.
+    if (slot.image.alt) delete slot.image.alt;
     return slot.image;
   }
 

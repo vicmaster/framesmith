@@ -71,6 +71,7 @@ try {
     expect('text imported', title !== null && title!.fontSize === 18 && title!.fontWeight === 700);
     const img = find(root, (n) => n.type === 'image');
     expect('relative img resolves against the page URL', img !== null && img!.src === `${BASE}/pixel.png`, String(img?.src));
+    expect('its alternative text comes along', img!.alt === 'pixel', String(img!.alt));
     // Same-style sibling spans merge into one text run — match on content.
     expect('no-auth page shows no credentials', find(root, (n) => typeof n.content === 'string' && n.content.includes('no-auth') && n.content.includes('no-cookie')) !== null);
     expect('report populated', report.counts.nodes > 3, JSON.stringify(report.counts));
