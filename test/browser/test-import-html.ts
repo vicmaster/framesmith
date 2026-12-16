@@ -129,6 +129,17 @@ const { root, report, contentHeight } = await importHtml(SNIPPET, { width: 800 }
   expect('Chrome flex-center parent survives (not collapsed)', centerParent !== null && (centerParent!.children ?? []).some((c) => c.maxWidth === 448), JSON.stringify(sr.layout));
 }
 
+// ── a line break is a line break, not two words run together ────────────────
+{
+  const texts = async (html: string) => {
+    const out: (string | undefined)[] = [];
+    (function walk(n: SceneNode) { if (n.type === 'text') out.push(n.content); n.children?.forEach(walk); })((await importHtml(html)).root);
+    return JSON.stringify(out);
+  };
+  expect('<br> becomes a line break', await texts('<h1>There is<br>no page here</h1>') === '["There is\\nno page here"]', await texts('<h1>There is<br>no page here</h1>'));
+  expect('spaces around it go', await texts('<p>One \n <br/> two   three<br></p>') === '["One\\ntwo three"]', await texts('<p>One \n <br/> two   three<br></p>'));
+}
+
 // ── 4. round-trip: the imported tree renders ─────────────────────────────────
 {
   const html = renderToHtml({ id: 'doc', type: 'document', fill: '#FFFFFF', width: 800, height: Math.max(contentHeight, 200), children: [root] }, 800, Math.max(contentHeight, 200));

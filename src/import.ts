@@ -77,9 +77,10 @@ export const DOM_WALKER_SOURCE = `(function (rootSelector, whitelist) {
     var out = '';
     for (var i = 0; i < el.childNodes.length; i++) {
       var n = el.childNodes[i];
-      if (n.nodeType === 3) out += n.textContent;
+      if (n.nodeType === 3) out += n.textContent.replace(/\\s+/g, ' ');
+      else if (n.tagName === 'BR') out += '\\n';
     }
-    out = out.replace(/\\s+/g, ' ').trim();
+    out = out.replace(/ +/g, ' ').replace(/ ?\\n ?/g, '\\n').trim();
     return out || undefined;
   }
 
