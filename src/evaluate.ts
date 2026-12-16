@@ -2638,6 +2638,7 @@ function checkUsability(entries: NodeEntry[], rootWidth: number, touch?: { floor
     for (const ch of n.children ?? []) c += countControls(ch);
     return c;
   };
+  let undescribed = false;
   const hasText = (n: SceneNode): boolean =>
     (n.type === 'text' && typeof n.content === 'string' && n.content.trim().length > 0)
     || (n.children ?? []).some(hasText);
@@ -2713,6 +2714,20 @@ function checkUsability(entries: NodeEntry[], rootWidth: number, touch?: { floor
           });
         }
       }
+    }
+
+    // A picture nobody described. Nothing is drawn without a src.
+    if (node.type === 'image' && node.src && (typeof node.alt !== 'string' || (node.alt !== '' && !node.alt.trim()))) {
+      if (!undescribed) score -= 10; // once: a page of photos is one omission
+      undescribed = true;
+      issues.push({
+        category: 'usability',
+        severity: 'warning',
+        nodeId: node.id,
+        nodeName: node.name,
+        message: 'Picture has no alternative text, so a screen reader can only say that it is there.',
+        suggestion: 'Say what it shows, as you would to someone on the phone (alt: "A mug on a linen cloth"), or set alt: "" when it is decoration or repeats the text beside it.',
+      });
     }
 
     // Vague action copy — exact matches only, so body prose never flags.

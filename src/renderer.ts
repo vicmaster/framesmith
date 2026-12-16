@@ -638,7 +638,8 @@ function renderNode(node: SceneNode, rc: RenderCtx): string {
 
   if (node.type === 'image') {
     const imgStyles = buildImageStyles(node);
-    return `<div${dataAttr}${styleAttr}><img src="${escapeHtml(node.src ?? '')}" style="${escapeStyleValue(imgStyles)}" /></div>`;
+    const alt = typeof node.alt === 'string' ? ` alt="${escapeAttr(node.alt)}"` : '';
+    return `<div${dataAttr}${styleAttr}><img src="${escapeHtml(node.src ?? '')}"${alt} style="${escapeStyleValue(imgStyles)}" /></div>`;
   }
 
   if (node.type === 'icon') {
@@ -1364,7 +1365,7 @@ function listRowLeading(node: SceneNode): string {
   const slot = ['flex-shrink: 0', 'width: 32px', 'height: 32px'];
   if (text(l.icon)) return `<div style="${css([...slot, 'display: flex', 'align-items: center', 'justify-content: center'])}">${iconHtml(l.icon, 22, node.iconColor)}</div>`;
   const circle = [...slot, 'border-radius: 50%'];
-  if (text(l.image)) return `<img src="${escapeHtml(text(l.image))}" style="${css([...circle, 'object-fit: cover', 'display: block'])}" />`;
+  if (text(l.image)) return `<img src="${escapeHtml(text(l.image))}" alt="" style="${css([...circle, 'object-fit: cover', 'display: block'])}" />`;
   if (text(l.initials)) {
     return `<div style="${css([...circle, 'display: flex', 'align-items: center', 'justify-content: center', `background-color: ${node.stroke ?? FALLBACK.border}`, 'font-size: 13px', 'font-weight: 600'])}">${escapeHtml(text(l.initials).slice(0, 3))}</div>`;
   }

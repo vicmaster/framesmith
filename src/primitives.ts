@@ -28,7 +28,7 @@ export const TAPPABLE_PRIMITIVES = new Set(['button', 'list-row', 'tab-bar', 'na
  * and the unknown-token rule skip them. */
 export const COPY_PROPS = new Set([
   'name', 'content', 'text', 'title', 'subtitle', 'label', 'time', 'placeholder', 'value', 'shortcut',
-  'error', 'ariaLabel', 'count', 'closeLabel', 'centerValue', 'centerLabel',
+  'error', 'alt', 'ariaLabel', 'count', 'closeLabel', 'centerValue', 'centerLabel',
   // Enums.
   'variant', 'size', 'controlSize', 'detent', 'appearance', 'iconPosition', 'orientation', 'state',
 ]);
