@@ -180,6 +180,21 @@ export function tokenKind(name: string, v: DesignVariables): TokenKind | undefin
 
 const NESTED_TOKEN_PROPS = ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const;
 
+/** What a text keeps of its type role when a size gives it a plain number: the
+ * face, weight and line height, and the tracking in proportion. A phone keeps
+ * the role the tablet switched to, as it keeps the tablet's other changes. */
+function keptRole(node: SceneNode, changes: Partial<SceneNode>, { typography }: DesignVariables): Partial<SceneNode> {
+  const roleOf = (size: unknown) => (typeof size === 'string' && size.startsWith('$') ? typography?.[size.slice(1)] : undefined);
+  const role = roleOf(node.at?.tablet?.fontSize) ?? roleOf(node.fontSize);
+  if (!role || typeof changes.fontSize !== 'number') return {};
+
+  const { fontSize, letterSpacing, ...rest } = role;
+  const scales = typeof letterSpacing === 'number' && typeof fontSize === 'number' && fontSize > 0;
+  const tracking = scales ? Math.round((letterSpacing * changes.fontSize / fontSize) * 100) / 100 : letterSpacing;
+  return Object.fromEntries(Object.entries({ ...rest, letterSpacing: tracking })
+    .filter(([key, value]) => value !== undefined && node[key as keyof SceneNode] === undefined));
+}
+
 /** Each size as the whole node it makes, resolved: the button of another
  * variant takes that variant's defaults and keeps none of the old one's, and a
  * type role fills only what the node leaves open. */
@@ -188,7 +203,7 @@ function resolveSizes(node: SceneNode, variables: DesignVariables): SceneNode['a
   return Object.fromEntries(SIZES.flatMap(({ name }) => {
     const changes = changesAt(node, name);
     if (!changes) return [];
-    const whole = Object.entries({ ...own, ...changes }).filter(([, value]) => value !== null);
+    const whole = Object.entries({ ...own, ...keptRole(node, changes, variables), ...changes }).filter(([, value]) => value !== null);
     return [[name, { ...deepResolve(structuredClone(Object.fromEntries(whole)) as unknown as SceneNode, variables), settled: true }]];
   }));
 }
