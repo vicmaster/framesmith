@@ -470,6 +470,16 @@ Read and write design tokens (colors, spacing, radius, typography — plus `elev
 }
 ```
 
+**What a write changes.** `set_variables`, `workspace_set_design_system` and `project_set_design_system` take the same tokens and write them the same way:
+
+- Anything left out stays. That includes the other fields of a type role: `{ "typography": { "display": { "fontSize": 72 } } }` keeps its font, weight, line height and `letterSpacing` (px).
+- `null` removes: a field of a role (`{ "typography": { "display": { "letterSpacing": null } } }`), a token (`{ "colors": { "brand": null } }`), a whole category (`{ "motion": null }`) or the dark theme (`{ "dark": null }`).
+- A layer overrides a type role whole, so a role the layer only inherits starts as a copy of the inherited one, with your fields applied. Later changes to that role in the layer above no longer reach it.
+- A role no layer defines needs a `fontSize`; without one the write is refused and nothing changes.
+- A removal affects its own layer only. If a layer above defines the same thing, it shows through again, and the reply adds a `Still inherited: …` line naming it.
+
+The generators and presets (`generate_design_system`, `generate_scale`, `*_apply_preset`) replace the roles they write whole.
+
 Reference an elevation token from a node as `shadow: "$elevation.raised"` (resolves to the layered `shadows` array; an explicit `shadows` on the node wins).
 
 Then use in nodes: `{ fill: "$primary", padding: "$md", cornerRadius: "$sm", transition: "$motion.fast" }`
@@ -480,7 +490,7 @@ A name defined in both `spacing` and `radius` (the presets define `sm`, `md` and
 
 ### `workspace_set_design_system` / `workspace_get_design_system` / `workspace_apply_preset`
 
-Set tokens at the workspace level — every project + canvas under the workspace inherits them. Resolution order at render is `canvas.variables` (override) → `project.designSystem` → `workspace.designSystem` → built-in defaults, with the rightmost layer winning. Per-category merge: setting only `colors` doesn't reset `spacing`.
+Set tokens at the workspace level — every project + canvas under the workspace inherits them. Resolution order at render is `canvas.variables` (override) → `project.designSystem` → `workspace.designSystem` → built-in defaults, where the first layer that defines a token wins. It takes every token `set_variables` does and writes it the same way (see "What a write changes" above): setting only `colors` doesn't reset `spacing`, and `null` removes.
 
 ```json
 workspace_set_design_system({

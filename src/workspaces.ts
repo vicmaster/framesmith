@@ -13,7 +13,7 @@ import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID, type Canvas, type DesignVariables, type Project, type Workspace } from './types.js';
-import { mergeDesignTokens, withoutRetiredSeeds } from './variables.js';
+import { mergeDesignTokens, patchTokens, withoutRetiredSeeds, type TokenPatch } from './variables.js';
 import { isRepoBound, repoDir, writeWorkspaceFile, readWorkspaceFile, recordWorkspaceFileState, workspaceFileModified, registerProjectDir, getProjectDir, uniqueProjectDir, type RepoWorkspaceFile } from './repo-store.js';
 
 const workspaces = new Map<string, Workspace>();
@@ -341,6 +341,35 @@ export function setProjectDesignSystem(id: string, vars: Partial<DesignVariables
 export function getProjectDesignSystem(id: string): DesignVariables | undefined {
   ensureWorkspaceFresh();
   return projects.get(id)?.designSystem;
+}
+
+/** Writes a partial design system to the workspace layer: a type role keeps the
+ * fields the patch leaves out, null removes. The setters above replace whole
+ * roles instead, for generators and presets. Throws, changing nothing, on a
+ * new role without a size. */
+export function patchWorkspaceDesignSystem(id: string, patch: TokenPatch): DesignVariables | undefined {
+  ensureWorkspaceFresh('write');
+  const ws = workspaces.get(id);
+  if (!ws) return undefined;
+  ws.designSystem = patchTokens(ws.designSystem ?? {}, patch);
+  persistWorkspaces();
+  return ws.designSystem;
+}
+
+/** The same at the project layer. */
+export function patchProjectDesignSystem(id: string, patch: TokenPatch): DesignVariables | undefined {
+  ensureWorkspaceFresh('write');
+  const p = projects.get(id);
+  if (!p) return undefined;
+  p.designSystem = patchTokens(p.designSystem ?? {}, patch, workspaces.get(p.workspaceId)?.designSystem);
+  persistProjects();
+  return p.designSystem;
+}
+
+/** The same on a canvas; the caller saves it. */
+export function patchCanvasTokens(canvas: Canvas, patch: TokenPatch): DesignVariables {
+  canvas.variables = patchTokens(canvas.variables, patch, getInheritedTokens(canvas));
+  return canvas.variables;
 }
 
 function mergeDesignSystem(base: DesignVariables | undefined, patch: Partial<DesignVariables>): DesignVariables {
