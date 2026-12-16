@@ -64,7 +64,7 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
   // direction, for this version. A conventional project has nothing to review.
   const review = result.directionReview?.gates ? result.directionReview : undefined;
   const reviewOpen = review !== undefined && review.status !== 'passed';
-  const ready = blocking === 0 && !fragile && !reviewOpen;
+  const ready = blocking === 0 && !fragile && !reviewOpen && openFeedback === 0;
   const how = 'take a screenshot at the canvas width and answer the four questions in directionReview.checklist from it — where your client can start a subagent, hand it ONLY that screenshot and the checklist, so the answers are not your own build talking — citing for each passing first-screen, signature and world answer the node ids that show it (framesmith checks them against the rendered page: first-screen evidence in the first viewport, signature evidence rendered, world evidence in at least half of the regions: a page\'s sections, or an app screen\'s sidebar and panels), then record them with design_direction({ canvasId, review: [{ id, pass, note, evidence }] }) and re-run canvas_evaluate';
   const inherited = review?.inheritedFrom
     ? ` This state variant inherits the review of its base screen "${review.inheritedFrom.name}" (${review.inheritedFrom.canvasId}): review and record it on that canvas, not this one.`
@@ -102,9 +102,44 @@ export function buildEvaluateDirective(result: EvaluationResult, openFeedback = 
     base = `NOT READY — ${result.overallScore}/100 with ${blocking} issue(s) to resolve${optional ? ` (+${optional} optional)` : ''}. Fix them now: canvas_autofix for the mechanical subset, batch_design for the rest (cliché tells included), then re-run canvas_evaluate. Repeat until there are zero warnings and zero cliché tells.${stressNote}${gateNote} Do NOT show this design to the user yet.`;
   } else if (fragile) {
     base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but stress is not cleared.${stressNote}${gateNote} Then re-run canvas_evaluate. Do NOT show this design to the user yet.`;
+  } else if (!reviewOpen) {
+    base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but comments are waiting.${optTail}`;
   } else {
     base = `NOT READY — ${result.overallScore}/100 with no evaluate issues left, but this canvas has not passed its direction review for this version.${gateNote} Do NOT show this design to the user yet.`;
   }
 
   return { directive: appendFeedbackDirective(base, openFeedback), ready, blocking, optional };
+}
+
+/** Whether a design can be shown, and in a few words why not. The score says how
+ * the mechanical checks went; a 100 can still have failed its direction review,
+ * so wherever the score is shown, this goes with it. */
+export interface Verdict { ready: boolean; notReadyBecause?: string }
+
+export function verdictOf(result: EvaluationResult, openFeedback = 0, stress?: StressState): Verdict {
+  const { ready, blocking } = buildEvaluateDirective(result, openFeedback, stress);
+  if (ready) return { ready };
+
+  const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  const noDirection = result.issues.find((i) => i.tell === 'no-direction');
+  const others = blocking - (noDirection ? 1 : 0);
+  const reasons = [
+    others > 0 && `${count(others, 'issue')} to resolve`,
+    noDirection && (/cannot be read/.test(noDirection.message) ? "its project's direction cannot be read" : 'its project has no design direction'),
+    stress && stress.warnings > 0 && `${count(stress.warnings, 'layout break')} in the stress test`,
+    reviewReason(result.directionReview),
+    openFeedback > 0 && `${count(openFeedback, 'open comment')}`,
+  ].filter((reason): reason is string => typeof reason === 'string');
+  return { ready, notReadyBecause: reasons.join(', ') };
+}
+
+const QUESTION: Record<string, string> = { 'first-screen': 'the first screen', signature: 'the signature', world: 'the world', refused: 'the refused look' };
+
+function reviewReason(review: EvaluationResult['directionReview']): string | undefined {
+  if (!review?.gates || review.status === 'passed') return undefined;
+  const whose = review.inheritedFrom ? "its base screen's direction review" : 'its direction review';
+  if (review.status === 'missing') return `${whose} is still to do`;
+  if (review.status === 'stale') return `${whose} is from an earlier version`;
+  const failed = review.failed?.map((f) => QUESTION[f.id] ?? f.id).join(', ').replace(/, ([^,]+)$/, ' and $1');
+  return `${whose} failed${failed ? ` on ${failed}` : ' on its evidence'}`;
 }

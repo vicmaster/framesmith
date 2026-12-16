@@ -136,7 +136,7 @@ export async function startViewer(port: number, { kind = 'embedded', nextFree = 
         // gallery's live poll compares (FR-B4).
         res.end(JSON.stringify(listCanvases().map((row) => {
           const canvas = getCanvas(row.id);
-          return canvas ? { ...row, type: resolveSurface(canvas).type, genre: resolveGenre(canvas).genre } : row;
+          return canvas ? { ...row, type: resolveSurface(canvas).type, genre: resolveGenre(canvas).genre, reviewedAt: canvas.metadata?.directionReview?.at } : row;
         })));
         return;
       }

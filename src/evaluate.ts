@@ -2201,7 +2201,7 @@ function directionReviewFor(canvas: Canvas, root: SceneNode, tokens: DesignVaria
 
 /** The base screen whose review a state variant inherits, while the base
  * exists and sits in the same project; undefined for any other canvas. */
-function reviewBase(canvas: Canvas): Canvas | undefined {
+export function reviewBase(canvas: Canvas): Canvas | undefined {
   const of = canvas.metadata?.variant?.of;
   if (!of || of === canvas.id) return undefined;
   ensureFresh(of);
@@ -2295,9 +2295,9 @@ function generateSummary(overall: number, categories: CategoryScore[], issues: E
 
   const errors = issues.filter((i) => i.severity === 'error');
   const warnings = issues.filter((i) => i.severity === 'warning');
-  const grade = overall >= 90 ? 'Excellent' : overall >= 75 ? 'Good' : overall >= 60 ? 'Needs improvement' : 'Poor';
 
-  let summary = `Overall quality: ${grade} (${overall}/100). `;
+  // What the number is, without a grade: the verdict is the directive's.
+  let summary = `Mechanical checks: ${overall}/100. `;
 
   const weakest = categories.reduce((a, b) => (a.score < b.score ? a : b));
   const strongest = categories.reduce((a, b) => (a.score > b.score ? a : b));

@@ -157,8 +157,8 @@ I(s3, {type:"text", content:"Third", fontSize:25, fontWeight:600, color:"#373C38
 
   // A human's note outranks the heuristics.
   const commented = buildEvaluateDirective(fake(99, []), 2);
-  check('open point-and-tell feedback is appended even when ready',
-    commented.ready && /feedback|comment/i.test(commented.directive), commented.directive.slice(-90));
+  check('open point-and-tell feedback holds it, and the directive never opens with READY',
+    !commented.ready && commented.directive.startsWith('NOT READY') && /get_feedback/.test(commented.directive), commented.directive.slice(0, 90));
 }
 
 console.log(allPass ? '\nAll advisory-honesty tests passed.' : '\nSOME TESTS FAILED');

@@ -55,13 +55,13 @@ export function projectScript(projectId: string, initialKey: string): string {
       apply();
 
       // Live: reload when a base canvas of this project is added, removed,
-      // edited, renamed, retyped, re-genred or gains or loses a state.
+      // edited, renamed, retyped, re-genred, reviewed or gains or loses a state.
       const galleryKey = (rows) => {
         const live = rows.filter((r) => r.projectId === projectId && !r.archived);
         const present = new Set(live.map((r) => r.id));
         return live
           .filter((r) => !(r.variant && present.has(r.variant.of)))
-          .map((r) => [r.id, r.versionHash, r.name, r.type || '', r.genre || '', (r.variants || []).map((v) => v.state).sort().join(',')].join('|'))
+          .map((r) => [r.id, r.versionHash, r.name, r.type || '', r.genre || '', (r.variants || []).map((v) => v.state).sort().join(','), r.reviewedAt || ''].join('|'))
           .sort()
           .join('\\n');
       };
