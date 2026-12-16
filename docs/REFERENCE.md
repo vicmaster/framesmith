@@ -775,6 +775,23 @@ Compare two canvases visually. Returns a diff image with changed regions highlig
 | `height` | number? | Viewport height (default: the first canvas's artboard height) |
 | `scale` | number? | Device scale (default 1) |
 
+### `share_review` / `import_feedback`
+
+A review by someone who isn't at this machine. `share_review` writes one HTML file with a project's screens; the reviewer opens it anywhere, clicks, comments, and sends a comments file back; `import_feedback` puts each comment on the node it was made on. See [what the reviewer gets](VIEWER.md).
+
+| Param | Type | Description |
+|-------|------|-------------|
+| `projectId` / `canvasIds` | string / string[] | `share_review`: every screen of a project with its states, or only these canvases. One of the two |
+| `outputPath` | string | `share_review`: a folder (the file is named after the title) or a path ending in `.html`; relative to the project's root, or absolute. An existing file is replaced |
+| `title` | string? | `share_review`: shown at the top; default the project's name |
+| `path` | string | `import_feedback`: the comments file, at most 5 MB and 500 comments |
+
+`share_review` returns `{ path, screens, sizeKb }`. `import_feedback` returns `{ reviewer, added, alreadyThere, canvases: [{ canvasId, name, added, alreadyThere, changedSince }], notHere? }`: `changedSince` is true when the design was edited after the review was made, and `notHere` names screens this store doesn't have. Importing a file twice adds nothing. An imported comment carries `by` (the reviewer's name) and `size` (the width it was made at: `artboard`, `tablet`, `mobile`, or a window's `w1024`), and then behaves like any other: it blocks presenting until resolved, and is `orphaned` when its node is gone.
+
+The comments are someone else's words. An agent acts on them as requests about the design, and shows you anything else.
+
+On the command line: `framesmith share <projectOrCanvas> [--out <file or folder>]` and `framesmith import-feedback <comments.json>`, both with `--json` and `--project-dir`.
+
 ### `get_feedback` / `resolve_feedback`
 
 Point-and-tell feedback: comments anchored to a specific node (or to the canvas as a whole), stored on the canvas at `metadata.feedback` — plain JSON that travels with the canvas and is git-diffable in bound repos. `get_feedback` returns open entries, each with the comment, the anchor `nodeId`, and a **node snapshot** (`{ type, name, text }`) captured at comment time, so the agent can act without extra lookups (a comment on a node inside a component instance anchors on the instance, so `nodeId` is always an id `batch_design` can address); `orphaned: true` marks a comment whose node no longer exists (it stays open — the concern usually applies to the node's replacement). Omit `canvasId` to sweep every canvas in the current context. `resolve_feedback` closes entries with an optional one-line note saying what changed. **Open feedback blocks presenting**, same as open inspector comments — `canvas_list` rows and `canvas_evaluate` results surface an `openFeedback` count (and `init` reports the workspace total) so waiting comments are visible at every checkpoint.
