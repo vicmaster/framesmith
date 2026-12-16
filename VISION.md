@@ -442,6 +442,7 @@ Machine critique flows to the agent as structured data; human critique arrives a
 - [x] Agent tools — `get_feedback` (open comments + node context, `orphaned` flag) / `resolve_feedback` (per-id results, resolution note); `ensureFresh` delivers viewer-written comments to the running server without restart
 - [x] Viewer comment mode — click-to-anchor with ancestor breadcrumb re-scoping, popover, Feedback inspector tab with click-to-highlight + user-side resolve/delete
 - [x] Loop integration — `openFeedback` count on `canvas_list`/`canvas_evaluate` (+ `init` workspace total); the evaluate `directive` stays blocking while feedback is open — the operating contract: open feedback blocks present, same bar as open inspector comments
+- [x] Review by someone else — `share_review` / `framesmith share` / the viewer's **Share for review**: one HTML file to send, and `import_feedback` for the comments that come back
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-21-SPEC.md`](docs/specs/PHASE-21-SPEC.md). All slices shipped — Phase 21 complete._
 

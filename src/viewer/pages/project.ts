@@ -145,6 +145,7 @@ ${FAVICON_HTML}
       <header class="main-header">
         <h1 class="page-title">${esc(project.name)}</h1>
         <div class="header-side">
+          ${n ? `<a class="btn btn--secondary" href="/project/${esc(projectId)}/review" download title="One file someone else can open and comment on">${icon('share')}Share for review</a>` : ''}
           <span class="summary" id="summary">${esc(summary)}</span>
           <span class="live" id="live" role="status"><span class="live-dot"></span><span class="live-label">Live</span></span>
         </div>

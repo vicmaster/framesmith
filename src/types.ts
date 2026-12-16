@@ -627,6 +627,11 @@ export interface FeedbackEntry {
   comment: string;
   /** ISO-8601 timestamp when the comment was written. */
   at: string;
+  /** Who wrote it, when it came in a review file; absent for the user's own. */
+  by?: string;
+  /** The width it was written at ("mobile", "tablet", "w1024"), from a review
+   * file; absent or "artboard" for the design's own. */
+  size?: string;
   /** Snapshot of the anchor at comment time (text truncated to ~80 chars). */
   node?: { type: string; name?: string; text?: string };
   resolvedAt?: string;
