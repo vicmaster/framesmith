@@ -13,6 +13,7 @@ import { resolveGenre } from '../evaluate.js';
 import { addFeedback, listFeedback, resolveFeedback, deleteFeedback, openFeedbackCount } from '../feedback.js';
 import { cachedFontFile, resolveFamily } from '../fonts.js';
 import { evalCacheKey } from './scores.js';
+import { buildReviewFile, reviewCanvases, reviewFileName } from '../review-file.js';
 import { renderProjectPage } from './pages/project.js';
 import { renderArchivePage } from './pages/archive.js';
 import { renderDetailPage, renderInspectorParts } from './pages/detail.js';
@@ -211,6 +212,19 @@ export async function startViewer(port: number, { kind = 'embedded', nextFree = 
         if (!canvas) { res.writeHead(404); res.end('Not found'); return; }
         res.setHeader('Content-Type', 'text/html');
         res.end(await renderDetailPage(canvas, runningPort ?? 3001));
+        return;
+      }
+
+      // The project as one file for someone else to review
+      const reviewMatch = path.match(/^\/project\/([^/]+)\/review$/);
+      if (reviewMatch) {
+        const project = getProject(reviewMatch[1]);
+        const canvases = project ? reviewCanvases(project.id) : [];
+        if (!project || !canvases.length) { res.writeHead(404); res.end('Nothing to review'); return; }
+        const { html } = await buildReviewFile(canvases, project.name);
+        res.setHeader('Content-Type', 'text/html');
+        res.setHeader('Content-Disposition', `attachment; filename="design-review.html"; filename*=UTF-8''${encodeURIComponent(reviewFileName(project.name))}`);
+        res.end(html);
         return;
       }
 

@@ -47,7 +47,7 @@ Here is what happens next:
 - **A quality gate, not a vibe check.** Craft, contrast in both themes, cliché tells, state coverage, usability floors, stress tests with hostile content. [canvas_evaluate](docs/REFERENCE.md#canvas_evaluate)
 - **Design systems from one seed.** Colours, fonts, type roles, radius, depth and motion, dark theme included, every colour pair AA by construction. [generate_design_system](docs/REFERENCE.md#generate_design_system)
 - **Web pages, phone screens and desktop apps**, each judged by its own rules. [canvas_create](docs/REFERENCE.md#canvas_create)
-- **A browser viewer** with a quality inspector, a design-system panel and point-and-tell comments. [docs/VIEWER.md](docs/VIEWER.md)
+- **A browser viewer** with a quality inspector, a design-system panel and point-and-tell comments, and a one-file review to send to someone who has nothing installed. [docs/VIEWER.md](docs/VIEWER.md)
 - **An optional second opinion.** A vision critique and generated images, on an API key or the Codex or Claude Code plan you already have. [docs/AI-PROVIDERS.md](docs/AI-PROVIDERS.md)
 - **Design that stays honest.** Import from shipped HTML, check the live page for drift, and record approvals by content hash, with CLI gates for CI. [canvas_check_drift](docs/REFERENCE.md#canvas_check_drift)
 
