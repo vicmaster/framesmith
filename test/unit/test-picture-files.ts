@@ -63,6 +63,13 @@ check('~ is the home folder', errorOf(() => readPicture('~/no-such-picture-8f2.p
   }
   check('an SVG with a declaration and a comment', readPicture('public/logo.svg', place).startsWith('data:image/svg+xml;base64,'));
 
+  put('illustrator.svg', '<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x.dtd" [\n<!ENTITY ns "http://x">\n]>\n<svg xmlns="x"/>');
+  check('an SVG with entities in its doctype', readPicture('illustrator.svg', place).startsWith('data:image/svg+xml;base64,'));
+  put('comments.svg', '<!---->'.repeat(5000));
+  const started = performance.now();
+  const refused = errorOf(() => readPicture('comments.svg', place));
+  check('a file of nothing but comments is refused at once', /not a picture/.test(refused) && performance.now() - started < 1000);
+
   const text = errorOf(() => readPicture('secrets.png', place));
   check('a file that is not a picture is refused, without its content', /not a picture/.test(text) && !text.includes('do-not-show'), text);
   check('an HTML page holding an svg is not a picture', /not a picture/.test(errorOf(() => readPicture('page.svg', place))));

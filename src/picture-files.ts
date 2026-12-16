@@ -58,12 +58,14 @@ function pictureType(bytes: Buffer): string | undefined {
   if (/^GIF8[79]a/.test(ascii(0, 6))) return 'image/gif';
   if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
   if (/^ftypavi[fs]/.test(ascii(4, 12))) return 'image/avif';
-  if (SVG_START.test(bytes.toString('utf-8', 0, 4096))) return 'image/svg+xml';
+  if (SVG_START.test(bytes.toString('utf-8', 0, SVG_HEAD))) return 'image/svg+xml';
   return undefined;
 }
 
-/** An `<svg>` root, after any declaration, doctype or comments. */
-const SVG_START = /^﻿?\s*(?:(?:<\?xml[^>]*>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->)\s*)*<svg[\s>]/i;
+/** An `<svg>` root, after any declaration, doctype or comments. A comment ends at
+ * its first `-->`: a looser pattern takes forever on a file of many comments. */
+const SVG_START = /^﻿?\s*(?:(?:<\?xml[^>]*>|<!DOCTYPE[^>[]*(?:\[[^\]]*\]\s*)?>|<!--(?:(?!-->)[\s\S])*-->)\s*)*<svg[\s>]/i;
+const SVG_HEAD = 64 * 1024;
 
 /** A source that is neither a URL, a picture already, a token nor empty. */
 const isPath = (src: string) => src.trim() !== '' && !/^(https?:|data:|blob:|\$)/i.test(src.trim());
