@@ -134,6 +134,9 @@ export interface SceneNode {
   /** Internal (src/sizes.ts): properties given for the size being drawn, which
    * the render must not scale down again. Never author it. */
   exact?: string[];
+  /** Internal (variables.ts resolveSizes): these changes are the whole node at
+   * that size, resolved. Never author it. */
+  settled?: true;
 
   // Layout
   width?: number | string;

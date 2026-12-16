@@ -76,6 +76,19 @@ I("document", { type: "button", label: "Go", at: { mobile: { variant: "ghost" } 
   check('a button of another variant takes that variant\'s colours', tag(c, 1440, 5).includes('#2563EB') && !/background-color: #2563EB/.test(tag(c, 390, 5)), tag(c, 390, 5));
 }
 
+{
+  const c = canvasOf(`
+I("document", { type: "button", label: "x", variant: "secondary", at: { mobile: { variant: "primary" } } })
+I("document", { type: "button", label: "x", variant: "primary" })
+I("document", { type: "button", label: "x", disabled: true, at: { mobile: { disabled: false } } })
+I("document", { type: "button", label: "x" })
+I("document", { type: "frame", height: 1, hidden: false, at: { tablet: { width: 5 } } })`);
+  const style = (i: number) => tag(c, 390, i).replace(/data-node-id="[^"]*"/, '');
+  check('nothing of the old variant is left over', style(0) === style(1), style(0));
+  check('nor of a state it no longer has', style(2) === style(3), style(2));
+  check('a phone takes what only the tablet says', tag(c, 390, 4).includes('width: 5px'));
+}
+
 // ── components ──────────────────────────────────────────────────────────────
 {
   const c = canvasOf('I("document", { type: "frame", height: 1 })');
@@ -113,12 +126,25 @@ I("document", { type: "text", content: "Phone only", hidden: true, fontFamily: "
   check('the drift check compares the size it opens the page at', computeStructuralDrift(page, page).counts.canvas.texts === 1 && computeStructuralDrift(treeAt(c.root, 390), page).findings.some((f) => JSON.stringify(f).includes('Phone only')));
 }
 
+{
+  const c = canvasOf('I("document", { type: "frame", name: "box", fill: "#FF0000", height: 10, at: { mobile: { fill: "#2563EB" } } })');
+  c.root.width = 390;
+  const [issue] = (await evaluateCanvas(c, { mode: 'fast', categories: ['consistency'] })).issues.filter((i) => /2563EB/i.test(i.message));
+  check('a finding about a value in at carries no fix for the wider design', !!issue && !issue.fix && /at\.mobile/.test(issue.suggestion ?? ''), JSON.stringify(issue));
+  c.root.children![0] = { ...c.root.children![0], fill: '#2563EB', at: { mobile: { height: 20 } } };
+  const [own] = (await evaluateCanvas(c, { mode: 'fast', categories: ['consistency'] })).issues.filter((i) => /2563EB/i.test(i.message));
+  check('twin: one about the node\'s own value keeps it', !!own?.fix, JSON.stringify(own));
+}
+
 // ── mistakes ────────────────────────────────────────────────────────────────
 {
   const c = createCanvas('Mistakes');
   const warn = (ops: string) => parseAndExecute(c.root, ops, c)[0];
   check('an unknown size says which there are', /phone/.test(warn('I("document", { type: "frame", at: { phone: { width: 1 } } })').warning ?? '') && /mobile/.test(warn('I("document", { type: "frame", at: { phone: { width: 1 } } })').warning ?? ''));
   check('children cannot differ, and it says what to do', /hidden/.test(warn('I("document", { type: "frame", at: { mobile: { children: [] } } })').warning ?? ''));
+  check('so is a hidden in quotes, which hides nothing', /without quotes/.test(warn('I("document", { type: "text", content: "x", hidden: "true" })').warning ?? '') && treeAt({ id: 'r', type: 'document', children: [{ id: 'a', type: 'text', hidden: 'true' as unknown as boolean }] }, 390).children!.length === 1);
+  check('and changes that are not properties', ['"x"', '[1]'].every((v) => /at\.mobile/.test(warn(`I("document", { type: "frame", at: { mobile: ${v} } })`).warning ?? '')));
+  for (const at of ['x', [1], 5, { mobile: 'x' }, { tablet: [{ fill: '#000000' }] }, { mobile: null }]) renderToHtml(resolveVariables({ id: 'r', type: 'document', children: [{ id: 'a', type: 'frame', at }] } as unknown as SceneNode, TOKENS), 390, 800);
   check('in an inline child too', /phone/.test(warn('I("document", { type: "frame", children: [{ type: "frame", at: { phone: {} } }] })').warning ?? ''));
   check('twin: a right one has no warning', warn('I("document", { type: "frame", at: { tablet: { gap: 8 }, mobile: { hidden: true } } })').warning === undefined);
 }

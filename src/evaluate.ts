@@ -6,7 +6,7 @@ import { classifyFamily, firstFamily } from './font-class.js';
 import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
 import { getCanvasTokens } from './workspaces.js';
 import { renderToHtml, type RenderOptions } from './renderer.js';
-import { artboardWidth, SIZES, treeAt } from './sizes.js';
+import { artboardWidth, changesOn, SIZES, treeAt } from './sizes.js';
 import { expandTree } from './expand.js';
 import { DERIVED_COLORS, lookupToken, refPath, themeTokens, tokenKind, tokenRefs, tokenSites, type RefSite, type TokenKind } from './variables.js';
 import { computeLayout, type LayoutRect } from './screenshot.js';
@@ -2957,6 +2957,27 @@ function stateFindings(light: EvaluationIssue[], dark: EvaluationIssue[]): Evalu
   return [...light, ...dark.filter((i) => !seen.has(key({ ...i, message: i.message.replace(' in the dark theme', '') })))];
 }
 
+/** A fix is written on the node itself. On an artboard narrow enough for a
+ * size's changes, the value it corrects can come from `at`: the fix would change
+ * the wider design and not the finding, so it says where the value is instead. */
+function keepFixesOffSizes(issues: EvaluationIssue[], root: SceneNode, width: number): EvaluationIssue[] {
+  const sized = new Map<string, { size: string; changes: object }>();
+  (function walk(n: SceneNode) {
+    const found = changesOn(n, width);
+    if (found) sized.set(n.id, found);
+    n.children?.forEach(walk);
+  })(root);
+  if (!sized.size) return issues;
+
+  return issues.map((i) => {
+    const at = i.fix && sized.get(i.nodeId);
+    const key = at && Object.keys(at.changes).find((k) => new RegExp(`[{,]\\s*"?${k}"?:`).test(i.fix!.op));
+    if (!key) return i;
+    const { fix: _fix, ...rest } = i;
+    return { ...rest, suggestion: `${i.suggestion ? `${i.suggestion} ` : ''}Its ${key} comes from at.${at!.size}: change it there.` };
+  });
+}
+
 /** Phase 32 slice B (K4) — a finding on a node inside a component instance is
  * reported on the instance, the one stored node that holds it: `nodeId` names
  * the instance, `innerNodeId` the expanded node, and the message the
@@ -3235,7 +3256,7 @@ export async function evaluateCanvas(
   }
 
   // K4 — findings on nodes inside an instance are reported on the instance.
-  for (const [name, result] of results) results.set(name, { ...result, issues: reportOnInstances(result.issues, owners, canvas) });
+  for (const [name, result] of results) results.set(name, { ...result, issues: reportOnInstances(keepFixesOffSizes(result.issues, canvas.root, artboard), owners, canvas) });
 
   const overallScore = aggregateScores(results, CATEGORY_WEIGHTS);
   const allIssues = [...results.values()].flatMap((r) => r.issues);

@@ -32,11 +32,12 @@ const dispose = watchAggregateSources(DATA_DIR, () => { reloads++; });
 const settle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function firedAfter(action: () => void, timeoutMs = 4000): Promise<boolean> {
   const before = reloads;
-  action();
   const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (reloads > before) return true;
+  // Again every second: a busy macOS can drop the first event after a watch starts.
+  for (let i = 0; Date.now() < deadline; i++) {
+    if (i % 10 === 0) action();
     await settle(100);
+    if (reloads > before) return true;
   }
   return false;
 }

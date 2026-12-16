@@ -10,6 +10,7 @@ import type { ReviseArgs } from './reviser.js';
 import type { PagePictures } from './screenshot.js';
 import { parseAndExecute } from './operations.js';
 import { touchCanvas } from './scene-graph.js';
+import { artboardWidth, treeAt } from './sizes.js';
 import { recordCritiqueInBuildLog } from './repo-store.js';
 
 /** Stamp a rubric verdict onto the canvas metadata + the per-project build log
@@ -109,7 +110,7 @@ export async function runReviseLoop(opts: { maxIter: number }, deps: ReviseLoopD
     try {
       ops = await deps.revise({
         page,
-        sceneGraph: JSON.stringify(pruneTree(canvas.root)),
+        sceneGraph: JSON.stringify(pruneTree(treeAt(canvas.root, artboardWidth(canvas.root)))),
         failingAxes: current.failingAxes,
         suggestions: current.suggestions,
       });

@@ -1106,10 +1106,10 @@ menu=I(nav, { type: "button", icon: "menu", ariaLabel: "Open the menu", hidden: 
 | `mobile` | Below 768px, on top of the tablet's changes |
 
 - **What can change:** any of the node's properties, `$tokens` included, except `type`, `name`, `children`, `componentId` and `overrides`. `null` drops a property there. For a different structure, add a second node and show one per size with `hidden`. An unknown size, or a property that can't change, comes back as a warning on the operation.
-- **`hidden: true`** leaves a node out, and takes no space. Alone it applies at every size.
+- **`hidden: true`** leaves a node out, and takes no space. Alone it applies at every size. The root is always drawn.
 - **Sizes are drawn as given.** Large `fontSize` and `padding` values normally shrink on narrow screens; given in `at`, they are already meant for that screen.
-- **Writing `at` replaces the whole map,** as with every nested property: include the other size when you change one.
-- **Components:** it works in a component, on an instance and in an instance's `overrides`.
+- **Writing `at` replaces the whole map,** as with every nested property: include the other size when you change one. `find_nodes` and `replace_matching_properties` match a node's own properties, not the ones in `at`.
+- **Components:** it works in a component, on an instance and in an instance's `overrides`, where it replaces the component's `at` whole.
 - **Where it applies:** every render knows its width: `screenshot`, `screenshot_responsive`, the viewer's previews, and `canvas_check_drift`, which compares the design at the width it opens the page. `canvas_evaluate`, `canvas_stress` and `snapshot_layout` read the artboard's width, so a problem that only shows on a phone is for you to see in `screenshot_responsive`. Misspelt tokens and unknown icons inside `at` are still reported.
 
 ### Pictures from disk
