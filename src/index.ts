@@ -9,14 +9,14 @@ import { z } from 'zod';
 import { createCanvas, getCanvas, listCanvases, findNode, touchCanvas, loadPersistedCanvases, archiveCanvas, unarchiveCanvas, moveCanvas, deleteCanvas, countCanvasesInProject, ensureFresh, ensureAllFresh, discoverCanvases, collectMatchingNodes, replaceMatchingProperties, findNodesDetailed, setCanvasGenre, setCanvasFacts, setCanvasType, setCanvasPurpose, setCanvasDirectionReview, addVariant } from './scene-graph.js';
 import { deviceProfile, windowProfile, resolveSurface, surfaceFor, usableSafeArea, type SurfaceType } from './surfaces.js';
 import { canvasVersionHash, checkVersionHash } from './version.js';
-import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
+import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, patchWorkspaceDesignSystem, patchProjectDesignSystem, patchCanvasTokens, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
 import { validateCandidates, getDirection, writeDirection, newSeed, isSeed, pick, validateReview, reviewStatus, checkEvidence, findRegions, regionIndex, MIN_CANDIDATES, MAX_CANDIDATES, type Candidate, type Direction, type Conventional, type ReviewAnswer, type DirectionReviewRecord } from './direction.js';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID } from './types.js';
 import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, registerRepo, migrateLegacyHome, appendBuildLog, recordPresetInBuildLog, readBuildLog } from './repo-store.js';
 import { bindRepo, initWorkspace } from './bind.js';
 import { parseAndExecute, ignoredShadowWarning } from './operations.js';
 import { promoteToComponent, copyNodesAcross } from './components.js';
-import { resolveVariables, setVariables, getVariables, applyPresetTokens, withoutRetiredSeeds, type PresetApplyResult } from './variables.js';
+import { resolveVariables, setVariables, getVariables, applyPresetTokens, withoutRetiredSeeds, stillInherited, type PresetApplyResult, type TokenPatch } from './variables.js';
 import { renderToHtml } from './renderer.js';
 import { prepareRender } from './prepare-render.js';
 import { resolveFamily, warmFamilies, resolveStylesheetUrl, isStylesheetUrl, collectReferencedFamilies, unverifiedFamiliesInOps } from './fonts.js';
@@ -58,7 +58,7 @@ Organizing model — Workspace > Project > Canvas:
 - Canvases live in a project, projects in a workspace. A default "Personal > Untitled" always exists.
 - To scope work to a code repo, call **canvas_bind** once: it stores canvases as checked-in JSON under the repo's .framesmith/ and makes that the source of truth. Heads up — bind RE-KEYS the workspace and every project ID to repo-* form, so pre-bind workspace/project IDs stop resolving; the result's idMap gives old → new for both. Canvas IDs survive the bind unchanged. The bound projects' design directions (design_direction) move into .framesmith/directions.json under the new project ids; the result's directions ({ moved, problem? }) appears when any moved or the global file could not be read.
 
-Design tokens are a layered system (workspace > project > canvas). Reference them in node properties with $name (e.g. fill: "$surface"); set them with workspace_/project_/set_variables. Lower layers override higher ones — author tokens once at the workspace and inherit down. A $ref no token defines, or of the wrong kind for its prop, is an unknown-token warning (canvas_autofix renames an unambiguous misspelling); copy props (content, label, title, value…) never resolve. The tint layer ($accent-tint, $success-tint, $warning-tint, $danger-tint, $neutral-tint) and $danger derive when no layer defines them: each tint from its ink in the mode of the surface ($bg-surface, else $surface, $bg-primary, $background), $danger from $error.
+Design tokens are a layered system (workspace > project > canvas). Reference them in node properties with $name (e.g. fill: "$surface"); set them with workspace_set_design_system / project_set_design_system / set_variables, which take the same tokens and keep what you leave out; null removes one ({ dark: null } drops the dark theme). Lower layers override higher ones — author tokens once at the workspace and inherit down. A $ref no token defines, or of the wrong kind for its prop, is an unknown-token warning (canvas_autofix renames an unambiguous misspelling); copy props (content, label, title, value…) never resolve. The tint layer ($accent-tint, $success-tint, $warning-tint, $danger-tint, $neutral-tint) and $danger derive when no layer defines them: each tint from its ink in the mode of the surface ($bg-surface, else $surface, $bg-primary, $background), $danger from $error.
 
 Your job is to craft beautiful UI with real UX — designs a designer would sign off on — not wireframes. The bar is non-negotiable, and polishing to it is YOUR work, never the user's.
 
@@ -150,6 +150,7 @@ const GOTCHAS = [
   'Row rules / accent bars: per-side borders — borderTop: { width: 1, color: "$border" } per table row, borderLeft: { width: 3, color: "$primary" } for accent edges; style "dashed"|"dotted" marks forecast/draft; strokeDasharray ("6 4") dashes SVG paths. Never fake hairlines with gap: 1 + fill bleed-through. gap: 0 (flush rows, tab bars) is always on-scale.',
   'Prefer structured gradient / shadows ({ stops: [...] } and [{ x, y, blur, color }]); a raw CSS string on those fields is accepted too. The plural `shadows` always beats the singular `shadow` — writing `shadow` on a node that has `shadows` is a no-op (batch_design warns when this happens).',
   'import_design_md reliably imports spacing + component skeletons; set colors / typography / radius explicitly via set_variables.',
+  'Changing tokens: the three setters (workspace_set_design_system, project_set_design_system, set_variables) keep what a write leaves out, the other fields of a type role included, and null removes: { typography: { display: { letterSpacing: null } } }, { colors: { brand: null } }, { dark: null } for a one-theme product. Never edit .framesmith/workspace.json by hand for this.',
   'Tokens: a $ref no token defines ("$space-mdd"), of the wrong kind for its prop ("$body" on fill, "$accent" on gap), on a prop that takes none (fontFamily: "$display"), or defined only in the dark layer is an unknown-token warning that blocks presenting — canvas_autofix renames an unambiguous misspelling on the node itself; fix the rest by hand (inside a component: fix the component or the override). Copy never resolves: content: "$49" is a price. $danger and the five -tint tokens always resolve: undefined, they derive from the inks and the surface, light or dark by the surface.',
   'Binding (canvas_bind, or init on first run) re-keys the workspace + every project ID to repo-* form (canvas IDs are kept) — retarget from canvas_bind\'s idMap or the IDs init returns, never cache pre-bind workspace/project IDs.',
   'Point-and-tell feedback: the user clicks elements in the viewer (Comment mode) to leave node-anchored or whole-page comments, stored on the canvas at metadata.feedback. get_feedback returns them (with a node snapshot; orphaned: true = the node is gone but the concern likely still applies); open feedback blocks presenting, same as open inspector comments — address each item, then resolve_feedback with a one-line note of what changed (shown as your reply in the viewer\'s Feedback tab). canvas_list rows and canvas_evaluate results carry an openFeedback count (and the evaluate directive stays blocking) while comments are open.',
@@ -492,30 +493,76 @@ server.tool(
 // overridden by canvas.variables. Resolution chain at render is
 // workspace → project → canvas (rightmost wins).
 
+// The three token setters share one schema, so a token kind one accepts is never
+// dropped by another. null removes what it names.
+const elevationTokensSchema = z.record(z.string(), z.array(z.object({
+  x: z.number(), y: z.number(), blur: z.number(), spread: z.number().optional(),
+  color: z.string(), inset: z.boolean().optional(),
+})).nullable()).nullable().optional();
+
+const opacitySchema = z.number().min(0).max(1).nullable().optional();
+
 const designVariablesSchema = z.object({
-  colors: z.record(z.string(), z.string()).optional(),
-  spacing: z.record(z.string(), z.number()).optional(),
-  radius: z.record(z.string(), z.number()).optional(),
+  colors: z.record(z.string(), z.string().nullable()).nullable().optional(),
+  spacing: z.record(z.string(), z.number().nullable()).nullable().optional(),
+  radius: z.record(z.string(), z.number().nullable()).nullable().optional(),
   typography: z.record(z.string(), z.object({
-    fontSize: z.number(),
-    fontWeight: z.union([z.string(), z.number()]).optional(),
-    fontFamily: z.string().optional(),
-    lineHeight: z.union([z.number(), z.string()]).optional(),
-  })).optional(),
+    fontSize: z.union([z.number(), z.string()]).optional().describe('px number, or a CSS length expression (e.g. a clamp() from generate_scale fluid mode). Required for a role no layer defines yet'),
+    fontWeight: z.union([z.string(), z.number()]).nullable().optional(),
+    fontFamily: z.string().nullable().optional(),
+    lineHeight: z.union([z.number(), z.string()]).nullable().optional(),
+    letterSpacing: z.number().nullable().optional().describe('px — applied through $refs like the rest of the token spec'),
+  }).nullable()).nullable().optional().describe('Type roles. A role keeps the fields you leave out; a null field is removed.'),
+  elevation: elevationTokensSchema.describe('Elevation (shadow) tokens, keyed by name (e.g. flat/raised/floating/overlay) — reference from a node as shadow: "$elevation.<name>". Each value is a layered box-shadow array (the same shape as a node\'s "shadows" property).'),
+  dark: z.object({
+    colors: z.record(z.string(), z.string().nullable()).nullable().optional(),
+    elevation: elevationTokensSchema.describe('Dark-theme elevation override, SPARSE by token name — light-tuned shadows read wrong on dark surfaces, so re-state depth here rather than inheriting it.'),
+  }).nullable().optional().describe('Dark-theme override layer, SPARSE by token name — anything not overridden inherits the light value. Read by theme: "dark" renders and the dual-theme contrast check. null removes the dark theme.'),
+  motion: z.record(z.string(), z.object({
+    duration: z.number().describe('ms'),
+    easing: z.string().describe('Named easing (ease, ease-out, …) or cubic-bezier(…)'),
+  }).nullable()).nullable().optional().describe('Motion tokens — reference from nodes as transition: "$motion.<name>". Declaring them also quiets the ad-hoc-timing consistency nudge.'),
+  state: z.object({
+    hover: opacitySchema,
+    focus: opacitySchema,
+    pressed: opacitySchema,
+    disabledContent: opacitySchema,
+    disabledContainer: opacitySchema,
+  }).nullable().optional().describe('Element-state opacities (0–1): hover / focus / pressed are the share of the ink layered over a control\'s fill; disabledContent is the opacity of a disabled target, drawn in $text-primary, and disabledContainer the opacity its drawn fill or border shows at; setting either switches disabled from the 0.5 fallback to this pair (a lone valid one takes the other\'s Material value; with neither valid, disabled stays at 0.5). Unset or out-of-range hover / focus / pressed take Material\'s. generate_design_system writes Material 3\'s values (0.08 / 0.10 / 0.10 / 0.38 / 0.12).'),
 });
+
+const TOKEN_WRITE_NOTE = 'Merges with the tokens already there: anything you leave out stays, and a type role keeps the fields you leave out ({ typography: { display: { letterSpacing: -1 } } } changes only the tracking; a role this layer only inherits starts from the inherited one). null removes: a token ({ colors: { brand: null } }), a role\'s field, a whole category, or the dark theme ({ dark: null }). It removes from this layer only, so a value a layer above defines shows through again; the reply then lists it under "Still inherited".';
+
+type ToolText = { type: 'text'; text: string };
+
+/** The reply of a token write: the layer as it now is, what a removal left
+ * inherited, and the fonts it loaded. `write` throws on a bad patch. */
+async function tokenWriteReply(write: () => unknown, variables: TokenPatch, inherited?: DesignVariables): Promise<{ content: ToolText[]; isError?: boolean }> {
+  let layer: unknown;
+  try {
+    layer = write();
+  } catch (err) {
+    return { content: [{ type: 'text', text: `Error: ${(err as Error).message}` }], isError: true };
+  }
+
+  const left = stillInherited(variables, inherited);
+  const note: ToolText[] = left.length
+    ? [{ type: 'text', text: `Still inherited: ${left.join(', ')}. Removed from this layer, but a layer above defines it; to remove it everywhere, set it to null there.` }]
+    : [];
+  return { content: [{ type: 'text', text: JSON.stringify(layer, null, 2) }, ...note, ...await warmFontsContent(variables)] };
+}
 
 // --- workspace_set_design_system ---
 server.tool(
   'workspace_set_design_system',
-  'Set the workspace-level design system (inherited by every project + canvas under it). Merges per-category with existing tokens — pass `{ colors: { primary: "#..." } }` to update colors without resetting spacing/radius/typography. A name defined in both spacing and radius resolves by property: cornerRadius reads radius first, every other property reads spacing first.',
+  `Set the workspace-level design system (inherited by every project + canvas under it): colors, spacing, radius, typography, elevation, motion, state and the dark theme. ${TOKEN_WRITE_NOTE} A name defined in both spacing and radius resolves by property: cornerRadius reads radius first, every other property reads spacing first.`,
   {
     workspaceId: z.string().describe('Workspace ID'),
     variables: designVariablesSchema.describe('Design tokens to set'),
   },
   async ({ workspaceId, variables }) => {
     if (!getWorkspace(workspaceId)) return { content: [{ type: 'text', text: `Error: Workspace "${workspaceId}" not found` }], isError: true };
-    const result = setWorkspaceDesignSystem(workspaceId, variables);
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }, ...await warmFontsContent(variables)] };
+    return tokenWriteReply(() => patchWorkspaceDesignSystem(workspaceId, variables), variables);
   }
 );
 
@@ -707,15 +754,15 @@ Then: if the user is present, show them every candidate with the pick marked; th
 // --- project_set_design_system ---
 server.tool(
   'project_set_design_system',
-  'Set the project-level design system, which sits between the parent workspace and individual canvases in the resolution chain. Merges per-category with existing project tokens. A name defined in both spacing and radius resolves by property: cornerRadius reads radius first, every other property reads spacing first.',
+  `Set the project-level design system, which sits between the parent workspace and individual canvases in the resolution chain. Takes the same tokens as workspace_set_design_system. ${TOKEN_WRITE_NOTE} A name defined in both spacing and radius resolves by property: cornerRadius reads radius first, every other property reads spacing first.`,
   {
     projectId: z.string().describe('Project ID'),
     variables: designVariablesSchema.describe('Design tokens to set'),
   },
   async ({ projectId, variables }) => {
-    if (!getProject(projectId)) return { content: [{ type: 'text', text: `Error: Project "${projectId}" not found` }], isError: true };
-    const result = setProjectDesignSystem(projectId, variables);
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }, ...await warmFontsContent(variables)] };
+    const project = getProject(projectId);
+    if (!project) return { content: [{ type: 'text', text: `Error: Project "${projectId}" not found` }], isError: true };
+    return tokenWriteReply(() => patchProjectDesignSystem(projectId, variables), variables, getWorkspaceDesignSystem(project.workspaceId));
   }
 );
 
@@ -1152,51 +1199,21 @@ server.tool(
 // --- set_variables ---
 server.tool(
   'set_variables',
-  'Set design variables (tokens) for a canvas. Merges with existing variables. A name defined in both spacing and radius resolves by the property it sits on: cornerRadius reads radius first, every other property reads spacing first (under the dark preset cornerRadius "$md" is 8, gap "$md" is 16).',
+  `Set design variables (tokens) for a canvas. ${TOKEN_WRITE_NOTE} A name defined in both spacing and radius resolves by the property it sits on: cornerRadius reads radius first, every other property reads spacing first (under the dark preset cornerRadius "$md" is 8, gap "$md" is 16).`,
   {
     canvasId: z.string().describe('Canvas ID'),
-    variables: z.object({
-      colors: z.record(z.string(), z.string()).optional(),
-      spacing: z.record(z.string(), z.number()).optional(),
-      radius: z.record(z.string(), z.number()).optional(),
-      typography: z.record(z.string(), z.object({
-        fontSize: z.union([z.number(), z.string()]).describe('px number, or a CSS length expression (e.g. a clamp() from generate_scale fluid mode)'),
-        fontWeight: z.union([z.string(), z.number()]).optional(),
-        fontFamily: z.string().optional(),
-        lineHeight: z.union([z.number(), z.string()]).optional(),
-        letterSpacing: z.number().optional().describe('px — applied through $refs like the rest of the token spec'),
-      })).optional(),
-      elevation: z.record(z.string(), z.array(z.object({
-        x: z.number(), y: z.number(), blur: z.number(), spread: z.number().optional(),
-        color: z.string(), inset: z.boolean().optional(),
-      }))).optional().describe('Elevation (shadow) tokens, keyed by name (e.g. flat/raised/floating/overlay) — reference from a node as shadow: "$elevation.<name>". Each value is a layered box-shadow array (the same shape as a node\'s "shadows" property).'),
-      dark: z.object({
-        colors: z.record(z.string(), z.string()).optional(),
-        elevation: z.record(z.string(), z.array(z.object({
-          x: z.number(), y: z.number(), blur: z.number(), spread: z.number().optional(),
-          color: z.string(), inset: z.boolean().optional(),
-        }))).optional().describe('Dark-theme elevation override, SPARSE by token name — light-tuned shadows read wrong on dark surfaces, so re-state depth here rather than inheriting it.'),
-      }).optional().describe('Dark-theme override layer, SPARSE by token name — anything not overridden inherits the light value. Read by theme: "dark" renders and the dual-theme contrast check.'),
-      motion: z.record(z.string(), z.object({
-        duration: z.number().describe('ms'),
-        easing: z.string().describe('Named easing (ease, ease-out, …) or cubic-bezier(…)'),
-      })).optional().describe('Motion tokens — reference from nodes as transition: "$motion.<name>". Declaring them also quiets the ad-hoc-timing consistency nudge.'),
-      state: z.object({
-        hover: z.number().min(0).max(1).optional(),
-        focus: z.number().min(0).max(1).optional(),
-        pressed: z.number().min(0).max(1).optional(),
-        disabledContent: z.number().min(0).max(1).optional(),
-        disabledContainer: z.number().min(0).max(1).optional(),
-      }).optional().describe('Element-state opacities (0–1): hover / focus / pressed are the share of the ink layered over a control\'s fill; disabledContent is the opacity of a disabled target, drawn in $text-primary, and disabledContainer the opacity its drawn fill or border shows at; setting either switches disabled from the 0.5 fallback to this pair (a lone valid one takes the other\'s Material value; with neither valid, disabled stays at 0.5). Unset or out-of-range hover / focus / pressed take Material\'s. generate_design_system writes Material 3\'s values (0.08 / 0.10 / 0.10 / 0.38 / 0.12).'),
-    }).describe('Design variables to set'),
+    variables: designVariablesSchema.describe('Design variables to set'),
   },
   async ({ canvasId, variables }) => {
     ensureFresh(canvasId);
     const canvas = freshCanvas(canvasId);
     if (!canvas) return { content: [{ type: 'text', text: 'Error: Canvas not found' }], isError: true };
-    const result = setVariables(canvas, variables);
-    touchCanvas(canvasId);
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }, ...await warmFontsContent(variables)] };
+    const write = () => {
+      const layer = patchCanvasTokens(canvas, variables);
+      touchCanvas(canvasId);
+      return layer;
+    };
+    return tokenWriteReply(write, variables, getInheritedTokens(canvas));
   }
 );
 
@@ -1209,7 +1226,7 @@ Named ratios: minor-second (1.125), major-second (1.2), minor-third (1.25), majo
 
 fluid mode (Utopia pattern): each TYPE step becomes a clamp() interpolating from ~85% of its size at minViewport (default 390) to full size at maxViewport (default 1440) — the renderer passes the expression through, and clamp-typed sizes are exempt from the numeric scale checks. The space scale stays static numbers by design (spacing tokens and the spacing checks are number-based).
 
-Merges into the target layer like set_variables (existing token names are overwritten and reported in "overwrote"; other categories untouched). Exactly ONE of canvasId / projectId / workspaceId.`,
+Merges into the target layer (an existing token name is replaced whole, a type role included, and reported in "overwrote"; other categories untouched). Exactly ONE of canvasId / projectId / workspaceId.`,
   {
     ratio: z.union([z.string(), z.number()]).describe('Named ratio ("major-third", "perfect-fourth", …) or a number in (1, 2.2]'),
     baseSize: z.number().min(10).max(24).optional().describe('Body size the scale pivots on (default 16)'),

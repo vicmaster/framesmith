@@ -1,4 +1,4 @@
-import type { Canvas, DesignVariables, SceneNode, ShadowSpec, StateStyle } from './types.js';
+import type { Canvas, DesignVariables, SceneNode, ShadowSpec, StateStyle, StateTokens } from './types.js';
 import { COPY_PROPS, STATE_LAYERS, STATEFUL_TYPES } from './primitives.js';
 import { composite, contrastRatio, parseAlpha } from './color-math.js';
 import { tintFor } from './color-system.js';
@@ -616,6 +616,83 @@ export function setVariables(canvas: Canvas, vars: Partial<DesignVariables>): De
   if (vars.elevation) canvas.variables.elevation = { ...canvas.variables.elevation, ...vars.elevation };
   if (vars.state) canvas.variables.state = { ...canvas.variables.state, ...vars.state };
   return canvas.variables;
+}
+
+/** A partial design system where null removes what it names: a field of a type
+ * role, a token, a whole category, or the dark theme. */
+export interface TokenPatch {
+  colors?: Entries<string>;
+  spacing?: Entries<number>;
+  radius?: Entries<number>;
+  typography?: Entries<{ [K in keyof TypeRole]?: TypeRole[K] | null }>;
+  elevation?: Entries<ShadowSpec[]>;
+  motion?: Entries<{ duration: number; easing: string }>;
+  state?: { [K in keyof StateTokens]?: number | null } | null;
+  dark?: { colors?: Entries<string>; elevation?: Entries<ShadowSpec[]> } | null;
+}
+type Entries<T> = Record<string, T | null> | null;
+type TypeRole = NonNullable<DesignVariables['typography']>[string];
+
+/** `base` with the patch applied. A type role keeps the fields the patch
+ * leaves out; one `base` only inherits starts from the inherited role, since a
+ * layer overrides a role whole. Throws on a role left without a size. */
+export function patchTokens(base: DesignVariables, patch: TokenPatch, inherited: DesignVariables = {}): DesignVariables {
+  const { typography, dark, ...flat } = patch;
+  const out = patchEntries(base, flat);
+
+  if (typography === null) delete out.typography;
+  else if (typography) {
+    const roles = Object.entries(typography).map(([name, role]) => {
+      if (role === null) return [name, null];
+      const merged = patchEntry(base.typography?.[name] ?? inherited.typography?.[name], role);
+      if (merged?.fontSize === undefined) throw new Error(`typography.${name} has no fontSize: a new type role needs one.`);
+      return [name, merged];
+    });
+    setOrDrop(out, 'typography', patchEntry(base.typography, Object.fromEntries(roles)));
+  }
+
+  if (dark === null) delete out.dark;
+  else if (dark) setOrDrop(out, 'dark', patchEntries(base.dark ?? {}, dark));
+
+  return out;
+}
+
+/** The tokens a patch removes that a layer above still supplies. */
+export function stillInherited(patch: object, inherited: object | undefined, path = ''): string[] {
+  return Object.entries(patch).flatMap(([key, value]) => {
+    const above = (inherited as Record<string, unknown> | undefined)?.[key];
+    if (above === undefined) return [];
+    if (value === null) return [path + key];
+    // A type role written here hides the inherited one whole.
+    if (!isPlainRecord(value) || !isPlainRecord(above) || path === 'typography.') return [];
+    return stillInherited(value, above, `${path}${key}.`);
+  });
+}
+
+/** Patches each named group of `base`, dropping one left empty. */
+function patchEntries<T extends object>(base: T, groups: object): T {
+  const out = { ...base };
+  for (const [name, group] of Object.entries(groups)) {
+    if (group === undefined) continue;
+    const key = name as keyof T;
+    setOrDrop(out, key, group === null ? undefined : patchEntry(base[key], group) as T[keyof T]);
+  }
+  return out;
+}
+
+/** `base` with the patch's keys set, and its null ones removed. */
+function patchEntry<T>(base: T | undefined, patch: object): T | undefined {
+  const merged = Object.entries({ ...base, ...withoutUndefined(patch) }).filter(([, value]) => value !== null);
+  return merged.length ? Object.fromEntries(merged) as T : undefined;
+}
+
+function withoutUndefined(obj: object): object {
+  return Object.fromEntries(Object.entries(obj).filter(([, value]) => value !== undefined));
+}
+
+function setOrDrop<T extends object, K extends keyof T>(obj: T, key: K, value: T[K] | undefined): void {
+  if (value === undefined || (isPlainRecord(value) && Object.keys(value).length === 0)) delete obj[key];
+  else obj[key] = value;
 }
 
 export function getVariables(canvas: Canvas): DesignVariables {

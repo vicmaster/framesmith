@@ -22,6 +22,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { Canvas, DesignVariables, FontFace, SceneNode } from './types.js';
+import type { TokenPatch } from './variables.js';
 
 // Same env contract as scene-graph.ts/workspaces.ts so test/env.ts redirects
 // the font cache along with everything else.
@@ -478,12 +479,12 @@ export function isStylesheetUrl(url: string): boolean {
 /** Write-time warm-up: resolve every family a DesignVariables write declares.
  * Never throws — returns what resolved and what failed so tool handlers can
  * report without failing the write. */
-export async function warmFamilies(vars: Partial<DesignVariables> | undefined, opts: ResolveOptions = {}): Promise<{ resolved: string[]; failed: { family: string; error: string }[] }> {
+export async function warmFamilies(vars: Pick<TokenPatch, 'typography'> | undefined, opts: ResolveOptions = {}): Promise<{ resolved: string[]; failed: { family: string; error: string }[] }> {
   const resolved: string[] = [];
   const failed: { family: string; error: string }[] = [];
   const families = new Map<string, string>();
   for (const t of Object.values(vars?.typography ?? {})) {
-    const family = t.fontFamily ? firstResolvableFamily(t.fontFamily) : null;
+    const family = t?.fontFamily ? firstResolvableFamily(t.fontFamily) : null;
     if (family) families.set(family.toLowerCase(), family);
   }
   for (const family of families.values()) {
