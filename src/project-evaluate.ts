@@ -219,7 +219,7 @@ export async function evaluateProject(
 
   const warnings = findings.filter((f) => f.severity === 'warning').length;
   const infos = findings.filter((f) => f.severity === 'info').length;
-  const notReady = rows.filter((r) => r.blocking > 0).length;
+  const notReady = rows.filter((r) => !r.ready).length;
   const verdict = findings.length === 0 && notReady === 0
     ? `COHERENT — ${rows.length} screen(s), no cross-screen drift, every screen presentable.`
     : `REVIEW — ${warnings} cross-screen warning(s), ${infos} advisory note(s)${notReady ? `, ${notReady} screen(s) not yet presentable by their own directives` : ''}. This roll-up is ADVISORY: only the per-canvas directives gate presenting.`;

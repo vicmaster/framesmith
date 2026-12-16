@@ -121,11 +121,11 @@ export function verdictOf(result: EvaluationResult, openFeedback = 0, stress?: S
   if (ready) return { ready };
 
   const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-  const noDirection = result.issues.some((i) => i.tell === 'no-direction');
+  const noDirection = result.issues.find((i) => i.tell === 'no-direction');
   const others = blocking - (noDirection ? 1 : 0);
   const reasons = [
     others > 0 && `${count(others, 'issue')} to resolve`,
-    noDirection && 'its project has no design direction',
+    noDirection && (/cannot be read/.test(noDirection.message) ? "its project's direction cannot be read" : 'its project has no design direction'),
     stress && stress.warnings > 0 && `${count(stress.warnings, 'layout break')} in the stress test`,
     reviewReason(result.directionReview),
     openFeedback > 0 && `${count(openFeedback, 'open comment')}`,

@@ -10,11 +10,11 @@ import { writeDirection, type Direction, type DirectionReviewRecord } from '../.
 import { evaluateCanvas, type EvaluationResult } from '../../src/evaluate.js';
 import { parseAndExecute } from '../../src/operations.js';
 import { evaluateProject } from '../../src/project-evaluate.js';
-import { addVariant, createCanvas, getCanvas } from '../../src/scene-graph.js';
+import { addVariant, createCanvas, getCanvas, listCanvases } from '../../src/scene-graph.js';
 import { canvasVersionHash } from '../../src/version.js';
 import { evalCacheKey } from '../../src/viewer/scores.js';
 import { renderQualityPanel } from '../../src/viewer/pages/detail.js';
-import { renderProjectPage } from '../../src/viewer/pages/project.js';
+import { galleryKey, renderProjectPage } from '../../src/viewer/pages/project.js';
 import { createProject, createWorkspace, ensureDefaultWorkspaceAndProject } from '../../src/workspaces.js';
 
 let allPass = true;
@@ -72,11 +72,15 @@ check('the Quality tab says it beside the score', panel.includes('>Not ready</sp
 let page = (await renderProjectPage(project.id, 3001))!;
 check('the card and the header too', /class="score-chip score-chip--below"[^>]*>\d+ · review failed</.test(page) && page.includes('1 review open'), page.match(/<span class="score-chip[^/]*/)?.[0]);
 const roll = await evaluateProject([home], new Map());
-check('and the project roll-up', roll.canvases[0].ready === false && /signature/.test(roll.canvases[0].notReadyBecause ?? ''));
+check('and the project roll-up, whose verdict agrees with its rows', roll.canvases[0].ready === false && /signature/.test(roll.canvases[0].notReadyBecause ?? '') && roll.verdict.startsWith('REVIEW') && roll.verdict.includes('1 screen(s) not yet presentable'), roll.verdict);
 
 const before = evalCacheKey(home);
 review(record());
 check('a recorded review shows at once, though the design did not change', evalCacheKey(home) !== before);
+const open = galleryKey(listCanvases(), project.id);
+review({ ...record(), at: '2026-12-17T00:00:00.000Z' });
+check('on an open project page too', galleryKey(listCanvases(), project.id) !== open);
+review(record());
 const empty = addVariant(home.id, 'empty').canvas;
 const variantKey = evalCacheKey(empty);
 review(record(['world']));

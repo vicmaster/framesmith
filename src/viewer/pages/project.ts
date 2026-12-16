@@ -50,13 +50,14 @@ function openReview(ev: EvaluationResult): string | undefined {
  * id, versionHash, name, type, genre and designed states. versionHash alone
  * misses a rename, a genre change, a new state and a type change. Mirrors
  * galleryKey in client/project.ts, which computes it from /api/canvases. */
-export function galleryKey(rows: Array<CanvasSummary & { type?: string; genre?: string | null }>, projectId: string): string {
+export function galleryKey(rows: Array<CanvasSummary & { type?: string; genre?: string | null; reviewedAt?: string }>, projectId: string): string {
   return baseRows(rows, projectId)
     .map((r) => {
       const c = getCanvas(r.id);
       const type = r.type ?? (c ? resolveSurface(c).type : '');
       const genre = r.genre !== undefined ? r.genre : (c ? resolveGenre(c).genre : null);
-      return [r.id, r.versionHash, r.name, type, genre ?? '', (r.variants ?? []).map((v) => v.state).sort().join(',')].join('|');
+      const reviewedAt = r.reviewedAt ?? c?.metadata?.directionReview?.at ?? '';
+      return [r.id, r.versionHash, r.name, type, genre ?? '', (r.variants ?? []).map((v) => v.state).sort().join(','), reviewedAt].join('|');
     })
     .sort()
     .join('\n');
