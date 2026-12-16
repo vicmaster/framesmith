@@ -106,38 +106,45 @@ export function refPath(site: RefSite): string {
   return `${site.key}${site.at !== undefined ? `[${site.at}]` : ''}${site.sub ? `.${site.sub}` : ''}`;
 }
 
-/** Every `$ref` on a node the resolver resolves (contract M2), in the order
- * `deepResolve` visits them. */
-export function tokenRefs(node: SceneNode): Array<RefSite & { ref: string }> {
-  const out: Array<RefSite & { ref: string }> = [];
-  const isRef = (v: unknown): v is string => typeof v === 'string' && v.startsWith('$');
+/** Every string on a node where the resolver reads a `$ref` (contract M2), in
+ * the order `deepResolve` visits them, whether or not it is one. */
+export function tokenSites(node: SceneNode): Array<RefSite & { value: string }> {
+  const out: Array<RefSite & { value: string }> = [];
+  const isText = (v: unknown): v is string => typeof v === 'string';
   const rec = node as unknown as Record<string, unknown>;
   for (const [key, value] of Object.entries(rec)) {
     if (key === 'id' || key === 'type' || key === 'children' || COPY_PROPS.has(key)) continue;
-    if (isRef(value)) out.push({ key, ref: value });
+    if (isText(value)) out.push({ key, value });
   }
   for (const key of ['padding', 'cornerRadius']) {
     const arr = rec[key];
-    if (Array.isArray(arr)) arr.forEach((v, at) => { if (isRef(v)) out.push({ key, at, ref: v }); });
+    if (Array.isArray(arr)) arr.forEach((v, at) => { if (isText(v)) out.push({ key, at, value: v }); });
   }
   for (const key of NESTED_TOKEN_PROPS) {
     const obj = rec[key] as Record<string, unknown> | undefined;
-    if (obj && typeof obj === 'object' && isRef(obj.color)) out.push({ key, sub: 'color', ref: obj.color });
+    if (obj && typeof obj === 'object' && isText(obj.color)) out.push({ key, sub: 'color', value: obj.color });
   }
   const each = (key: string, subs: string[]) => {
     const arr = rec[key];
     if (!Array.isArray(arr)) return;
     arr.forEach((item, at) => {
       if (!item || typeof item !== 'object') return;
-      for (const sub of subs) { const v = (item as Record<string, unknown>)[sub]; if (isRef(v)) out.push({ key, at, sub, ref: v }); }
+      for (const sub of subs) { const v = (item as Record<string, unknown>)[sub]; if (isText(v)) out.push({ key, at, sub, value: v }); }
     });
   };
   each('series', ['stroke']);
   each('actions', ['fill', 'color', 'stroke']);
   const action = rec.action as Record<string, unknown> | undefined;
-  if (action && typeof action === 'object' && isRef(action.color)) out.push({ key: 'action', sub: 'color', ref: action.color });
+  if (action && typeof action === 'object' && isText(action.color)) out.push({ key: 'action', sub: 'color', value: action.color });
   each('segments', ['color']);
   return out;
+}
+
+/** Every `$ref` on a node the resolver resolves. */
+export function tokenRefs(node: SceneNode): Array<RefSite & { ref: string }> {
+  return tokenSites(node)
+    .filter((site) => site.value.startsWith('$'))
+    .map(({ value, ...site }) => ({ ...site, ref: value }));
 }
 
 export type TokenKind = 'color' | 'number' | 'typography' | 'elevation' | 'motion' | 'object';

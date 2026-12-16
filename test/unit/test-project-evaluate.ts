@@ -95,6 +95,17 @@ for (const c of drifting) states.set(c.id, []);
   check('coherent verdict', r.verdict.startsWith('COHERENT') || r.verdict.startsWith('REVIEW'), r.verdict);
 }
 
+// ── a screen with nothing a token could hold is no adoption outlier ─────────
+{
+  const layoutOnly = createCanvas('Layout only');
+  delete layoutOnly.root.fill;
+  layoutOnly.root.children = [{ id: 'lo', type: 'frame', name: 'lo', layout: 'vertical', width: '100%' }];
+  const set = [coherentScreen('A'), coherentScreen('B'), coherentScreen('C'), layoutOnly];
+  const r = await evaluateProject(set, new Map(set.map((c) => [c.id, [] as string[]])));
+  check('its row reports null token usage', r.canvases.find((c) => c.canvasId === layoutOnly.id)?.tokenUsagePercent === null);
+  check('and it is not flagged for token adoption', !r.findings.some((f) => f.kind === 'token-adoption'), JSON.stringify(r.findings));
+}
+
 // ── state coverage aggregation + variants feed rows ─────────────────────────
 {
   const tableScreen = createCanvas('Orders');
