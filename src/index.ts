@@ -1737,7 +1737,7 @@ server.tool(
 // --- canvas_diff ---
 server.tool(
   'canvas_diff',
-  'Compare two canvases visually. Returns a diff image highlighting changed regions in red, plus a change percentage.',
+  'Compare two canvases visually. Returns a diff image highlighting changed regions in red (a JPEG, with a note, when it is too large to send as PNG), plus a change percentage.',
   {
     canvasId1: z.string().describe('First canvas ID'),
     canvasId2: z.string().describe('Second canvas ID'),

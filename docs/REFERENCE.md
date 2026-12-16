@@ -355,7 +355,7 @@ Copy subtrees from one canvas into another (or duplicate within one) — the cro
 
 Render canvas to PNG (returned as base64 image).
 
-**A picture too large to send.** MCP clients close the connection on an answer over about 10 MB, and every framesmith tool goes with it; one screen with a large photo can pass that. So when an answer's pictures come to more than 8 MB, the large ones are sent as JPEG, at full size where that fits and smaller where it doesn't, and a `Large picture:` note says which and at what size. For every pixel as PNG, use [`export`](#export): it writes a file. The same holds for `screenshot_responsive`, `canvas_diff`, `canvas_sync_from_url` and `canvas_stress`; the numbers those report are measured before the picture changes. A picture past about 100 MB is not sent at all, and the error says what to do.
+**A picture too large to send.** MCP clients close the connection on an answer over about 10 MB, and every framesmith tool goes with it; one screen with a large photo can pass that. So when an answer's pictures come to more than 8 MB, the large ones are sent as JPEG, at full size where that fits and smaller where it doesn't, and a `Large picture:` note says which and at what share of their width and height. A JPEG has no transparency: clear parts turn white. For every pixel as PNG, use [`export`](#export): it writes a file. The same holds for `screenshot_responsive`, `canvas_diff`, `canvas_sync_from_url` and `canvas_stress`; the numbers those report are measured before the picture changes. A picture past about 100 MB is not sent at all, and the error says what to do.
 
 | Param | Type | Description |
 |-------|------|-------------|

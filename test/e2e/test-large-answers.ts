@@ -77,7 +77,7 @@ try {
   check('so does a whole page', whole.pictures.length === 1 && whole.size < 10 * 1024 * 1024, `${whole.size} ${whole.text}`);
 
   const huge = await tool('screenshot', { canvasId: long, fullPage: true, scale: 3 });
-  check('one past what Chrome can read back is refused, with what to do', huge.pictures.length === 0 && /smaller scale/.test(huge.text), huge.text);
+  check('one past what Chrome can read back is refused, with what to do', huge.pictures.length === 0 && /export/.test(huge.text), huge.text);
 
   const sizes = await tool('screenshot_responsive', { canvasId: heavy });
   check('several pictures fit together', sizes.pictures.length === 3 && sizes.size < 10 * 1024 * 1024, `${sizes.pictures.length} ${sizes.size} ${sizes.text}`);
