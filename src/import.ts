@@ -118,7 +118,7 @@ export const DOM_WALKER_SOURCE = `(function (rootSelector, whitelist) {
       // pages; empty for unresolvable snippet-relative paths) — fall back to
       // the raw attribute so the report can still name the source.
       node.attrs.src = el.currentSrc || el.src || el.getAttribute('src') || undefined;
-      node.attrs.alt = el.getAttribute('alt') || undefined;
+      node.attrs.alt = el.getAttribute('alt') ?? undefined;
     }
     if ((el.tagName === 'TD' || el.tagName === 'TH') && el.rowSpan > 1) {
       node.attrs.rowSpan = el.rowSpan;
@@ -367,10 +367,12 @@ export function domToSceneGraph(raw: RawDomNode, opts: DomToSceneOptions = {}): 
     // ── media ──
     if (node.tag === 'img') {
       const out: SceneNode = { id: nextId('image'), type: 'image', width: node.rect.w, height: node.rect.h };
-      if (node.attrs.src && /^(https?:|data:)/.test(node.attrs.src)) out.src = node.attrs.src;
-      else {
+      if (node.attrs.src && /^(https?:|data:)/.test(node.attrs.src)) {
+        out.src = node.attrs.src;
+        if (node.attrs.alt !== undefined) out.alt = node.attrs.alt;
+      } else {
         out.fill = '#E5E7EB';
-        report.warnings.push(`Image "${node.attrs.src ?? node.attrs.alt ?? 'unnamed'}" has a non-absolute src — imported as a placeholder fill.`);
+        report.warnings.push(`Image "${node.attrs.src ?? (node.attrs.alt || 'unnamed')}" has a non-absolute src — imported as a placeholder fill.`);
         out.type = 'frame';
       }
       return count(out);

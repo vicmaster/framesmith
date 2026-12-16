@@ -239,6 +239,9 @@ export interface SceneNode {
 
   // Image
   src?: string;
+  /** What the picture shows, for someone who can't see it; "" when it is
+   * decoration. Rendered as the img's alt, never as text. */
+  alt?: string;
   objectFit?: 'cover' | 'contain' | 'fill' | 'none';
 
   // Icon — `icon` accepts a Lucide name ("search") or a Material Symbols
