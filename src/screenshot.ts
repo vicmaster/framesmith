@@ -240,6 +240,9 @@ export interface LayoutRect {
   scrollHeight?: number;
   clientHeight?: number;
   ellipsis?: boolean;
+  /** The height overflow is only glyphs reaching past their line, as they do at
+   * a tight line-height: every line fits and nothing is cut off. */
+  overhang?: boolean;
   /** Phase 30 slice D — a primitive whose label (a `data-fs-label` element)
    * is cut off by its designed one-line ellipsis. */
   truncated?: boolean;
@@ -260,6 +263,42 @@ export interface LayoutRect {
  * call site). Captures rects plus overflow data (scroll* vs client*, ellipsis)
  * only when content actually exceeds its box, so snapshots stay lean. */
 const LAYOUT_WALKER_SOURCE = `(function (rootId, depth) {
+  // Where the content under el ends, by its boxes and its lines (bottom), and
+  // how far the glyphs reach past those lines (overhang). What a box hides
+  // never reaches past it.
+  function contentEnd(el) {
+    var end = { bottom: -Infinity, overhang: 0 };
+    (function walk(node) {
+      for (var i = 0; i < node.childNodes.length; i++) {
+        var child = node.childNodes[i];
+        if (child.nodeType === 3 && child.textContent.trim()) {
+          var lineHeight = parseFloat(getComputedStyle(node).lineHeight);
+          var range = document.createRange();
+          range.selectNodeContents(child);
+          var lines = range.getClientRects();
+          for (var j = 0; j < lines.length; j++) {
+            var bottom = isNaN(lineHeight) ? lines[j].bottom : (lines[j].top + lines[j].bottom + lineHeight) / 2;
+            end.bottom = Math.max(end.bottom, bottom);
+            end.overhang = Math.max(end.overhang, lines[j].bottom - bottom);
+          }
+        } else if (child.nodeType === 1) {
+          var style = getComputedStyle(child);
+          var box = child.getBoundingClientRect();
+          // An inline box (a link in a sentence) is as tall as its glyphs, not its line.
+          var inline = style.display === 'inline' && /^(a|span)$/i.test(child.nodeName);
+          if (box.height > 0 && !inline) end.bottom = Math.max(end.bottom, box.bottom);
+          if (style.overflowY === 'visible') walk(child);
+        }
+      }
+    })(el);
+    return end;
+  }
+  function onlyOverhang(el) {
+    if (getComputedStyle(el).overflowY !== 'visible') return false;
+    var end = contentEnd(el);
+    var inner = el.getBoundingClientRect().top + el.clientTop + el.clientHeight;
+    return end.overhang > 0 && end.bottom <= inner + 1 && el.scrollHeight - el.clientHeight <= end.overhang + 1;
+  }
   function getRect(el, currentDepth) {
     var nodeId = el.getAttribute('data-node-id');
     if (!nodeId) return null;
@@ -277,6 +316,7 @@ const LAYOUT_WALKER_SOURCE = `(function (rootId, depth) {
       result.scrollHeight = el.scrollHeight;
       result.clientHeight = el.clientHeight;
       if (getComputedStyle(el).textOverflow === 'ellipsis') result.ellipsis = true;
+      if (el.scrollHeight > el.clientHeight && onlyOverhang(el)) result.overhang = true;
     }
     if (el.hasAttribute('data-fs-primitive')) {
       var labels = el.querySelectorAll('[data-fs-label]');
