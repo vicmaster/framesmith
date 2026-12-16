@@ -947,7 +947,7 @@ server.tool(
   'replace_matching_properties',
   `Bulk property edit: find every node whose properties equal ALL the \`match\` entries (AND across keys) and apply the \`set\` properties to each in one call — instead of hand-writing one batch_design U() per node ("set width: "100%" on all nodes currently width: 110" is one call, not 68).
 
-A picture shown by read_nodes as "<inline …>" cannot be matched or written; a src in `set` can be a file path, as in batch_design. Matching is by value equality: numbers/strings literally (a $token ref like "$surface" matches as its literal string), structured values (gradient, shadows, padding arrays) by shape. Narrow the blast radius with \`scope\` (limit to a subtree) and/or \`type\` (only nodes of that type). \`set\` cannot change id or type — use batch_design R() to retype a node.
+A picture shown by read_nodes as "<inline …>" cannot be matched or written; a src in \`set\` can be a file path, as in batch_design. Matching is by value equality: numbers/strings literally (a $token ref like "$surface" matches as its literal string), structured values (gradient, shadows, padding arrays) by shape. Narrow the blast radius with \`scope\` (limit to a subtree) and/or \`type\` (only nodes of that type). \`set\` cannot change id or type — use batch_design R() to retype a node.
 
 ALWAYS preview with dryRun: true first when the match value could be common (width: 150 can match far more nodes than intended): it returns the matched nodes ({ id, type, name }) and count without writing. The non-dry result returns the same match list plus ok — mirrors batch_design's shape.`,
   {
