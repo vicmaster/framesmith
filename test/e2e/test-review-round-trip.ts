@@ -116,7 +116,7 @@ const viewer = await startViewer(await freePort());
 const base = `http://127.0.0.1:${viewer}`;
 const page = await (await fetch(`${base}/project/${created.projectId}`)).text();
 const file = await fetch(`${base}/project/${created.projectId}/review`);
-check('the viewer has a button for it', page.includes(`href="/project/${created.projectId}/review"`) && file.status === 200 && /attachment; filename=".*-review\.html"/.test(file.headers.get('content-disposition') ?? '') && (await file.text()).includes('Send comments'));
+check('the viewer has a button for it', page.includes(`href="/project/${created.projectId}/review"`) && file.status === 200 && /attachment;.*filename\*=UTF-8''.*-review\.html/.test(file.headers.get('content-disposition') ?? '') && (await file.text()).includes('Send comments'));
 check('and nothing for a project that is not there', (await fetch(`${base}/project/nope/review`)).status === 404);
 
 await shutdown();

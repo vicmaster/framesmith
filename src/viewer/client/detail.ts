@@ -271,7 +271,7 @@ export function detailScript(canvas: Canvas, w: number, h: number, surfaceType: 
       }
       const when = document.createElement('span');
       when.className = 'fb-when';
-      const size = { tablet: 'on a tablet', mobile: 'on a phone' }[entry.size] || (/^w\\d+$/.test(entry.size || '') ? 'at ' + entry.size.slice(1) + 'px' : '');
+      const size = (entry.size === 'tablet' ? 'on a tablet' : entry.size === 'mobile' ? 'on a phone' : '') || (/^w\\d+$/.test(entry.size || '') ? 'at ' + entry.size.slice(1) + 'px' : '');
       const from = [entry.by, size].filter(Boolean).join(' ');
       when.textContent = (from ? from + ' · ' : '') + new Date(entry.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       top.appendChild(when);

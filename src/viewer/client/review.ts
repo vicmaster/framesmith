@@ -123,7 +123,7 @@ export function reviewScript(deleteIcon: string): string {
     $('untarget').hidden = !target;
   }
   $('untarget').onclick = () => { choose(null); $('words').focus(); };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && target) choose(null); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && target && !$('words').value.trim()) choose(null); });
 
   // ── comments ──────────────────────────────────────────────────────────────
   const here = () => comments.filter((c) => c.canvasId === screen.canvasId && c.size === size.key);
@@ -207,7 +207,7 @@ export function reviewScript(deleteIcon: string): string {
     const file = { framesmithReview: 1, reviewer: reviewer(), title: data.title, at: new Date().toISOString(),
       screens: data.screens.map((s) => ({ canvasId: s.canvasId, name: s.name, versionHash: s.versionHash,
         comments: comments.filter((c) => c.canvasId === s.canvasId).map(({ canvasId, about, ...c }) => c) })).filter((s) => s.comments.length) };
-    const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/\\p{M}/gu, '').normalize('NFC').replace(/[^\\p{L}\\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
     const name = [slug(data.title) || 'design', 'comments', slug(reviewer())].filter(Boolean).join('-') + '.json';
     const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
     const link = el('a', { href: url, download: name });

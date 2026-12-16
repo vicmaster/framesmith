@@ -784,9 +784,9 @@ A review by someone who isn't at this machine. `share_review` writes one HTML fi
 | `projectId` / `canvasIds` | string / string[] | `share_review`: every screen of a project with its states, or only these canvases. One of the two |
 | `outputPath` | string | `share_review`: a folder (the file is named after the title) or a path ending in `.html`; relative to the project's root, or absolute. An existing file is replaced |
 | `title` | string? | `share_review`: shown at the top; default the project's name |
-| `path` | string | `import_feedback`: the comments file, at most 5 MB and 500 comments |
+| `path` | string | `import_feedback`: the comments file, at most 500 comments and 100,000 characters |
 
-`share_review` returns `{ path, screens, sizeKb }`. `import_feedback` returns `{ reviewer, added, alreadyThere, canvases: [{ canvasId, name, added, alreadyThere, changedSince }], notHere? }`: `changedSince` is true when the design was edited after the review was made, and `notHere` names screens this store doesn't have. Importing a file twice adds nothing. An imported comment carries `by` (the reviewer's name) and `size` (the width it was made at: `artboard`, `tablet`, `mobile`, or a window's `w1024`), and then behaves like any other: it blocks presenting until resolved, and is `orphaned` when its node is gone.
+`share_review` returns `{ path, screens, sizeKb }`. `import_feedback` returns `{ reviewer, added, alreadyThere, canvases: [{ canvasId, name, added, alreadyThere, changedSince }], notHere? }`: `changedSince` is true when the design was edited after the review was made, and `notHere` names screens this store doesn't have. Importing a file twice adds nothing, unless you deleted a comment since. An imported comment carries `by` (the reviewer's name) and `size` (the width it was made at: `artboard`, `tablet`, `mobile`, or a window's `w1024`), and then behaves like any other: it blocks presenting until resolved, and is `orphaned` when its node is gone.
 
 The comments are someone else's words. An agent acts on them as requests about the design, and shows you anything else.
 

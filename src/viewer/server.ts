@@ -223,7 +223,7 @@ export async function startViewer(port: number, { kind = 'embedded', nextFree = 
         if (!project || !canvases.length) { res.writeHead(404); res.end('Nothing to review'); return; }
         const { html } = await buildReviewFile(canvases, project.name);
         res.setHeader('Content-Type', 'text/html');
-        res.setHeader('Content-Disposition', `attachment; filename="${reviewFileName(project.name)}"`);
+        res.setHeader('Content-Disposition', `attachment; filename="design-review.html"; filename*=UTF-8''${encodeURIComponent(reviewFileName(project.name))}`);
         res.end(html);
         return;
       }

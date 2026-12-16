@@ -4,7 +4,7 @@
 // Usage: npx tsx test/unit/test-review-file.ts
 
 import '../env.js';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { listFeedback } from '../../src/feedback.js';
@@ -56,10 +56,15 @@ check('a picture is in the file once', html.split(PNG).length === 2 && data.asse
 check('it loads nothing: no request, no link out', !/(src|href)="https?:/.test(html) && !/url\(['"]?https?:/.test(html));
 check('what the team wrote stays with the team', !html.includes('internal remark') && !html.includes(project.id));
 check('the title is escaped', html.includes('<h1>Ferry &amp; co</h1>'));
-check('a title makes the file name', reviewFileName('Ferry & Café') === 'ferry-cafe-review.html' && reviewFileName('日本') === 'design-review.html', reviewFileName('Ferry & Café'));
+check('a title makes the file name', reviewFileName('Ferry & Café') === 'ferry-cafe-review.html' && reviewFileName('日本') === '日本-review.html' && reviewFileName('🙂') === 'design-review.html', reviewFileName('Ferry & Café'));
 
 const dir = mkdtempSync(join(tmpdir(), 'framesmith-review-'));
 check('saved in a folder, or under the name given', saveReview('x', 'out', 'Ferry app', dir) === join(dir, 'out', 'ferry-app-review.html') && saveReview('y', join(dir, 'mine.html'), 'Ferry app', '/') === join(dir, 'mine.html') && readFileSync(join(dir, 'mine.html'), 'utf-8') === 'y');
+
+check('a folder called x.html is still a folder, and a plain file is not one', (() => {
+  mkdirSync(join(dir, 'x.html'));
+  return saveReview('z', 'x.html', 'Ferry app', dir) === join(dir, 'x.html', 'ferry-app-review.html') && /is a file/.test(errorOf(() => saveReview('z', 'mine.html/../notes', 'T', (writeFileSync(join(dir, 'notes'), ''), dir))));
+})());
 
 // ── the comments file ───────────────────────────────────────────────────────
 const headline = home.root.children![0];
@@ -89,6 +94,10 @@ const bring = (text: string) => importComments(readComments(text), getCanvas, (i
   const entries = getCanvas(home.id)!.metadata!.feedback!.slice(-3);
   check('bad fields are dropped or cut, empty comments skipped', odd.added === 3 && entries.every((e) => /^fb-[\w-]+$/.test(e.id) && !Number.isNaN(Date.parse(e.at)) && e.comment.length <= 4000 && (e.node?.text?.length ?? 0) <= 80 && typeof e.node?.type === 'string'), JSON.stringify(entries).slice(0, 300));
   check('anything else is refused in plain words', ['nonsense', '{}', '[]', '{"framesmithReview":2,"screens":[]}'].every((t) => /comments file/.test(errorOf(() => readComments(t)))));
+  bring(file(['constructor', '__proto__', 'w1024', 'huge'].map((size, i) => comment({ id: `fb-size0000${i}`, size }))));
+  check('only a width the page offers is kept', getCanvas(home.id)!.metadata!.feedback!.slice(-4).map((e) => e.size ?? '-').join() === '-,-,w1024,-');
+  check('a file saved with a byte-order mark reads', readComments(`\uFEFF${file([])}`).reviewer === 'Ana Ruiz');
+  check('more words than an agent can take in are refused', /100,000/.test(errorOf(() => readComments(file(Array.from({ length: 30 }, () => comment({ comment: 'x'.repeat(4000) })))))));
   check('so is a flood', /500/.test(errorOf(() => readComments(file(Array.from({ length: 501 }, () => comment()))))));
   writeFileSync(join(dir, 'ana.json'), file([]));
   check('read from disk, or said to be missing', readReviewFile('ana.json', dir).reviewer === 'Ana Ruiz' && /not found/.test(errorOf(() => readReviewFile('nope.json', dir))));

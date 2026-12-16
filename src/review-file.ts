@@ -49,10 +49,13 @@ interface ReviewComments {
   screens: Array<{ canvasId: string; name?: string; versionHash?: string; comments: Array<Partial<FeedbackEntry>> }>;
 }
 
-/** The canvases a project's review shows: each screen, then its states. */
+/** The canvases a project's review shows, in the order they were made: each
+ * screen, then its states. */
 export function reviewCanvases(projectId: string): Canvas[] {
   const rows = listCanvases();
+  const made = (id: string) => getCanvas(id)?.createdAt ?? '';
   return baseRows(rows, projectId)
+    .sort((a, b) => made(a.id).localeCompare(made(b.id)))
     .flatMap((row) => [row.id, ...(row.variants ?? []).map((v) => v.canvasId)])
     .flatMap((id) => getCanvas(id) ?? [])
     .filter((canvas) => canvas.root.children?.length);
@@ -116,19 +119,24 @@ async function chromeFonts(): Promise<string> {
 
 const MAX_COMMENTS = 500;
 const MAX_COMMENT = 4000;
+/** All of a file's words together: an agent reads them in one go. */
+const MAX_WORDS = 100_000;
+const SIZE = /^(artboard|tablet|mobile|w\d{3,4})$/;
 const line = (value: unknown, max: number): string | undefined =>
   (typeof value === 'string' && value.trim() ? value.replace(/\s+/g, ' ').trim().slice(0, max) : undefined);
 
 /** A comments file, checked: it comes from someone else. Throws when it is not one. */
 export function readComments(text: string): ReviewComments {
   let file: ReviewComments | undefined;
-  try { file = JSON.parse(text); } catch { /* not JSON */ }
+  try { file = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { /* not JSON */ }
   if (file?.framesmithReview !== 1 || !Array.isArray(file.screens)) {
     throw new Error('This is not a comments file from a framesmith review. The reviewer gets one by pressing "Send comments" in the page.');
   }
 
   const screens = file.screens.flatMap((s) => (s && typeof s.canvasId === 'string' && Array.isArray(s.comments) ? [s] : []));
   if (screens.reduce((n, s) => n + s.comments.length, 0) > MAX_COMMENTS) throw new Error(`The file holds more than ${MAX_COMMENTS} comments.`);
+  const words = screens.flatMap((s) => s.comments).reduce((n, c) => n + (typeof c?.comment === 'string' ? Math.min(c.comment.length, MAX_COMMENT) : 0), 0);
+  if (words > MAX_WORDS) throw new Error(`The comments are longer than ${MAX_WORDS.toLocaleString('en')} characters together.`);
   return { framesmithReview: 1, reviewer: line(file.reviewer, 60), screens };
 }
 
@@ -156,7 +164,7 @@ export function addComments(canvas: Canvas, screen: ReviewComments['screens'][nu
     feedback.push({
       id, comment, at,
       by: reviewer ?? 'Reviewer',
-      ...(line(raw.size, 20) ? { size: line(raw.size, 20) } : {}),
+      ...(typeof raw.size === 'string' && SIZE.test(raw.size) ? { size: raw.size } : {}),
       ...(onNode ? { nodeId: onNode, node: { type: line(raw.node?.type, 30) ?? 'node', ...(name ? { name } : {}), ...(words ? { text: words } : {}) } } : {}),
     });
     present.add(id);
@@ -168,7 +176,7 @@ export function addComments(canvas: Canvas, screen: ReviewComments['screens'][nu
 
 /** A file name a title makes: "Ferry app" → ferry-app-review.html. */
 export const reviewFileName = (title: string): string =>
-  `${title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'design'}-review.html`;
+  `${title.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'design'}-review.html`;
 
 /** A path from the user: relative to `root`, absolute, or under ~. */
 const userPath = (path: string, root: string): string => resolve(root, path.replace(/^~(?=$|[/\\])/, homedir()));
@@ -176,7 +184,11 @@ const userPath = (path: string, root: string): string => resolve(root, path.repl
 /** Writes a review to a folder (named after its title) or an .html file. */
 export function saveReview(html: string, outputPath: string, title: string, root: string): string {
   const target = userPath(outputPath, root);
-  const path = /\.html?$/i.test(target) ? target : join(target, reviewFileName(title));
+  const there = statSync(target, { throwIfNoEntry: false });
+  const named = /\.html?$/i.test(target) && !there?.isDirectory();
+  if (there?.isFile() && !named) throw new Error(`"${outputPath}" is a file. Give a folder, or a name ending in .html.`);
+
+  const path = named ? target : join(target, reviewFileName(title));
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, html);
   return path;
