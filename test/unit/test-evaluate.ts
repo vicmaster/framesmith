@@ -120,7 +120,7 @@ I(card2, {type: "text", name: "card-value2", content: "12,847", fontSize: 32, fo
   const errors = result.issues.filter(i => i.severity === 'error');
   assert(errors.length === 0, `No critical errors`);
 
-  assert(result.stats.tokenUsagePercent > 0, `Uses design tokens: ${result.stats.tokenUsagePercent}%`);
+  assert((result.stats.tokenUsagePercent ?? 0) > 0, `Uses design tokens: ${result.stats.tokenUsagePercent}%`);
 
   console.log(`\n  Score: ${result.overallScore}/100`);
   result.categories.forEach(c => console.log(`    ${c.name}: ${c.score}/100 (${c.issueCount} issues)`));

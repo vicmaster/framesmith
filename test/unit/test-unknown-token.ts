@@ -439,7 +439,7 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
   const ev = await evaluateCanvas(typos, { mode: 'fast', categories: ['structure'] });
   check('a canvas whose only refs are typos reports 0% token usage', ev.stats.tokenUsagePercent === 0, String(ev.stats.tokenUsagePercent));
   const real = canvasWith([frame('a', { gap: '$space-md', fill: '$bg-surface' })]);
-  check('twin: real refs count', (await evaluateCanvas(real, { mode: 'fast', categories: ['structure'] })).stats.tokenUsagePercent > 0);
+  check('twin: real refs count, against the white page', (await evaluateCanvas(real, { mode: 'fast', categories: ['structure'] })).stats.tokenUsagePercent === 67);
 
   const ws = createWorkspace('inherits');
   setWorkspaceDesignSystem(ws.id, SYSTEM);
@@ -447,8 +447,47 @@ b=I("${tp.nodeId}", {type: "instance", name: "b", componentId: "${tc.nodeId}", o
   const inherits = createCanvas('inherits', project.id);
   inherits.root.children = [frame('a', { gap: '$space-md', fill: '$bg-surface', stroke: '#000000', layout: 'vertical' })];
   const iev = await evaluateCanvas(inherits, { mode: 'fast', categories: ['structure'] });
-  check('a canvas that inherits every token reports its real usage', iev.stats.tokenUsagePercent > 0, String(iev.stats.tokenUsagePercent));
+  check('a canvas that inherits every token reports its real usage', iev.stats.tokenUsagePercent === 50, String(iev.stats.tokenUsagePercent));
   check('...and its refs raise no unknown-token finding', !iev.issues.some((i) => i.rule === 'unknown-token'));
+}
+
+{
+  // Only what a token could hold counts: not layout words, positions, sizes,
+  // fonts or a picture's address.
+  const usage = async (children: SceneNode[], vars?: Canvas['variables']) => {
+    const canvas = vars ? canvasWith(children, vars) : canvasWith(children);
+    canvas.root.fill = '$bg-surface';
+    const ev = await evaluateCanvas(canvas, { mode: 'fast', categories: ['structure'] });
+    return { percent: ev.stats.tokenUsagePercent, warns: ev.issues.some((i) => /use design tokens/.test(i.message)) };
+  };
+  const words = { layout: 'vertical', alignItems: 'center', justifyContent: 'space-between', position: 'absolute', width: '100%', overflow: 'hidden', fontFamily: 'Inter' } as const;
+  const photo = (id: string) => ({ id, type: 'image', name: id, src: 'https://example.com/a.png', objectFit: 'cover', position: 'absolute', width: '100%' }) as SceneNode;
+
+  const share = await usage([frame('a', { ...words }), photo('p1'), photo('p2'), photo('p3')]);
+  check('a small design with pictures and no literal colour is at 100%', share.percent === 100 && !share.warns, JSON.stringify(share));
+
+  const pads = await usage([frame('a', { padding: ['$space-md', '$space-md'], fill: '#123456' })]);
+  check('each ref in a padding array counts', pads.percent === 75, JSON.stringify(pads));
+  const nested = await usage([frame('a', { borderBottom: { width: 1, color: '$accent' } }), frame('b', { borderBottom: { width: 1, color: '#123456' } })]);
+  check('border colours count, as a ref and as a literal', nested.percent === 67, JSON.stringify(nested));
+  const empty = await usage([frame('a', { fill: 'transparent', stroke: 'none' })]);
+  check('transparent and none are not literal colours', empty.percent === 100, JSON.stringify(empty));
+  const size = await usage([frame('a', { gap: 16, padding: 24, width: 'fit-content' })]);
+  check('a size written as a number is not counted', size.percent === 100, JSON.stringify(size));
+
+  const hand = await usage([frame('a', { ...words, fill: '#123456', stroke: '#654321' }), frame('b', { fill: '#222222' })]);
+  check('twin: a design coloured by hand warns', hand.percent === 25 && hand.warns, JSON.stringify(hand));
+
+  const shadow = frame('a', { shadow: '0 1px 2px rgba(0,0,0,0.2)' });
+  const colours = { colors: { 'bg-surface': '#FFFFFF' } };
+  check('a shadow counts only when the system has elevation tokens',
+    (await usage([shadow], colours)).percent === 100
+    && (await usage([shadow], { ...colours, elevation: { card: [{ x: 0, y: 1, blur: 2, color: '#000000' }] } } as Canvas['variables'])).percent === 50);
+
+  const none = canvasWith([frame('a', { ...words })]);
+  delete none.root.fill;
+  const nev = await evaluateCanvas(none, { mode: 'fast', categories: ['structure'] });
+  check('a canvas with nothing a token could hold reports null, and no warning', nev.stats.tokenUsagePercent === null && !nev.issues.some((i) => /use design tokens/.test(i.message)), String(nev.stats.tokenUsagePercent));
 }
 
 if (!allPass) {

@@ -34,7 +34,8 @@ export interface ProjectCanvasRow {
   blocking: number;
   states: string[];
   missingStates: string[];
-  tokenUsagePercent: number;
+  /** Null when the screen has no value a token could hold. */
+  tokenUsagePercent: number | null;
 }
 
 export interface ProjectEvaluation {
@@ -150,22 +151,21 @@ export async function evaluateProject(
   }
 
   // ── token adoption: a screen far below the others' norm is styling by hand.
-  const adopters = rows.filter((r) => r.tokenUsagePercent > 0);
+  const measured = rows.flatMap((r) => (r.tokenUsagePercent === null ? [] : [{ ...r, usage: r.tokenUsagePercent }]));
+  const adopters = measured.filter((r) => r.usage > 0);
   if (adopters.length >= 3) {
-    for (const row of rows) {
+    for (const row of measured) {
       const others = adopters.filter((r) => r.canvasId !== row.canvasId);
       if (others.length < 2) continue;
-      const mean = others.reduce((a, r) => a + r.tokenUsagePercent, 0) / others.length;
-      // Real trees dilute the ratio with content/layout strings — a healthy
-      // token-referencing screen sits around ~30-40%, so the outlier rule is
-      // relative: the rest average ≥25% and this screen reaches under 40% of
-      // that norm.
-      if (mean >= 25 && row.tokenUsagePercent <= mean * 0.4) {
+      const mean = others.reduce((a, r) => a + r.usage, 0) / others.length;
+      // Relative to the project: the rest mostly use tokens, and this screen
+      // reaches under 40% of their norm.
+      if (mean >= 50 && row.usage <= mean * 0.4) {
         findings.push({
           kind: 'token-adoption',
           severity: 'info',
           canvasIds: [row.canvasId],
-          detail: `"${row.name}" references tokens in ${row.tokenUsagePercent}% of string props while the rest of the project averages ${Math.round(mean)}% — hand-picked values drift from the system.`,
+          detail: `"${row.name}" uses tokens for ${row.usage}% of the values that could be one while the rest of the project averages ${Math.round(mean)}% — hand-picked values drift from the system.`,
           suggestion: 'The consistency lint lists the exact literals that equal existing tokens; canvas_autofix re-attaches the unique matches.',
         });
       }

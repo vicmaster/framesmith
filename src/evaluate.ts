@@ -7,7 +7,7 @@ import type { Canvas, SceneNode, DesignVariables, TabItem } from './types.js';
 import { getCanvasTokens } from './workspaces.js';
 import { renderToHtml, type RenderOptions } from './renderer.js';
 import { expandTree } from './expand.js';
-import { DERIVED_COLORS, lookupToken, refPath, themeTokens, tokenKind, tokenRefs, type RefSite, type TokenKind } from './variables.js';
+import { DERIVED_COLORS, lookupToken, refPath, themeTokens, tokenKind, tokenRefs, tokenSites, type RefSite, type TokenKind } from './variables.js';
 import { computeLayout, type LayoutRect } from './screenshot.js';
 import {
   checkCurrent, checkDesktopArtboard, checkHandbuiltTargetsApp, checkIconLabels, checkOverlays, checkPrimaryCount, checkRowRhythm, checkTruncation,
@@ -20,7 +20,7 @@ import { checkStates, STATE_RULES } from './state-checks.js';
 import { storedGenre } from './genre.js';
 import { relaxedByPreset, relaxedByGenre, canonicalGenre, genreRulesets, activeRulesets, composeRulesets, resolveSurface, deviceProfile, DEVICE_PROFILES, DEFAULT_DEVICE, MOBILE_RULES, DESKTOP_APP_RULES, DEFAULT_WINDOW, WINDOW_PROFILES, windowProfile, type SurfaceType } from './surfaces.js';
 import { checkArtboard, checkHandbuiltTargets, checkOneColumn, checkSafeAreaDetailed, checkSafeAreaFast, checkTabBars, checkTypeFloor, paddingSides, type MobileContext } from './mobile-rules.js';
-import { COPY_PROPS, CHROME_EDGE, FAB_SIZE, NAV_ACTION, TAPPABLE_PRIMITIVES, CLICKABLE_PRIMITIVES, CONTROL_OWNERS, LIST_ROW_HEIGHT, MENU_ROW_HEIGHT, NAV_ITEM_HEIGHT, PROPERTY_ROW_HEIGHT, buttonBox, desktopTargets, overlayTargets, effectivePosition, isDisabled, STATEFUL_TYPES, listRowMinHeight, navActions, pinsBottom, tabItemBox, tabItems } from './primitives.js';
+import { CHROME_EDGE, FAB_SIZE, NAV_ACTION, TAPPABLE_PRIMITIVES, CLICKABLE_PRIMITIVES, CONTROL_OWNERS, LIST_ROW_HEIGHT, MENU_ROW_HEIGHT, NAV_ITEM_HEIGHT, PROPERTY_ROW_HEIGHT, buttonBox, desktopTargets, overlayTargets, effectivePosition, isDisabled, STATEFUL_TYPES, listRowMinHeight, navActions, pinsBottom, tabItemBox, tabItems } from './primitives.js';
 
 // --- Types ---
 
@@ -104,7 +104,9 @@ export interface EvaluationResult {
     textNodes: number;
     frameNodes: number;
     maxDepth: number;
-    tokenUsagePercent: number;
+    /** Share of the values a token could hold that are token refs; null when
+     * the canvas has no such value. */
+    tokenUsagePercent: number | null;
     componentReusePercent: number;
   };
   mode: 'fast' | 'detailed' | 'llm';
@@ -717,6 +719,10 @@ function checkTypography(entries: NodeEntry[], variables: DesignVariables = {}, 
   return { score: Math.max(0, Math.min(100, Math.round(score))), issues };
 }
 
+/** Below this share of token refs a design is styled by hand. Real canvases
+ * sit at 0% or above 70% (235 measured). */
+const MIN_TOKEN_USAGE = 0.5;
+
 function checkStructure(entries: NodeEntry[], canvas: Canvas, tokens: DesignVariables, unknownTokens: boolean): CheckResult {
   const issues: EvaluationIssue[] = [];
   let score = 100;
@@ -765,23 +771,17 @@ function checkStructure(entries: NodeEntry[], canvas: Canvas, tokens: DesignVari
   }
 
   // Token usage, against the tokens the canvas resolves (its own and what it
-  // inherits). Copy and enum names are not style values, and a ref counts only
-  // when it is defined: a typo is not token use.
+  // inherits).
   const hasVariables = Object.keys(tokens.colors ?? {}).length > 0 || Object.keys(tokens.spacing ?? {}).length > 0;
-  if (hasVariables) {
-    const { refs, total } = tokenCensus(entries, tokens);
-    if (total > 0) {
-      const tokenPercent = Math.round((refs / total) * 100);
-      if (tokenPercent < 30) {
-        score -= 10;
-        issues.push({
-          category: 'structure',
-          severity: 'warning',
-          nodeId: entries[0].node.id,
-          message: `Only ${tokenPercent}% of values use design tokens ($variables). Using tokens improves consistency.`,
-        });
-      }
-    }
+  const { refs, total } = tokenCensus(entries, tokens);
+  if (hasVariables && total > 0 && refs / total < MIN_TOKEN_USAGE) {
+    score -= 10;
+    issues.push({
+      category: 'structure',
+      severity: 'warning',
+      nodeId: entries[0].node.id,
+      message: `Only ${refs} of the ${total} values a token could hold use design tokens ($variables). Using tokens improves consistency.`,
+    });
   }
 
   // Unknown icons — an icon name that resolves in neither set renders an
@@ -947,20 +947,35 @@ function checkUnknownIcons(canvas: Canvas): EvaluationIssue[] {
   return issues;
 }
 
-/** The token census: top-level string style props, and how many of them are
- * refs the tokens define. */
+/** The token census: the values a token could hold, and how many of them are
+ * refs to a token of the right kind. A literal counts when it is a colour, or
+ * a shadow in a system with elevation tokens. Sizes written by hand don't: most
+ * good designs keep some, and "100%" or "fit-content" can't be a token. */
 function tokenCensus(entries: NodeEntry[], tokens: DesignVariables): { refs: number; total: number } {
+  const hasElevation = Object.keys(tokens.elevation ?? {}).length > 0;
   let refs = 0;
   let total = 0;
+
   for (const { node } of entries) {
-    for (const [key, val] of Object.entries(node)) {
-      if (key === 'id' || key === 'type' || key === 'children' || COPY_PROPS.has(key) || typeof val !== 'string') continue;
-      total++;
-      if (val.startsWith('$') && tokenKind(val.slice(1), tokens) !== undefined) refs++;
+    for (const { value, ...site } of tokenSites(node)) {
+      const accepts = siteAccepts(site);
+
+      if (value.startsWith('$')) {
+        if (accepts.length === 0) continue;
+        total++;
+        const kind = tokenKind(value.slice(1), tokens);
+        if (kind && accepts.includes(kind)) refs++;
+      } else if (!NO_PAINT.test(value.trim()) && (accepts.includes('color') || (hasElevation && accepts.includes('elevation')))) {
+        total++;
+      }
     }
   }
+
   return { refs, total };
 }
+
+/** Paint values that name no colour, so no token could replace them. */
+const NO_PAINT = /^(none|transparent|inherit|currentcolor)?$/i;
 
 // ── Phase 32 slice C: unknown-token (FR-C1, FR-C2; contracts M2–M6) ─────────
 
@@ -3228,7 +3243,7 @@ export async function evaluateCanvas(
       textNodes,
       frameNodes,
       maxDepth,
-      tokenUsagePercent: census.total > 0 ? Math.round((census.refs / census.total) * 100) : 0,
+      tokenUsagePercent: census.total > 0 ? Math.round((census.refs / census.total) * 100) : null,
       componentReusePercent: totalNodes > 0 ? Math.round((instanceNodes / totalNodes) * 100) : 0,
     },
     mode: options.mode,

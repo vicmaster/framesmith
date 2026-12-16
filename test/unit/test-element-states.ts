@@ -260,8 +260,8 @@ for (const s of ['rest', 'hover', 'focus', 'pressed'] as const) {
       children: Array.from({ length: 10 }, (_, i) => ({ id: `b${i}`, type: 'button', label: 'B', size: 'sm', fill: '$accent', color: '#FFFFFF', stroke: '#EEEEEE', ...(st ? { state: st } : {}) })) },
     metadata: { surface: { type: 'desktop-app', device: 'window-1440' } },
   } as Canvas);
-  const tokenWarn = async (st?: SceneNode['state']) => (await evaluateCanvas(sheet(st), { mode: 'fast' })).issues.filter((i) => /use design tokens/.test(i.message)).length;
-  check('F5: a states sheet\'s state props do not count against token adoption', (await tokenWarn('hover')) === (await tokenWarn()));
+  const usage = async (st?: SceneNode['state']) => (await evaluateCanvas(sheet(st), { mode: 'fast' })).stats.tokenUsagePercent;
+  check('F5: a states sheet\'s state props do not count against token adoption', (await usage('hover')) === (await usage()));
 }
 
 // ── Verify round 1: mutation kills ──────────────────────────────────────
