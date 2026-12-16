@@ -306,10 +306,12 @@ export function compareLayouts(
     }
   }
 
-  // A scrolling panel's vertical overflow is scrolling, not a clip.
+  // A scrolling panel's vertical overflow is scrolling, not a clip, and glyphs
+  // reaching past a tight line cut nothing off.
+  const clipsDown = (r: FlatRect): boolean =>
+    !r.scrolls && !r.overhang && r.scrollHeight !== undefined && r.clientHeight !== undefined && r.scrollHeight > r.clientHeight + 1;
   const clips = (r: FlatRect): boolean =>
-    (r.scrollWidth !== undefined && r.clientWidth !== undefined && r.scrollWidth > r.clientWidth + 1) ||
-    (!r.scrolls && r.scrollHeight !== undefined && r.clientHeight !== undefined && r.scrollHeight > r.clientHeight + 1);
+    (r.scrollWidth !== undefined && r.clientWidth !== undefined && r.scrollWidth > r.clientWidth + 1) || clipsDown(r);
 
   for (const [id, r] of pert) {
     if (findings.length >= FINDING_CAP) break;
@@ -327,7 +329,7 @@ export function compareLayouts(
       // Report the axis that actually overflows (vertical clip on a fixed-
       // height box is the common wrap case).
       // A scroller's vertical overflow is scrolling, so its clip is the width.
-      const vertical = !r.scrolls && r.scrollHeight !== undefined && r.clientHeight !== undefined && r.scrollHeight > r.clientHeight + 1;
+      const vertical = clipsDown(r);
       const scroll = vertical ? r.scrollHeight : r.scrollWidth;
       const box = vertical ? r.clientHeight : r.clientWidth;
       // The page outgrowing its fixed artboard vertically is scrolling, not

@@ -67,6 +67,32 @@ I(card, { type: "text", content: "$1.52M", fontSize: 20, fontWeight: 600 })
     check(`fluid fixture: ${name} → clean`, !r.skipped && r.findings.filter((f) => f.severity === 'warning').length === 0, JSON.stringify(r.findings));
   }
 
+  // TIGHT: below a line-height of about 1.1 the glyphs' box is taller than the
+  // line's. A frame whose minHeight hid that at rest has nothing cut when it grows.
+  const heading = (frame: string, text = '') => {
+    const canvas = createCanvas('stress-heading');
+    canvas.root.width = W; canvas.root.height = H;
+    parseAndExecute(canvas.root, `
+hero=I("document", { type: "frame", name: "hero", width: 500, ${frame} })
+I(hero, { type: "text", name: "heading", content: "Hot metal", fontSize: 60, lineHeight: 0.9, fontWeight: 700${text} })
+I("document", { type: "text", content: "Below", fontSize: 14 })
+`, canvas);
+    return canvas;
+  };
+  const clipsOf = async (canvas: Canvas) => (await stress(canvas, 'long-text')).findings.filter((f) => f.kind === 'clip' && f.severity === 'warning');
+  const tight = await clipsOf(heading('minHeight: 108'));
+  check('a tight heading in a minHeight that fits two lines is not cut off', tight.length === 0, JSON.stringify(tight));
+  const nested = await clipsOf(heading('minHeight: 108, layout: "vertical", padding: [0, 24]'));
+  check('nor in a padded column', nested.length === 0, JSON.stringify(nested));
+  const linked = await clipsOf(heading('minHeight: 108', ', links: [{ start: 0, end: 3 }]'));
+  check('nor with a link in it', linked.length === 0, JSON.stringify(linked));
+  const fixed = await clipsOf(heading('height: 108'));
+  check('twin: a fixed height the lines outgrow is still reported', fixed.length === 1, JSON.stringify(fixed));
+  const fixedText = await clipsOf(heading('minHeight: 108', ', height: 60'));
+  check('twin: so is a text whose own fixed height its lines outgrow', fixedText.length >= 1, JSON.stringify(fixedText));
+  const eaten = await clipsOf(heading('height: 250, padding: 24, overflow: "hidden"'));
+  check('twin: and one that hides what does not fit', eaten.length === 1, JSON.stringify(eaten));
+
   // TABLE: empty/many render without breakage on a fluid table.
   const tbl = createCanvas('stress-table');
   tbl.root.width = W; tbl.root.height = H;
