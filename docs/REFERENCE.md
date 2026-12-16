@@ -478,7 +478,7 @@ Read and write design tokens (colors, spacing, radius, typography — plus `elev
 - A role no layer defines needs a `fontSize`; without one the write is refused and nothing changes.
 - A removal affects its own layer only. If a layer above defines the same thing, it shows through again, and the reply adds a `Still inherited: …` line naming it.
 
-The generators and presets (`generate_design_system`, `generate_scale`, `*_apply_preset`) replace the roles they write whole.
+The generators and presets (`generate_design_system`, `generate_scale`, `*_apply_preset`) replace the roles they write whole, in the layer they write to. At canvas scope, `generate_design_system` and `apply_preset` keep the fields an inherited role already sets and fill in only the missing ones.
 
 Reference an elevation token from a node as `shadow: "$elevation.raised"` (resolves to the layered `shadows` array; an explicit `shadows` on the node wins).
 
@@ -526,7 +526,7 @@ Returns `{ projectId, direction: { candidates, seed, chosen, chosenBy, at } | nu
 
 ### `project_set_design_system` / `project_get_design_system` / `project_apply_preset`
 
-Same shape, but at the project layer between workspace and canvas. Use for sub-brand overrides (e.g., a `Marketing` project that overrides one color while inheriting everything else from the workspace).
+Same shape, but at the project layer between workspace and canvas. Use for sub-brand overrides (e.g., a `Marketing` project that overrides one color while inheriting everything else from the workspace). Writes follow "What a write changes" under `set_variables`.
 
 ### `get_fonts` / `set_fonts`
 

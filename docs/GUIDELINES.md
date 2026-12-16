@@ -366,7 +366,7 @@ Authoring rules:
 
 A name defined in both `spacing` and `radius` (the presets define `sm`, `md` and `lg` in both) resolves by the property it sits on: `cornerRadius` reads `radius` first, every other property reads `spacing` first. Under the dark preset `cornerRadius: "$md"` is 8 and `gap: "$md"` is 16.
 
-Merge semantics are per-category: a project that only sets `colors` doesn't reset the workspace's `spacing`/`radius`/`typography`. A canvas that only overrides `colors.primary` keeps every other workspace color.
+Layers merge token by token: a project that only sets `colors` doesn't reset the workspace's `spacing`/`radius`/`typography`, and a canvas that only overrides `colors.primary` keeps every other workspace color. A type role counts as one token, so a layer that defines it overrides the inherited role whole.
 
 ## Direction before build (every screen)
 
