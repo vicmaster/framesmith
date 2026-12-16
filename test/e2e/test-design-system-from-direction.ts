@@ -99,8 +99,8 @@ try {
 
   // A ground and ink that don't read are refused at the roll. A record an older
   // version rolled can still hold them: they are kept out, and the result says why.
-  const refused = await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
-  check('a pair under AA is refused at the roll', JSON.stringify(refused).includes('text needs 4.5:1'));
+  const unread = await call('design_direction', { projectId, candidates: candidates('#D2AE82', '#C9A273'), seed: '0000000000000009' });
+  check('a pair under AA is refused at the roll', JSON.stringify(unread).includes('text needs 4.5:1'));
   const file = join(home, 'directions.json');
   writeFileSync(file, readFileSync(file, 'utf-8').replaceAll('#22292C', '#D2AE82').replaceAll('#EFF2EC', '#C9A273'));
   const weak = json(await call('generate_design_system', { projectId, personality: 'technical' }));
