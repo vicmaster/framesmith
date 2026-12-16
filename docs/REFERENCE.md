@@ -186,7 +186,7 @@ An inserted or replacing node may carry its subtree as inline `children`; every 
 
 **Node types:** `frame`, `text`, `rectangle`, `ellipse`, `image` (`src`: a file path, a URL or a data URI, see [Pictures from disk](#pictures-from-disk); `alt`: what it shows, for someone who can't see it, or `""` for decoration; `objectFit`; a `cornerRadius` clips the picture), `icon`, `path`, `component`, `instance`, `toggle`, `checkbox`, `radio`, `select`, `chart`, `skeleton` (loading-placeholder block — token-derived neutral fill; pulses subtly in the live viewer, always static in screenshots/exports so diffs stay deterministic; `pulse: false` opts a block out), the mobile primitives `status-bar`, `home-indicator`, `nav-bar`, `tab-bar`, `button`, `list-row`, `sheet` (see [Mobile primitives](#mobile-primitives)), and the desktop-app primitives `link`, `text-input`, `nav-item`, `tabs`, `tree-row`, `menu-row`, `property-row`, `divider` (see [Desktop-app primitives](#desktop-app-primitives)), and the overlays `tooltip`, `popover`, `menu`, `modal`, `toast`, `drawer` (see [Overlays](#overlays))
 
-**Properties:** `fill`, `gradient`, `stroke`, `strokeWidth`, `strokeStyle`, `borderTop`, `borderRight`, `borderBottom`, `borderLeft`, `cornerRadius`, `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `layout` (`"horizontal"` | `"vertical"` | `"grid"`), `gap`, `rowGap`, `gridColumns`, `gridColumn`, `gridRow`, `padding`, `alignItems`, `justifyContent`, `fontSize`, `fontFamily`, `fontWeight`, `color`, `content`, `textAlign`, `lineHeight`, `letterSpacing` (px), `textDecoration`, `textTransform`, `textOverflow` (`"ellipsis"` — designed single-line truncation; `canvas_stress` reports clips behind it as info), `tabularNums`, `fontVariationSettings`, `src`, `objectFit`, `opacity`, `shadow` (CSS string, or `"$elevation.<name>"` referencing an elevation token), `shadows`, `blur`, `backdropBlur`, `backdropFilter`, `overflow`, `wrap`, `position` (`"absolute"` | `"relative"` | `"fixed"` | `"sticky"`), `x`, `y`, `bottom`, `right`, `icon`, `iconSize`, `iconColor`, `iconStyle`, `checked`, `disabled`, `value`, `d`, `viewBox`, `strokeLinecap`, `strokeLinejoin`, `strokeDasharray`, `animation`, `transition` (object, or `"$motion.<name>"` referencing a motion token), `kind`, `series`, `segments`, `innerRatio`, `centerValue`, `centerLabel`, `sparkKind`, `xDomain`, `yDomain`, `curve`, `gridlines`, `xLabels`, `yLabels`, `componentId`, `overrides`, `safeArea` (`{ top, bottom }`, document root only — insets the renderer adds to the root's top and bottom padding; `canvas_create` with `type: "mobile"` writes the device's), `name` (a readable label — `find_nodes` and component overrides match on it), `pulse` (skeleton only), `responsive` (`"stack"` | `"wrap"`)
+**Properties:** `fill`, `gradient`, `stroke`, `strokeWidth`, `strokeStyle`, `borderTop`, `borderRight`, `borderBottom`, `borderLeft`, `cornerRadius`, `width`, `height`, `minWidth`, `minHeight`, `maxWidth`, `layout` (`"horizontal"` | `"vertical"` | `"grid"`), `gap`, `rowGap`, `gridColumns`, `gridColumn`, `gridRow`, `padding`, `alignItems`, `justifyContent`, `fontSize`, `fontFamily`, `fontWeight`, `color`, `content`, `textAlign`, `lineHeight`, `letterSpacing` (px), `textDecoration`, `textTransform`, `textOverflow` (`"ellipsis"` — designed single-line truncation; `canvas_stress` reports clips behind it as info), `tabularNums`, `fontVariationSettings`, `src`, `objectFit`, `opacity`, `shadow` (CSS string, or `"$elevation.<name>"` referencing an elevation token), `shadows`, `blur`, `backdropBlur`, `backdropFilter`, `overflow`, `wrap`, `position` (`"absolute"` | `"relative"` | `"fixed"` | `"sticky"`), `x`, `y`, `bottom`, `right`, `icon`, `iconSize`, `iconColor`, `iconStyle`, `checked`, `disabled`, `value`, `d`, `viewBox`, `strokeLinecap`, `strokeLinejoin`, `strokeDasharray`, `animation`, `transition` (object, or `"$motion.<name>"` referencing a motion token), `kind`, `series`, `segments`, `innerRatio`, `centerValue`, `centerLabel`, `sparkKind`, `xDomain`, `yDomain`, `curve`, `gridlines`, `xLabels`, `yLabels`, `componentId`, `overrides`, `safeArea` (`{ top, bottom }`, document root only — insets the renderer adds to the root's top and bottom padding; `canvas_create` with `type: "mobile"` writes the device's), `name` (a readable label — `find_nodes` and component overrides match on it), `pulse` (skeleton only), `responsive` (`"stack"` | `"wrap"`), `at` and `hidden` (see [Changes per screen size](#changes-per-screen-size))
 
 Chart `series` entries take their own keys: `data`, `stroke`, `strokeWidth`, `strokeDasharray`, `area`, `points`, `highlight`, `barGradient`.
 
@@ -752,7 +752,7 @@ Compatible with the 55+ design systems in [awesome-design-md](https://github.com
 
 ### `screenshot_responsive`
 
-Render a canvas at multiple viewport sizes. Defaults to mobile (390x844), tablet (768x1024), and desktop (1440x900).
+Render a canvas at multiple viewport sizes. Defaults to mobile (390x844), tablet (768x1024), and desktop (1440x900). Each is drawn with the changes its nodes hold for that width (see [Changes per screen size](#changes-per-screen-size)).
 
 The renderer emits `clamp()` for paddings ≥ 32px and font sizes ≥ 24px, so headlines and large spacing shrink proportionally at narrower viewports. Font sizes render as authored at the root's own width (a 33px title on a 390 phone artboard renders 33px; 1440 when the root has no numeric width) and shrink below it, to 60% at most (16px floor); paddings shrink against a 1440px design width. Smaller values stay static.
 
@@ -1089,6 +1089,28 @@ Closes the critique loop. Judges the canvas against the rubric; if any axis is b
   "stoppedReason": "passed"
 }
 ```
+
+### Changes per screen size
+
+Fluid widths and `responsive` cover most of it. For the rest, `at` holds what a node changes on a smaller screen:
+
+```
+copy=I(hero, { type: "button", label: "Copy the command", at: { mobile: { width: "100%", label: "Copy" } } })
+links=I(nav, { type: "frame", layout: "horizontal", gap: 24, at: { mobile: { hidden: true } } })
+menu=I(nav, { type: "button", icon: "menu", ariaLabel: "Open the menu", hidden: true, at: { mobile: { hidden: false } } })
+```
+
+| Key | Applies |
+|---|---|
+| `tablet` | Below 1024px |
+| `mobile` | Below 768px, on top of the tablet's changes |
+
+- **What can change:** any of the node's properties, `$tokens` included, except `type`, `name`, `children`, `componentId` and `overrides`. `null` drops a property there. For a different structure, add a second node and show one per size with `hidden`. An unknown size, or a property that can't change, comes back as a warning on the operation.
+- **`hidden: true`** leaves a node out, and takes no space. Alone it applies at every size.
+- **Sizes are drawn as given.** Large `fontSize` and `padding` values normally shrink on narrow screens; given in `at`, they are already meant for that screen.
+- **Writing `at` replaces the whole map,** as with every nested property: include the other size when you change one.
+- **Components:** it works in a component, on an instance and in an instance's `overrides`.
+- **Where it applies:** every render knows its width: `screenshot`, `screenshot_responsive`, the viewer's previews, and `canvas_check_drift`, which compares the design at the width it opens the page. `canvas_evaluate`, `canvas_stress` and `snapshot_layout` read the artboard's width, so a problem that only shows on a phone is for you to see in `screenshot_responsive`. Misspelt tokens and unknown icons inside `at` are still reported.
 
 ### Pictures from disk
 

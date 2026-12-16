@@ -1,5 +1,6 @@
 import { holdsMarker, MARKER_REFUSED } from './assets.js';
 import { inlinePictures, readPictures } from './picture-files.js';
+import { sizeWarning } from './sizes.js';
 import type { Canvas, SceneNode } from './types.js';
 import { insertNode, updateNode, deleteNode, copyNode, moveNode, replaceNode, findNode } from './scene-graph.js';
 
@@ -401,6 +402,6 @@ function executeLine(root: SceneNode, line: string, bindings: Map<string, string
 /** Attach the ignored-`shadow` / invalid-`highlight` warnings to a successful
  * result when they apply. */
 function withWarning(result: OperationResult, node: SceneNode, props: Record<string, unknown>): OperationResult {
-  const warnings = [ignoredShadowWarning(node, props), invalidHighlightWarning(props)].filter(Boolean);
+  const warnings = [ignoredShadowWarning(node, props), invalidHighlightWarning(props), sizeWarning(props)].filter(Boolean);
   return warnings.length ? { ...result, warning: warnings.join(' ') } : result;
 }

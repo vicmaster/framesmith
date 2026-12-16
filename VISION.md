@@ -245,7 +245,7 @@ Authoring model: **desktop-first, adapt down.** Responsive behavior is expressed
 - [x] AI guidance — tool descriptions / guidelines steer the assistant toward fluid widths + `responsive` hints instead of hardcoded px
 - [x] `screenshot_responsive` + viewer reflect true reflow, not just an iframe resize
 - [x] Viewer shows the adaptation clearly — side-by-side breakpoint comparison, not just toggle buttons
-- [ ] (Optional / stretch) per-breakpoint override map as an escape hatch for nodes needing precise control
+- [x] (Optional / stretch) per-breakpoint override map as an escape hatch for nodes needing precise control — `at: { tablet, mobile }` on any node, plus `hidden`
 
 ### Phase 6 — Evaluation & AI Loops (v0.6)
 - [x] Heuristic design scoring (`canvas_evaluate`) — 5 weighted categories (spacing, color, typography, structure, consistency), 0–100 overall score

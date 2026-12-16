@@ -56,7 +56,7 @@ function issue(category: string, rule: string, severity: EvaluationIssue['severi
 /** Rendered padding per side at the artboard width (CSS shorthand order). */
 export function paddingSides(node: SceneNode, viewportWidth: number): { top: number; right: number; bottom: number; left: number } {
   const p = node.padding;
-  const px = (v: unknown) => (isNum(v) ? renderedPaddingPx(v, viewportWidth) : 0);
+  const px = (v: unknown) => (isNum(v) ? (node.exact?.includes('padding') ? v : renderedPaddingPx(v, viewportWidth)) : 0);
   if (isNum(p)) { const v = px(p); return { top: v, right: v, bottom: v, left: v }; }
   if (!Array.isArray(p) || p.length === 0) return { top: 0, right: 0, bottom: 0, left: 0 };
   const [a, b = a, c = a, d = b] = p;

@@ -1,7 +1,8 @@
-import type { Canvas, DesignVariables, SceneNode, ShadowSpec, StateStyle, StateTokens } from './types.js';
+import type { Canvas, DesignVariables, SceneNode, ShadowSpec, StateStyle, StateTokens, SizeName } from './types.js';
 import { COPY_PROPS, STATE_LAYERS, STATEFUL_TYPES } from './primitives.js';
 import { composite, contrastRatio, parseAlpha } from './color-math.js';
 import { tintFor } from './color-system.js';
+import { changesAt, SIZES } from './sizes.js';
 
 export function resolveVariables(node: SceneNode, variables: DesignVariables, opts?: { theme?: 'light' | 'dark' }): SceneNode {
   return deepResolve(structuredClone(node), withDerivedColors(themeTokens(variables, opts?.theme)));
@@ -99,11 +100,12 @@ function deriveColors(c: Record<string, string>): Record<string, string> {
 }
 
 /** Where a token ref sits on a node: a top-level prop (`key`), optionally an
- * array entry (`at`) and/or a field of an object (`sub`). */
-export interface RefSite { key: string; at?: number; sub?: string }
+ * array entry (`at`) and/or a field of an object (`sub`), among a size's
+ * changes when it has a `size`. */
+export interface RefSite { key: string; at?: number; sub?: string; size?: SizeName }
 
 export function refPath(site: RefSite): string {
-  return `${site.key}${site.at !== undefined ? `[${site.at}]` : ''}${site.sub ? `.${site.sub}` : ''}`;
+  return `${site.size ? `at.${site.size}.` : ''}${site.key}${site.at !== undefined ? `[${site.at}]` : ''}${site.sub ? `.${site.sub}` : ''}`;
 }
 
 /** Every string on a node where the resolver reads a `$ref` (contract M2), in
@@ -137,6 +139,10 @@ export function tokenSites(node: SceneNode): Array<RefSite & { value: string }> 
   const action = rec.action as Record<string, unknown> | undefined;
   if (action && typeof action === 'object' && isText(action.color)) out.push({ key: 'action', sub: 'color', value: action.color });
   each('segments', ['color']);
+  for (const { name: size } of SIZES) {
+    const changes = node.at?.[size];
+    if (changes) out.push(...tokenSites(changes as SceneNode).map((site) => ({ ...site, size })));
+  }
   return out;
 }
 
@@ -174,7 +180,24 @@ export function tokenKind(name: string, v: DesignVariables): TokenKind | undefin
 
 const NESTED_TOKEN_PROPS = ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const;
 
+/** Each size's changes as the whole node they make, resolved: the button of
+ * another variant takes that variant's colours, and a type role fills only what
+ * the node leaves open. A null stays, to drop the property there. */
+function resolveSizes(node: SceneNode, variables: DesignVariables): SceneNode['at'] {
+  const { children: _children, at: _at, ...own } = node;
+  return Object.fromEntries(SIZES.flatMap(({ name }) => {
+    const changes = changesAt(node, name);
+    if (!changes) return [];
+    const dropped = Object.entries(changes).filter(([, value]) => value === null);
+    const whole = Object.entries({ ...own, ...changes }).filter(([, value]) => value !== null);
+    const resolved = deepResolve(structuredClone(Object.fromEntries(whole)) as unknown as SceneNode, variables);
+    return [[name, { ...resolved, ...Object.fromEntries(dropped) }]];
+  }));
+}
+
 function deepResolve(node: SceneNode, variables: DesignVariables): SceneNode {
+  if (node.at) node.at = resolveSizes(node, variables);
+
   for (const [key, value] of Object.entries(node)) {
     if (key === 'id' || key === 'type' || key === 'children' || COPY_PROPS.has(key)) continue;
 

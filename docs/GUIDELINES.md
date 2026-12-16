@@ -17,7 +17,7 @@ Canvases live inside a `Workspace > Project > Canvas` hierarchy. The built-in `P
 ## Two-line summary
 
 1. **Author desktop-first at one design width.** Pick a width (1200 or 1440 is typical for a web page; a phone app screen is its own artboard, `canvas_create({ type: "mobile" })`), compose the design there.
-2. **Adapt down with `responsive` hints + fluid widths.** The renderer derives the mobile/tablet layout from the same scene graph — you don't author it twice.
+2. **Adapt down with `responsive` hints + fluid widths.** The renderer derives the mobile/tablet layout from the same scene graph — you don't author it twice. What they can't say goes in a node's `at`.
 
 ## Width strategies
 
@@ -270,6 +270,16 @@ Set `responsive` on **container nodes** (frames with `layout: "horizontal"` or `
 |---|---|---|
 | `responsive: "stack"` | Horizontal container flips to vertical below 768px; a `grid` container collapses to one column (spans reset) | Multi-column rows that should become a single column on mobile. **This is the most common case** — almost every card row, hero with side-by-side panels, footer link group |
 | `responsive: "wrap"` | Children wrap to the next line instead of overflowing | Tag clouds, badge groups, card grids that can have an irregular last row |
+
+**When a hint isn't enough, say what changes.** `at: { tablet: {…}, mobile: {…} }` on any node holds its properties below 1024px and below 768px (the phone takes the tablet's changes too), and `hidden` leaves a node out:
+
+```js
+I(hero, { type: "button", label: "Copy the command", at: { mobile: { width: "100%" } } })          // full width on a phone
+I(nav, { type: "frame", layout: "horizontal", gap: 24, at: { mobile: { hidden: true } } })          // links: not on a phone
+I(nav, { type: "button", icon: "menu", ariaLabel: "Open the menu", hidden: true, at: { mobile: { hidden: false } } })  // phone only
+```
+
+Reach for it last: a fluid width or `stack` holds at every width, while `at` fixes two. Don't hide content a phone visitor needs. A `fontSize` or `padding` in `at` is drawn as given. `canvas_evaluate` reads the artboard, so look at the phone and the tablet in `screenshot_responsive` after using it.
 
 ## Common patterns
 
