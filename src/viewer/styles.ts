@@ -34,10 +34,16 @@ export function fontFaceCss(): string {
   )).join('\n');
 }
 
-/** Tokens, reset and base type. Every page injects it first. */
+/** Tokens, reset and base type. Every page of the viewer injects it first. */
 export function baseCss(): string {
   return `
   ${fontFaceCss()}
+  ${themeCss()}`;
+}
+
+/** The same without the font files, which only a running viewer serves. */
+export function themeCss(): string {
+  return `
   :root { color-scheme: light dark; ${themeVars(LIGHT)} ${scaleVars()}
     --family-sans: '${BODY_FAMILY}', ${FALLBACK_STACK};
     --family-display: '${DISPLAY_FAMILY}', '${BODY_FAMILY}', ${FALLBACK_STACK};

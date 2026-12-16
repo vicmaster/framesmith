@@ -17,8 +17,8 @@
 // the check-drift branch so `verify` stays fast enough for a pre-commit hook.
 
 import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, migrateLegacyHome } from './repo-store.js';
-import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, loadRepoWorkspace } from './workspaces.js';
-import { loadPersistedCanvases, listCanvases, getCanvas } from './scene-graph.js';
+import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, listProjects, listWorkspaces, loadRepoWorkspace } from './workspaces.js';
+import { loadPersistedCanvases, listCanvases, getCanvas, touchCanvas } from './scene-graph.js';
 import { canvasVersionHash, checkVersionHash } from './version.js';
 import { computeStructuralDrift } from './drift.js';
 import { expandTree } from './expand.js';
@@ -33,6 +33,7 @@ interface CliFlags {
   viewport?: { width: number; height: number };
   selector?: string;
   waitFor?: string | number;
+  out?: string;
 }
 
 const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
@@ -48,6 +49,13 @@ const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
       Structural drift between the canvas and the live page.
       Exit 0 in sync, 1 drifted, 2 on error. Needs Chrome.
       Extra flags: --viewport WxH, --selector <css>, --wait-for <selector|ms>
+
+  framesmith share <projectOrCanvas> [--out <file or folder>]
+      One HTML file someone else can review: they click, comment, and send a
+      comments file back. Saved in the current folder unless --out says where.
+
+  framesmith import-feedback <comments.json>
+      Put a reviewer's comments on the canvases they were made on.
 
   Shared flags: --project-dir <dir>  start the .framesmith/ discovery there
                 --json               machine-readable output
@@ -71,6 +79,7 @@ function parseFlags(args: string[]): { positional: string[]; flags: CliFlags } |
         case '--hash': flags.hash = next(); break;
         case '--project-dir': flags.projectDir = next(); break;
         case '--json': flags.json = true; break;
+        case '--out': flags.out = next(); break;
         case '--selector': flags.selector = next(); break;
         case '--wait-for': {
           const v = next();
@@ -125,6 +134,50 @@ function resolveCanvas(ref: string): { canvas: Canvas } | { error: string } {
   return { error: `Canvas "${ref}" not found (by id or name). Available: ${listCanvases().filter((c) => !c.archived).map((c) => `${c.name} [${c.id}]`).join(', ') || '(none)'}` };
 }
 
+/** `share` and `import-feedback`: the two ends of a review by someone else. */
+async function runReview(command: 'share' | 'import-feedback', rest: string[]): Promise<number> {
+  const parsed = parseFlags(rest);
+  if ('error' in parsed) { process.stderr.write(parsed.error + '\n'); return 2; }
+  const { positional: [ref], flags } = parsed;
+  if (!ref) { process.stderr.write(`Missing ${command === 'share' ? '<projectOrCanvas>' : '<comments.json>'}.\n\n${USAGE}\n`); return 2; }
+  const review = await import('./review-file.js');
+  loadStore(flags.projectDir);
+
+  try {
+    if (command === 'import-feedback') {
+      const result = review.importComments(review.readReviewFile(ref, process.cwd()), getCanvas, touchCanvas);
+      process.stdout.write(flags.json ? JSON.stringify(result, null, 2) + '\n'
+        : [`${result.added} comment${result.added === 1 ? '' : 's'} from ${result.reviewer} added${result.alreadyThere ? `, ${result.alreadyThere} already there` : ''}.`,
+          ...result.canvases.filter((c) => c.added).map((c) => `  ${c.name}: ${c.added}${c.changedSince ? ' (the design changed since the review was made)' : ''}`),
+          ...(result.notHere ? [`Not in this project: ${result.notHere.join(', ')}`] : [])].join('\n') + '\n');
+      return result.canvases.length ? 0 : 1;
+    }
+
+    const projects = listWorkspaces().flatMap((w) => listProjects(w.id));
+    const named = projects.filter((p) => p.id === ref || p.name.toLowerCase() === ref.toLowerCase());
+    if (named.length > 1) throw new Error(`"${ref}" names ${named.length} projects. Use an id: ${named.map((p) => p.id).join(', ')}.`);
+    let canvases: Canvas[];
+    if (named.length) canvases = review.reviewCanvases(named[0].id);
+    else {
+      const found = resolveCanvas(ref);
+      if ('error' in found) throw new Error(`No project or canvas is called "${ref}". Projects: ${projects.map((p) => p.name).join(', ')}.`);
+      canvases = [found.canvas];
+    }
+    if (!canvases.length) throw new Error(`"${ref}" has no screens to review yet.`);
+
+    const title = named[0]?.name ?? canvases[0].name;
+    const { html, fontWarnings } = await review.buildReviewFile(canvases, title);
+    const path = review.saveReview(html, flags.out ?? '.', title, process.cwd());
+    for (const warning of fontWarnings) process.stderr.write(`Font: ${warning}\n`);
+    process.stdout.write(flags.json ? JSON.stringify({ path, screens: canvases.length }, null, 2) + '\n'
+      : `${path}\n${canvases.length} screen${canvases.length === 1 ? '' : 's'}. Send the file, or put it on any static host. The reviewer sends back a comments file: framesmith import-feedback <file>\n`);
+    return 0;
+  } catch (err) {
+    process.stderr.write((err as Error).message + '\n');
+    return 2;
+  }
+}
+
 export async function runCli(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === 'help' || command === '--help' || command === '-h') {
@@ -137,6 +190,7 @@ export async function runCli(argv: string[]): Promise<number> {
     const { runSetup, realDeps } = await import('./setup.js');
     return runSetup(command, rest, realDeps());
   }
+  if (command === 'share' || command === 'import-feedback') return runReview(command, rest);
   if (command !== 'verify' && command !== 'check-drift') {
     process.stderr.write(`Unknown command "${command}"\n\n${USAGE}\n`);
     return 2;
