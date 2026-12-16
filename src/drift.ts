@@ -83,6 +83,44 @@ function normalize(s: string): string {
   return s.replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
+/** A text without its spaces and invisible characters: where a line or an
+ * element breaks says nothing about the copy. */
+function squash(s: string): string {
+  return s.replace(/[\s\u00AD\u200B-\u200D\uFEFF]+/g, '').toLowerCase();
+}
+
+/** Match canvas texts against the page's pieces of text, in page order. A text
+ * is there when it equals a piece, or several whole pieces in a row (a sentence
+ * with a link in it); part of a piece is not enough. Each piece counts once.
+ * Longer texts go first, so a sentence keeps the words it shares with a label. */
+function matchTexts(texts: TextEntry[], pieces: string[]): { missing: TextEntry[]; unmatched: number } {
+  const used = new Set<number>();
+  const find = (text: string): number[] | undefined => {
+    const whole = pieces.findIndex((piece, i) => piece === text && !used.has(i));
+    if (whole !== -1) return [whole];
+
+    for (let start = 0; start < pieces.length; start++) {
+      let joined = '';
+      for (let end = start; end < pieces.length && !used.has(end); end++) {
+        joined += pieces[end];
+        if (joined === text) return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+        if (!text.startsWith(joined)) break;
+      }
+    }
+    return undefined;
+  };
+
+  const found = new Set<TextEntry>();
+  const longestFirst = texts.map((entry) => ({ entry, text: squash(entry.text) })).sort((a, b) => b.text.length - a.text.length);
+  for (const { entry, text } of longestFirst) {
+    const at = find(text);
+    if (!at) continue;
+    found.add(entry);
+    at.forEach((i) => used.add(i));
+  }
+  return { missing: texts.filter((entry) => !found.has(entry)), unmatched: pieces.length - used.size };
+}
+
 /** Mostly-numeric strings (money, percentages, dates, counts) are DATA, not
  * structure — live figures won't match placeholder copy and that isn't drift. */
 export function isDataLike(s: string): boolean {
@@ -333,9 +371,12 @@ const controlNoun = (c: ControlEntry): string =>
  * summary so a fully rewritten page doesn't return 200 findings. */
 const TEXT_FINDING_CAP = 20;
 
-export function computeStructuralDrift(canvasRoot: SceneNode, pageRoot: SceneNode): DriftResult {
+/** `pageTextRoot` is the page with its text in pieces and in order
+ * (importForDrift); without it the texts are read from `pageRoot`. */
+export function computeStructuralDrift(canvasRoot: SceneNode, pageRoot: SceneNode, pageTextRoot: SceneNode = pageRoot): DriftResult {
   const canvas = extractInventory(canvasRoot);
   const page = extractInventory(pageRoot);
+  const pagePieces = extractInventory(pageTextRoot).texts.map((t) => squash(t.text));
   const findings: DriftFinding[] = [];
 
   // ── tables: match by header overlap, then order ──
@@ -433,17 +474,10 @@ export function computeStructuralDrift(canvasRoot: SceneNode, pageRoot: SceneNod
     });
   }
 
-  // ── texts: multiset match on the normalized form ──
-  const pageTextPool = new Map<string, number>();
-  for (const t of page.texts) pageTextPool.set(t.text, (pageTextPool.get(t.text) ?? 0) + 1);
-  let dataLikeSkipped = 0;
-  const missingTexts: TextEntry[] = [];
-  for (const t of canvas.texts) {
-    const n = pageTextPool.get(t.text) ?? 0;
-    if (n > 0) { pageTextPool.set(t.text, n - 1); continue; }
-    if (isDataLike(t.display)) { dataLikeSkipped++; continue; } // live data ≠ drift
-    missingTexts.push(t);
-  }
+  // ── texts ──
+  const { missing, unmatched: unmatchedPageTexts } = matchTexts(canvas.texts, pagePieces);
+  const missingTexts = missing.filter((t) => !isDataLike(t.display)); // live data ≠ drift
+  const dataLikeSkipped = missing.length - missingTexts.length;
   for (const t of missingTexts.slice(0, TEXT_FINDING_CAP)) {
     findings.push({
       kind: 'missing-in-page', severity: 'warning', canvasNodeId: t.nodeId,
@@ -456,7 +490,6 @@ export function computeStructuralDrift(canvasRoot: SceneNode, pageRoot: SceneNod
       detail: `…and ${missingTexts.length - TEXT_FINDING_CAP} more canvas text(s) missing from the page.`,
     });
   }
-  const unmatchedPageTexts = [...pageTextPool.values()].reduce((a, b) => a + b, 0);
   if (unmatchedPageTexts > 0) {
     // The noisy direction (live data, new copy) — a count, never per-string.
     findings.push({
@@ -468,6 +501,6 @@ export function computeStructuralDrift(canvasRoot: SceneNode, pageRoot: SceneNod
   return {
     inSync: !findings.some((f) => f.severity === 'error' || f.severity === 'warning'),
     findings,
-    counts: { canvas: canvas.counts, page: page.counts, unmatchedPageTexts, dataLikeSkipped },
+    counts: { canvas: canvas.counts, page: { ...page.counts, texts: pagePieces.length }, unmatchedPageTexts, dataLikeSkipped },
   };
 }

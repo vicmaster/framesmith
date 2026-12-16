@@ -171,13 +171,13 @@ export async function runCli(argv: string[]): Promise<number> {
       return 2;
     }
     // Lazy: this path (and only this path) needs the import pipeline + Chrome.
-    const { importUrl } = await import('./import.js');
+    const { importForDrift } = await import('./import.js');
     const { shutdown } = await import('./screenshot.js');
     try {
       const w = flags.viewport?.width ?? (typeof canvas.root.width === 'number' ? canvas.root.width : 1440);
       const h = flags.viewport?.height ?? (typeof canvas.root.height === 'number' ? canvas.root.height : 900);
-      const imported = await importUrl(flags.url, { viewport: { width: w, height: h }, selector: flags.selector, waitFor: flags.waitFor });
-      const drift = computeStructuralDrift(expandTree(canvas.root, canvas).root, imported.root);
+      const imported = await importForDrift(flags.url, { viewport: { width: w, height: h }, selector: flags.selector, waitFor: flags.waitFor });
+      const drift = computeStructuralDrift(expandTree(canvas.root, canvas).root, imported.root, imported.textRoot);
       const versionHash = canvasVersionHash(canvas);
       if (flags.json) {
         process.stdout.write(JSON.stringify({ canvasId: canvas.id, name: canvas.name, versionHash, url: flags.url, ...drift }, null, 2) + '\n');
