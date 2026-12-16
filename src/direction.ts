@@ -14,6 +14,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dataDir, getBackend, stableStringify, writeAtomic } from './repo-store.js';
+import { contrastRatio, parseColor } from './color-math.js';
 import { hexToOklch } from './color-system.js';
 import { classifyFamily, type FontClass } from './font-class.js';
 
@@ -155,6 +156,12 @@ export function validateCandidates(candidates: unknown): string[] {
     }
     for (const f of ['ground', 'ink', 'accent']) {
       if (typeof palette[f] !== 'string' || !HEX.test(palette[f] as string)) problems.push(`${at}.palette.${f} must be a #RRGGBB colour`);
+    }
+    // Text that can't be read on its ground would cost the direction both colours
+    // later, and the page would fall back to the generic look. Say it here.
+    if (['ground', 'ink'].every((f) => typeof palette[f] === 'string' && HEX.test(palette[f] as string))) {
+      const contrast = contrastRatio(parseColor(palette.ink as string)!, parseColor(palette.ground as string)!);
+      if (contrast < 4.5) problems.push(`${at}.palette: the ink reads at ${(Math.floor(contrast * 100) / 100).toFixed(2)}:1 on the ground, and text needs 4.5:1. Move the two apart`);
     }
 
     const type = (c.type ?? {}) as Record<string, unknown>;

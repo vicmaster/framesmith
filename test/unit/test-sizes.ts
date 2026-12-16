@@ -89,6 +89,19 @@ I("document", { type: "frame", height: 1, hidden: false, at: { tablet: { width: 
   check('a phone takes what only the tablet says', tag(c, 390, 4).includes('width: 5px'));
 }
 
+{
+  const roles: DesignVariables = { typography: { display: { fontSize: 100, fontFamily: 'Spectral', fontWeight: 500, lineHeight: 1, letterSpacing: -4 }, heading: { fontSize: 30, fontFamily: 'Karla' } } };
+  const c = canvasOf(`
+I("document", { type: "text", content: "Title", fontSize: "$display", at: { tablet: { fontSize: 60 }, mobile: { fontSize: 50, color: "#111111" } } })
+I("document", { type: "text", content: "Own face", fontSize: "$display", fontFamily: "Inter", at: { mobile: { fontSize: 50, letterSpacing: 0 } } })
+I("document", { type: "text", content: "Other role", fontSize: "$display", at: { mobile: { fontSize: "$heading" } } })`, roles);
+  const phone = tag(c, 390, 0);
+  check('a size of its own keeps the rest of the role', phone.includes('font-size: 50px') && phone.includes('Spectral') && phone.includes('font-weight: 500') && phone.includes('line-height: 1'), phone);
+  check('with the tracking in proportion', phone.includes('letter-spacing: -2px') && tag(c, 800, 0).includes('letter-spacing: -2.4px'), tag(c, 800, 0));
+  check('what the node or the size sets wins', tag(c, 390, 1).includes('Inter') && tag(c, 390, 1).includes('letter-spacing: 0px'), tag(c, 390, 1));
+  check('twin: another role brings its own', tag(c, 390, 2).includes('Karla') && !tag(c, 390, 2).includes('letter-spacing'), tag(c, 390, 2));
+}
+
 // ── components ──────────────────────────────────────────────────────────────
 {
   const c = canvasOf('I("document", { type: "frame", height: 1 })');

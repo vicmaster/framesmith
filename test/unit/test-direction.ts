@@ -63,6 +63,11 @@ for (const f of ['name', 'world', 'thesis', 'refuses', 'signature', 'firstScreen
   const hex = five();
   hex[3].palette = { ...hex[3].palette, accent: 'blue' };
   check('a palette colour that is not #RRGGBB is refused', mentions(hex, 'candidates[3].palette.accent'));
+  const faint = five();
+  faint[4].palette = { strategy: 'one-colour', ground: '#B9653C', ink: '#1B0F09', accent: '#F6E9D8' };
+  check('ink that does not read on its ground is refused at the roll, with its contrast', mentions(faint, 'candidates[4].palette: the ink reads at 4.45:1'), problemsFor(faint).join(' | '));
+  faint[4].palette.ground = '#C57146';
+  check('twin: a lighter ground passes', problemsFor(faint).length === 0);
   const face = five();
   face[4].type = { display: '', body: 'Archivo' };
   check('an empty face is refused', mentions(face, 'candidates[4].type.display'));
