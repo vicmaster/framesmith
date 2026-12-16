@@ -40,6 +40,18 @@ parseAndExecute(canvas.root, [
   `I("${canvas.root.id}", { type: "image", src: "${PNG}" })`,
 ].join('\n'), canvas);
 
+// The other places a picture can sit: a list row's avatar, a component, an override.
+parseAndExecute(canvas.root, [
+  `I("${canvas.root.id}", { type: "list-row", title: "Ana", leading: { image: "${PNG}" } })`,
+  `card=I("${canvas.root.id}", { type: "component", name: "card", children: [{ type: "image", name: "photo", src: "${PNG}" }] })`,
+  `I("${canvas.root.id}", { type: "instance", componentId: "card", overrides: { photo: { src: "${PNG}" } } })`,
+].join('\n'), canvas);
+const pictures = (c: typeof canvas) => {
+  const [row, , instance] = c.root.children!.slice(2);
+  return [row.leading?.image, Object.values(c.components)[0]?.children?.[0].src, instance.overrides?.photo?.src];
+};
+check('fixture: three more pictures', pictures(canvas).every((src) => src === PNG), JSON.stringify(pictures(canvas)).slice(0, 200));
+
 check('bind succeeded', bindRepo({ workspaceId: w.id, dir: repoRoot }).ok);
 
 const canvasDir = join(repoRoot, '.framesmith');
@@ -65,6 +77,8 @@ const reloaded = sg.getCanvas(canvas.id)!;
 const imgs = reloaded.root.children!.filter((n) => n.type === 'image');
 check('both image nodes reloaded', imgs.length === 2, `count=${imgs.length}`);
 check('reloaded image src rehydrated to data: URI', imgs.every((n) => n.src === PNG));
+
+check('avatar, component and override pictures come back too', pictures(reloaded).every((src) => src === PNG), JSON.stringify(pictures(reloaded)).slice(0, 200));
 
 console.log(allPass ? '\nALL PASS' : '\nSOME FAILED');
 process.exit(allPass ? 0 : 1);

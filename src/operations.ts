@@ -1,4 +1,5 @@
 import { holdsMarker, MARKER_REFUSED } from './assets.js';
+import { inlinePictures, readPictures } from './picture-files.js';
 import type { Canvas, SceneNode } from './types.js';
 import { insertNode, updateNode, deleteNode, copyNode, moveNode, replaceNode, findNode } from './scene-graph.js';
 
@@ -106,11 +107,21 @@ export function splitOperations(operationsStr: string): string[] {
   return ops;
 }
 
-export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?: Canvas): OperationResult[] {
+/** `readPicture` turns a file path in a picture property into the picture. Only
+ * the agent's own ops get one: an op a model suggested must not read the disk. */
+export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?: Canvas, readPicture?: (path: string) => string): OperationResult[] {
   const lines = splitOperations(operationsStr);
+  const written = lines.map(propsIn);
   // Before anything runs: a script that deletes a node and puts it back from what
   // read_nodes showed would lose the picture.
-  if (lines.some(putsBackMarker)) return [{ ok: false, error: MARKER_REFUSED }];
+  if (holdsMarker(written)) return [{ ok: false, error: MARKER_REFUSED }];
+
+  let pictures = new Map<string, string>();
+  try {
+    if (readPicture) pictures = readPictures(written, readPicture);
+  } catch (err) {
+    return [{ ok: false, error: (err as Error).message }];
+  }
 
   const bindings = new Map<string, string>();
   bindings.set('document', root.id);
@@ -119,7 +130,7 @@ export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?:
 
   for (const line of lines) {
     try {
-      const result = executeLine(root, line, bindings, canvas);
+      const result = executeLine(root, line, bindings, pictures, canvas);
       results.push(result);
     } catch (err) {
       results.push({ ok: false, error: (err as Error).message });
@@ -130,11 +141,11 @@ export function parseAndExecute(root: SceneNode, operationsStr: string, canvas?:
   return results;
 }
 
-function putsBackMarker(line: string): boolean {
+function propsIn(line: string): Record<string, unknown> {
   try {
-    return holdsMarker(parseJsonArg(line));
+    return parseJsonArg(line);
   } catch {
-    return false; // it fails when it runs, with its own message
+    return {}; // it fails when it runs, with its own message
   }
 }
 
@@ -303,7 +314,7 @@ function splitArgs(argsStr: string): string[] {
   return result;
 }
 
-function executeLine(root: SceneNode, line: string, bindings: Map<string, string>, canvas?: Canvas): OperationResult {
+function executeLine(root: SceneNode, line: string, bindings: Map<string, string>, pictures: Map<string, string>, canvas?: Canvas): OperationResult {
   // Check for binding: varName=OP(...)
   let bindingName: string | undefined;
   const bindingMatch = line.match(/^(\w+)\s*=\s*([A-Z])\s*\(/);
@@ -318,12 +329,13 @@ function executeLine(root: SceneNode, line: string, bindings: Map<string, string
   const op = opMatch[1];
   const argsStr = extractArgs(line, line.indexOf(op + '(') >= 0 ? line.indexOf(op + '(') + 1 : line.indexOf('('));
   const args = splitArgs(argsStr);
+  const propsFrom = (index: number) => inlinePictures(parseJsonArg(args.slice(index).join(',')), pictures);
 
   switch (op) {
     case 'I': {
       // Insert: binding=I("parentId", { ...props })
       const parentId = resolveId(args[0], bindings);
-      const props = args.length > 1 ? parseJsonArg(args.slice(1).join(',')) : {};
+      const props = args.length > 1 ? propsFrom(1) : {};
       if (!props.type) props.type = 'frame';
       // Resolve componentId binding for instances
       if (props.type === 'instance' && props.componentId && typeof props.componentId === 'string') {
@@ -341,7 +353,7 @@ function executeLine(root: SceneNode, line: string, bindings: Map<string, string
     case 'U': {
       // Update: U("nodeId", { ...props })
       const nodeId = resolveId(args[0], bindings);
-      const props = args.length > 1 ? parseJsonArg(args.slice(1).join(',')) : {};
+      const props = args.length > 1 ? propsFrom(1) : {};
       const node = updateNode(root, nodeId, props as Partial<SceneNode>);
       return withWarning({ ok: true, nodeId: node.id }, node, props);
     }
@@ -357,7 +369,7 @@ function executeLine(root: SceneNode, line: string, bindings: Map<string, string
       // Copy: binding=C("sourceId", "parentId", { ...overrides })
       const sourceId = resolveId(args[0], bindings);
       const parentId = resolveId(args[1], bindings);
-      const overrides = args.length > 2 ? parseJsonArg(args.slice(2).join(',')) : undefined;
+      const overrides = args.length > 2 ? propsFrom(2) : undefined;
       const node = copyNode(root, sourceId, parentId, overrides as Partial<SceneNode> | undefined);
       if (bindingName) bindings.set(bindingName, node.id);
       return withWarning({ ok: true, nodeId: node.id, ...(bindingName ? { binding: bindingName } : {}) }, node, overrides ?? {});
@@ -375,7 +387,7 @@ function executeLine(root: SceneNode, line: string, bindings: Map<string, string
     case 'R': {
       // Replace: binding=R("nodeId", { ...newData })
       const nodeId = resolveId(args[0], bindings);
-      const props = args.length > 1 ? parseJsonArg(args.slice(1).join(',')) : {};
+      const props = args.length > 1 ? propsFrom(1) : {};
       const node = replaceNode(root, nodeId, props as Partial<SceneNode>);
       if (bindingName) bindings.set(bindingName, node.id);
       return withWarning({ ok: true, nodeId: node.id, ...(bindingName ? { binding: bindingName } : {}) }, node, props);

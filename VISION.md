@@ -88,7 +88,7 @@ The tradeoff: we're limited to what CSS can do (no arbitrary vector paths initia
 | `text` | Text content with typography | `p`/`span` with font styles |
 | `rectangle` | Simple shape | `div` with dimensions |
 | `ellipse` | Circle/oval | `div` with `border-radius: 50%` |
-| `image` | Image from URL or base64 | `img` or `background-image` |
+| `image` | Image from a file path, URL or data URI | `img` or `background-image` |
 | `icon` | Icon from Lucide/Material | SVG inline |
 | `component` | Reusable subtree | Cloned with overrides |
 | `instance` | Reference to a component | Rendered from source + overrides |

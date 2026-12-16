@@ -13,10 +13,10 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import type { Canvas, SceneNode } from './types.js';
+import type { Canvas } from './types.js';
 
-const ASSETS_DIR = 'assets';
-const ASSET_SCHEME = 'asset:';
+export const ASSETS_DIR = 'assets';
+export const ASSET_SCHEME = 'asset:';
 // data:<mime>[;base64],<payload>  (s flag: payload may contain newlines)
 const DATA_URI_RE = /^data:([^;,]+)(;base64)?,([\s\S]*)$/;
 
@@ -39,18 +39,22 @@ function mimeForExt(ext: string): string {
   return hit ? hit[0] : 'application/octet-stream';
 }
 
-/** Walk every node's `src`, applying `fn` and replacing the value when it
- * returns a string. Returns a deep clone — the input canvas is untouched. */
+/** Walk every picture in the tree and the components (an image's `src`, a list
+ * row's avatar, an instance's override), applying `fn` and replacing the value
+ * when it returns a string. Returns a deep clone — the input canvas is untouched. */
 function mapSrc(canvas: Canvas, fn: (src: string) => string | null): Canvas {
   const clone = structuredClone(canvas);
-  const walk = (node: SceneNode) => {
-    if (typeof node.src === 'string') {
-      const next = fn(node.src);
-      if (next !== null) node.src = next;
+  const walk = (value: object) => {
+    for (const [key, inner] of Object.entries(value)) {
+      if (inner && typeof inner === 'object') walk(inner);
+      else if (typeof inner === 'string' && isPictureKey(key)) {
+        const next = fn(inner);
+        if (next !== null) (value as Record<string, unknown>)[key] = next;
+      }
     }
-    node.children?.forEach(walk);
   };
   walk(clone.root);
+  walk(clone.components ?? {});
   return clone;
 }
 
@@ -106,7 +110,7 @@ export function rehydrateAssets(rootDir: string, canvas: Canvas): Canvas {
 const READABLE_SRC = 500;
 const MARKER = /^<inline [^<>]*>$/;
 /** The properties that hold a picture: an image node's, and a list row's avatar. */
-const isPictureKey = (key: string) => key === 'src' || key === 'image';
+export const isPictureKey = (key: string) => key === 'src' || key === 'image';
 
 /** An inline image as a short marker; any other source as it is. */
 export function describeSrc(src: string): string {
