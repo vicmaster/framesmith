@@ -180,18 +180,16 @@ export function tokenKind(name: string, v: DesignVariables): TokenKind | undefin
 
 const NESTED_TOKEN_PROPS = ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'] as const;
 
-/** Each size's changes as the whole node they make, resolved: the button of
- * another variant takes that variant's colours, and a type role fills only what
- * the node leaves open. A null stays, to drop the property there. */
+/** Each size as the whole node it makes, resolved: the button of another
+ * variant takes that variant's defaults and keeps none of the old one's, and a
+ * type role fills only what the node leaves open. */
 function resolveSizes(node: SceneNode, variables: DesignVariables): SceneNode['at'] {
   const { children: _children, at: _at, ...own } = node;
   return Object.fromEntries(SIZES.flatMap(({ name }) => {
     const changes = changesAt(node, name);
     if (!changes) return [];
-    const dropped = Object.entries(changes).filter(([, value]) => value === null);
     const whole = Object.entries({ ...own, ...changes }).filter(([, value]) => value !== null);
-    const resolved = deepResolve(structuredClone(Object.fromEntries(whole)) as unknown as SceneNode, variables);
-    return [[name, { ...resolved, ...Object.fromEntries(dropped) }]];
+    return [[name, { ...deepResolve(structuredClone(Object.fromEntries(whole)) as unknown as SceneNode, variables), settled: true }]];
   }));
 }
 
