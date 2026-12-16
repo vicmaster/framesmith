@@ -1098,10 +1098,10 @@ Write a file's path where a picture goes, in `batch_design` or in `replace_match
 hero=I("document", { type: "image", src: "public/hero.jpg", width: "100%", height: 480, objectFit: "cover" })
 ```
 
-- **Where it looks.** A relative path starts at the project's root: the folder that holds `.framesmith/`, or before you bind a repo, the root of the git repo the server runs in (outside a repo, the server's own folder). An error always says where it looked. Absolute paths, `~/…` and `file:` URLs work too. `/images/hero.jpg` is a path on this machine, not on your site. Anything that isn't a web address, a data URI or a `$token` is read as a path.
+- **Where it looks.** A relative path starts at the project's root: the folder that holds `.framesmith/`, or before you bind a repo, the root of the git repo the server runs in (outside a repo, the server's own folder). When nothing is there, the error says where it looked. Absolute paths, `~/…` and `file:` URLs work too. `/images/hero.jpg` is a path on this machine, not on your site. Anything that isn't a web address, a data or `blob:` URI, a `$token` or empty is read as a path.
 - **What it takes.** PNG, JPEG, GIF, WebP, AVIF and SVG, up to 10 MB, recognised by their content and not their name. Anything else is refused.
 - **A copy is kept.** The file is read once, when you write it, and used as it is, with no resizing. Write `src` again after the file changes. In a bound repo the copy is a file in `.framesmith/assets/`, and `asset:<file>`, as the canvas's JSON names it, works as a `src`.
-- **A bad path changes nothing.** The whole batch stops before its first operation, and the error names every path that failed and where it looked.
+- **A bad path changes nothing.** The whole batch stops before its first operation, and the error names every path that failed and why.
 - A list row's `leading.image` and the `src` in an instance's `overrides` take a path the same way. Operations a vision model suggests (`canvas_revise`) never read files.
 
 ### `generate_image`
