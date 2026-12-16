@@ -26,7 +26,7 @@ import { listPresets, getPreset, registerPreset } from './presets.js';
 import { listStructures, applyStructure, computeDiversificationHint } from './structures.js';
 import { parseDesignMd } from './design-md-parser.js';
 import { listFeedback, resolveFeedback, openFeedbackCount, appendFeedbackDirective } from './feedback.js';
-import { importHtml, importUrl, renderImportedTree, snapToTokens, summarizeImportReport } from './import.js';
+import { importHtml, importUrl, importForDrift, renderImportedTree, snapToTokens, summarizeImportReport } from './import.js';
 import { computeStructuralDrift } from './drift.js';
 import { expandTree } from './expand.js';
 import { applyPerturbation, compareLayouts, lastStressRun, PERTURBATION_NAMES, recordStressRun, type PerturbationName } from './stress.js';
@@ -2126,7 +2126,7 @@ server.tool(
   'canvas_check_drift',
   `Structural drift detection: re-import a live page EPHEMERALLY (no canvas created, nothing mutated) and compare WHAT the canvas and the shipped view are made of — where canvas_sync_from_url answers "how much does it LOOK different" (a pixel percentage), this answers "what diverged", in words. Coarse by design: it compares text runs, controls, and table shapes — never styles or geometry.
 
-Finding kinds: missing-in-page (the canvas shows something the page doesn't have — a phantom column, a control that was never built), missing-in-canvas (the page grew something the canvas doesn't show), control-mismatch (e.g. the canvas has a radio group ("Notification type"); the page has a select), table-mismatch (column/header divergence; row-count differences are info-only — data length isn't drift). Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is a count, never per-string noise. inSync is true only when there are zero error/warning findings.
+Finding kinds: missing-in-page (the canvas shows something the page doesn't have — a phantom column, a control that was never built), missing-in-canvas (the page grew something the canvas doesn't show), control-mismatch (e.g. the canvas has a radio group ("Notification type"); the page has a select), table-mismatch (column/header divergence; row-count differences are info-only — data length isn't drift). A canvas text is on the page when it equals one piece of the page's text or several whole pieces in a row, so a sentence still matches with a link, a styled word or a line break inside it; part of a piece is not enough, and each piece counts once. Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is a count of pieces, never per-string noise. inSync is true only when there are zero error/warning findings.
 
 Run this when PICKING UP a canvas that describes a shipped view — designing on a drifted canvas means faithfully restyling a fiction. On findings, reconcile DELIBERATELY: update the canvas (batch_design / canvas_import_url), fix the implementation, or flag the difference to the user — never silently annotate it away. The result carries the canvas's versionHash so a gate can record what was checked. Same live-page controls as canvas_import_url (viewport / selector / waitFor / auth — auth stays in a throwaway context, never persisted). CI/pre-commit can run the same check without an MCP client: \`npx framesmith check-drift <canvasIdOrName> --url <url>\` exits 1 on drift.`,
   {
@@ -2152,9 +2152,9 @@ Run this when PICKING UP a canvas that describes a shipped view — designing on
       const w = viewport?.width ?? (typeof canvas.root.width === 'number' ? canvas.root.width : 1440);
       const h = viewport?.height ?? (typeof canvas.root.height === 'number' ? canvas.root.height : 900);
 
-      const imported = await importUrl(url, { viewport: { width: w, height: h }, selector, waitFor, auth });
+      const imported = await importForDrift(url, { viewport: { width: w, height: h }, selector, waitFor, auth });
       // Instance-expanded so stamped components (app shells) are inventoried.
-      const drift = computeStructuralDrift(expandTree(canvas.root, canvas).root, imported.root);
+      const drift = computeStructuralDrift(expandTree(canvas.root, canvas).root, imported.root, imported.textRoot);
 
       const blocking = drift.findings.filter((f) => f.severity !== 'info').length;
       return {

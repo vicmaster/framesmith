@@ -618,7 +618,7 @@ Import an HTML snippet (+ optional CSS) as an editable canvas — the reverse of
 | centered content (`margin: auto`, `max-width`, flex-center) | the parent centers (`alignItems`) and the child keeps its real width — `max-width` becomes the fluid `width: "100%"` + `maxWidth` idiom. Recorded in `report.layout` |
 | floats / inline-block / unmodeled multi-column CSS | **geometry clustering**: children's computed boxes group into row bands (≥50% vertical overlap, consistent column counts) → rows of proportional columns. Conservative by design — anything that looks multi-column but doesn't cluster consistently imports as an honest stack with a `stack-fallback` entry + warning |
 | `<table>` / `<tr>` / `<td>`/`<th>` | a vertical frame of horizontal **row frames** with proportional percentage cell widths (from the computed boxes — colspan handled free); `thead`/`tbody` unwrap, `<caption>` becomes a text node, bottom borders become hairline divider frames. Recorded in `report.layout` |
-| text run | `text` (size, weight, color, family, line-height, letter-spacing, transform, align) |
+| text run | `text` (size, weight, color, family, line-height, letter-spacing, transform, align); a `<br>` is a line break |
 | `<img>` (absolute/data URL) | `image` |
 | inline `<svg>` | `icon` when the path data matches a bundled Lucide/Material glyph; else `path` |
 | checkbox / radio / `role="switch"` / `<select>` | the input-primitive node types, with live `checked`/selected state |
@@ -690,7 +690,9 @@ Structural drift detection — where `canvas_sync_from_url` answers *"how much d
 | `control-mismatch` | e.g. *the canvas has a radio group ("Notification type"); the page has a select* |
 | `table-mismatch` | Column/header divergence (row-count differences are info-only — data length isn't drift) |
 
-Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is reported as a count, never per-string noise. Takes the same params as `canvas_sync_from_url` (`canvasId`, `url`, `viewport`, `selector`, `waitFor`, `auth`). Returns `{ inSync, findings, counts, versionHash, verdict }` — `inSync` is true only with zero error/warning findings.
+**How texts match.** The page is read as pieces of text in page order, split at every element and line break. A canvas text is on the page when it equals one piece, or several whole pieces in a row, so a sentence matches with a link, a styled word or a line break inside it. Part of a piece is not enough ("Save" is not found in "Save time"), and each piece counts once, so a text drawn twice and shipped once is reported. One limit: a sentence the page continues after a link or a styled word still matches up to there.
+
+Mostly-numeric texts are treated as data, not structure, so live figures don't false-flag; unmatched page text is reported as a count of those pieces, never per-string noise, and `counts.page.texts` counts pieces too. Takes the same params as `canvas_sync_from_url` (`canvasId`, `url`, `viewport`, `selector`, `waitFor`, `auth`). Returns `{ inSync, findings, counts, versionHash, verdict }` — `inSync` is true only with zero error/warning findings.
 
 Run it when picking up a canvas that describes a shipped view — designing on a drifted canvas means faithfully restyling a fiction. On findings, reconcile deliberately: update the canvas, fix the implementation, or flag the difference — never silently annotate it away.
 

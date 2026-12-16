@@ -30,6 +30,10 @@ export interface RawDomNode {
   styles: Record<string, string>;
   /** The element's OWN text content (direct text-node children, trimmed). */
   text?: string;
+  /** The same text in page order: its pieces, split at line breaks, and the
+   * index of each child between them. Only when there is more than one piece,
+   * or a child, so `text` alone loses the order. */
+  runs?: (string | number)[];
   attrs: {
     type?: string;
     checked?: boolean;
@@ -77,9 +81,10 @@ export const DOM_WALKER_SOURCE = `(function (rootSelector, whitelist) {
     var out = '';
     for (var i = 0; i < el.childNodes.length; i++) {
       var n = el.childNodes[i];
-      if (n.nodeType === 3) out += n.textContent;
+      if (n.nodeType === 3) out += n.textContent.replace(/\\s+/g, ' ');
+      else if (n.tagName === 'BR') out += '\\n';
     }
-    out = out.replace(/\\s+/g, ' ').trim();
+    out = out.replace(/ +/g, ' ').replace(/ ?\\n ?/g, '\\n').trim();
     return out || undefined;
   }
 
@@ -136,10 +141,15 @@ export const DOM_WALKER_SOURCE = `(function (rootSelector, whitelist) {
       return node; // never descend into svg internals
     }
 
-    for (var c = 0; c < el.children.length; c++) {
-      var child = walk(el.children[c]);
-      if (child) node.children.push(child);
+    var runs = [];
+    for (var c = 0; c < el.childNodes.length; c++) {
+      var part = el.childNodes[c];
+      if (part.nodeType === 3 && part.textContent.trim()) runs.push(part.textContent.replace(/\\s+/g, ' ').trim());
+      if (part.nodeType !== 1) continue;
+      var child = walk(part);
+      if (child) runs.push(node.children.push(child) - 1);
     }
+    if (node.text && runs.length > 1) node.runs = runs;
     return node;
   }
 
@@ -1128,10 +1138,10 @@ export interface ImportUrlOptions {
   tailwindTheme?: Record<string, string>;
 }
 
-/** Import a live page (spec FR-C1). Same walk as importHtml; the page loads in
- * an isolated context with optional headers/cookies, waits for networkidle (+
- * an explicit waitFor for client-rendered UI), then walks `selector` or body. */
-export async function importUrl(url: string, opts: ImportUrlOptions = {}): Promise<{ root: SceneNode; report: ImportReport; contentHeight: number }> {
+/** Open a live page (spec FR-C1) in an isolated context with optional
+ * headers/cookies, wait for networkidle (+ an explicit waitFor for
+ * client-rendered UI), then walk `selector` or body. */
+async function readPage(url: string, opts: ImportUrlOptions): Promise<RawDomNode> {
   if (!/^https?:\/\//i.test(url)) throw new Error('canvas_import_url requires an http(s):// URL.');
   const width = opts.viewport?.width ?? 1440;
   const height = opts.viewport?.height ?? 900;
@@ -1155,9 +1165,38 @@ export async function importUrl(url: string, opts: ImportUrlOptions = {}): Promi
       `(${DOM_WALKER_SOURCE})(${JSON.stringify(rootSelector)}, ${JSON.stringify(STYLE_WHITELIST)})`,
     )) as RawDomNode | null;
     if (!raw) throw new Error(`Selector "${rootSelector}" matched nothing at ${url}.`);
-
-    const { root, report } = domToSceneGraph(raw, { flatten: opts.flatten, containerWidth: width, tailwindTheme: opts.tailwindTheme });
-    if (opts.selector === undefined && root.type === 'frame') root.width = '100%';
-    return { root, report, contentHeight: raw.rect.h };
+    return raw;
   });
 }
+
+/** Import a live page: the same conversion as importHtml. */
+export async function importUrl(url: string, opts: ImportUrlOptions = {}): Promise<{ root: SceneNode; report: ImportReport; contentHeight: number }> {
+  const raw = await readPage(url, opts);
+  const { root, report } = domToSceneGraph(raw, { flatten: opts.flatten, containerWidth: opts.viewport?.width ?? 1440, tailwindTheme: opts.tailwindTheme });
+  if (opts.selector === undefined && root.type === 'frame') root.width = '100%';
+  return { root, report, contentHeight: raw.rect.h };
+}
+
+/** Read a live page for the drift check. An import joins neighbouring texts and
+ * moves a link out of its sentence, so `textRoot` is the page again with every
+ * piece of text apart and in page order. */
+export async function importForDrift(url: string, opts: ImportUrlOptions = {}): Promise<{ root: SceneNode; textRoot: SceneNode }> {
+  const raw = await readPage(url, opts);
+  const containerWidth = opts.viewport?.width ?? 1440;
+  return {
+    root: domToSceneGraph(raw, { containerWidth }).root,
+    textRoot: domToSceneGraph(splitRuns(raw), { containerWidth, flatten: { mergeTextRuns: false } }).root,
+  };
+}
+
+/** The page with each piece of mixed text as an element of its own. Their parent
+ * becomes a flex row: a block or a grid would regroup them by position. */
+function splitRuns(node: RawDomNode): RawDomNode {
+  const children = node.children.map(splitRuns);
+  if (!node.runs) return { ...node, children };
+
+  const piece = (text: string): RawDomNode => ({ tag: 'span', classes: [], rect: node.rect, styles: { ...node.styles, ...NO_BOX }, text, attrs: {}, children: [] });
+  return { ...node, styles: { ...node.styles, display: 'flex' }, text: undefined, runs: undefined, children: node.runs.map((run) => (typeof run === 'string' ? piece(run) : children[run])) };
+}
+
+const NO_BOX = { display: 'inline', backgroundColor: 'transparent', boxShadow: 'none', borderTopWidth: '0px', borderTopLeftRadius: '0px' };
