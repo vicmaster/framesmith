@@ -153,6 +153,8 @@ The README also makes framesmith hard to understand at a glance. It is 30,442 wo
 
 > Sources: slice E's timed first run against `framesmith@2.9.0-beta.0` (report in `docs/launch/phase-37-first-run.md`, local), and measurements of the installed packages on 2026-12-13. File and symbol references verified against `src/` at commit e8b9839.
 
+> **Correction, 2026-12-17.** The finding this slice starts from doesn't hold: npx doesn't re-install framesmith on every start. Measured again with npm 11.9.0, an empty cache and a clean home, every version tried (2.8.0 to 2.10.0, by name, by tag and pinned) starts in under 2 seconds once cached, and npx installs again only when a newer version is out. The cause of the 13 to 16 seconds recorded on 2026-12-13 is not known. What the slice did gain is the first start on a machine: about 11 seconds with the icon packages (2.9.0-beta.0), about 7 without (2.9.0-beta.1). The text below is kept as it was written.
+
 ### Specify
 
 **Problem.** `npx -y framesmith`, the command every client config uses, re-installs framesmith on every start: 13 to 16 seconds each time, warm npm cache or not (an exact version, `framesmith@2.8.0`, starts in 1.7 seconds once cached; `--prefer-offline` and `--offline` change nothing). Codex waits 10 seconds for a server by default, so slice E had to add `startup_timeout_sec = 60` to Codex's entry. Every other client pays the same 15 seconds on every start.

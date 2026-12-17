@@ -57,7 +57,7 @@ claude plugin install framesmith --marketplace vicmaster/framesmith
 
 Or, inside a Claude Code session, `/plugin install framesmith --marketplace vicmaster/framesmith`. The one-step form needs a recent Claude Code; if yours doesn't know `--marketplace`, run `/plugin marketplace add vicmaster/framesmith`, then `/plugin install framesmith@framesmith`.
 
-The plugin runs the same server, pinned to the framesmith release the plugin version ships with (`npx -y framesmith@<version>`), and adds nothing else: no skills, hooks or agents. Anthropic's directory requires the exact version, and a pinned version also starts faster, because npx reuses it from its cache instead of re-installing. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
+The plugin runs the same server, pinned to the framesmith release the plugin version ships with (`npx -y framesmith@<version>`), and adds nothing else: no skills, hooks or agents. Anthropic's directory requires the exact version, so framesmith changes only when the plugin does. Use the plugin or `claude mcp add` (what `npx framesmith install` does), not both: the plugin's tools have different names (`mcp__plugin_framesmith_framesmith__…`), so permission rules written for one don't match the other. Plugins from a third-party marketplace don't update by themselves; turn on auto-update for the framesmith marketplace in `/plugin`, or run `claude plugin update framesmith@framesmith`.
 
 ## Check it works
 
@@ -104,7 +104,7 @@ args = ["-y", "framesmith"]
 startup_timeout_sec = 60
 ```
 
-Keep `startup_timeout_sec` as a safety margin. Codex gives a server 10 seconds to start by default. npx re-installs a package named without an exact version every time it starts it, which takes about 6 seconds for framesmith when we measured, so a normal start fits. The first start on a machine also downloads framesmith, which can take longer than 10 seconds, and without the setting that session would start without framesmith's tools. `npx framesmith install` adds it for you.
+Keep `startup_timeout_sec` as a safety margin. Codex gives a server 10 seconds to start by default. The first start on a machine also downloads framesmith: about 7 seconds when we measured, and longer on a slow connection. Later starts reuse npx's copy and take under 2 seconds, except the first one after a new release, which downloads it. Without the setting, a start that takes too long leaves that session without framesmith's tools. `npx framesmith install` adds it for you.
 
 ### Cursor
 
