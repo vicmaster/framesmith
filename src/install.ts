@@ -138,11 +138,10 @@ const sameEntry = (a: unknown, entry: ServerEntry): boolean => {
     JSON.stringify(o.env ?? {}) === JSON.stringify(entry.env ?? {});
 };
 
-/** Codex waits 10 seconds for a server to start by default. `npx -y framesmith`
- * re-installs framesmith on every start (npx does that for a package named
- * without an exact version): about 6 seconds since the icons ship as data
- * (2.9.0-beta.1), 13 to 16 before. The first start on a machine also
- * downloads framesmith and can take longer than 10, so this is the margin. */
+/** Codex waits 10 seconds for a server to start by default. The first start on a
+ * machine, and the first after a release, also downloads framesmith: about 7
+ * seconds when measured, and longer on a slow connection, so this is the
+ * margin. Other starts reuse npx's copy and take under 2. */
 export const CODEX_STARTUP_TIMEOUT_SEC = 60;
 
 const codexConfig = (m: Machine) => join(m.env.CODEX_HOME || join(m.home, '.codex'), 'config.toml');

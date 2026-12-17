@@ -653,7 +653,7 @@ framesmith is listed nowhere people look for MCP servers, installing it means ed
 - [x] Slice C — a README a visitor can read in a few screens, with one-click buttons; the reference, viewer, AI providers and per-client setup move to `docs/`
 - [ ] Slice D — listed in the official MCP registry, and a Claude plugin from this repo for Anthropic's directory
 - [x] Slice E — the first run timed from a clean home in every client on the test machine, under 5 minutes each
-- [x] Slice F — a smaller install: the Lucide and Material Symbols icons ship as four data files instead of two packages of 29,000 files, so `npx -y framesmith`, which re-installs on every start, starts fast enough for every client
+- [x] Slice F — a smaller install: the Lucide and Material Symbols icons ship as four data files instead of two packages of 29,000 files, so the first `npx -y framesmith` on a machine takes about 7 seconds instead of 11
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-37-SPEC.md`](docs/specs/PHASE-37-SPEC.md). Deliberately out of scope: removing the Node requirement, an `.mcpb` bundle, a hosted remote server, and a docs site generator._
 

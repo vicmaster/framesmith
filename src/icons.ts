@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 //     (`material:check-fill`) select the filled variant.
 // Phase 37 slice F — the icons ship as data files in the package (icons/, made
 // by scripts/build-icons.ts from the two icon packages, which are now only
-// build dependencies): `npx -y framesmith` re-installs on every start, and the
-// packages' 29,000 files made each start take 13 to 16 seconds. Each file
+// build dependencies): unpacking the packages' 29,000 files made the first
+// start on a machine take about 11 seconds instead of 7. Each file
 // loads on first use and stays in memory: Lucide's whole set, and one
 // Material style at a time.
 
