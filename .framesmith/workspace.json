@@ -1643,6 +1643,232 @@
       "dir": "showcase-paint-chip",
       "id": "repo-proj-6rIpo7mV",
       "name": "Directions · paint chip"
+    },
+    {
+      "designSystem": {
+        "colors": {
+          "accent": "#170C06",
+          "accent-tint": "#FAE4C7",
+          "bg-elevated": "#FBF6F0",
+          "bg-primary": "#C57146",
+          "bg-surface": "#FFFFFF",
+          "border": "#706C67",
+          "border-strong": "#3E3A35",
+          "chart-1": "#003E70",
+          "chart-2": "#6E113A",
+          "chart-3": "#5F2E00",
+          "chart-4": "#3B3B00",
+          "chart-5": "#00432E",
+          "chart-6": "#003F4E",
+          "copper-deep": "#8F4724",
+          "copper-light": "#E3A27D",
+          "copper-lit": "#CB7A50",
+          "danger": "#430002",
+          "danger-tint": "#FFE0DB",
+          "focus-ring": "#41392E",
+          "ink-lit": "#4A2C1B",
+          "neutral-100": "#F3EEE7",
+          "neutral-200": "#DAD5CF",
+          "neutral-300": "#C2BDB7",
+          "neutral-400": "#AAA59F",
+          "neutral-50": "#FBF6F0",
+          "neutral-500": "#938E89",
+          "neutral-600": "#7C7872",
+          "neutral-700": "#67625D",
+          "neutral-800": "#524E48",
+          "neutral-900": "#3E3A35",
+          "neutral-tint": "#FDE3C9",
+          "paper": "#F6E9D8",
+          "paper-deep": "#D2BB9C",
+          "paper-dim": "#CDB9A3",
+          "primary-100": "#F1EEE9",
+          "primary-200": "#DCD5CB",
+          "primary-300": "#C7BCAE",
+          "primary-400": "#B1A493",
+          "primary-50": "#F8F6F4",
+          "primary-500": "#9A8D7B",
+          "primary-600": "#847766",
+          "primary-700": "#6D6152",
+          "primary-800": "#574D40",
+          "primary-900": "#41392E",
+          "success": "#00220A",
+          "success-tint": "#D4F1D8",
+          "text-primary": "#170C06",
+          "text-secondary": "#201C18",
+          "warning": "#2D1B00",
+          "warning-tint": "#FAE4C7"
+        },
+        "elevation": {
+          "flat": [
+            {
+              "blur": 2,
+              "color": "rgba(16, 24, 40, 0.04)",
+              "spread": 0,
+              "x": 0,
+              "y": 1
+            }
+          ],
+          "floating": [
+            {
+              "blur": 6,
+              "color": "rgba(16, 24, 40, 0.05)",
+              "spread": -2,
+              "x": 0,
+              "y": 4
+            },
+            {
+              "blur": 16,
+              "color": "rgba(16, 24, 40, 0.09)",
+              "spread": -4,
+              "x": 0,
+              "y": 12
+            }
+          ],
+          "overlay": [
+            {
+              "blur": 10,
+              "color": "rgba(16, 24, 40, 0.05)",
+              "spread": -4,
+              "x": 0,
+              "y": 8
+            },
+            {
+              "blur": 25,
+              "color": "rgba(16, 24, 40, 0.11)",
+              "spread": -5,
+              "x": 0,
+              "y": 20
+            }
+          ],
+          "raised": [
+            {
+              "blur": 2,
+              "color": "rgba(16, 24, 40, 0.05)",
+              "spread": 0,
+              "x": 0,
+              "y": 1
+            },
+            {
+              "blur": 4,
+              "color": "rgba(16, 24, 40, 0.06)",
+              "spread": -1,
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        "motion": {
+          "base": {
+            "duration": 240,
+            "easing": "ease-out"
+          },
+          "fast": {
+            "duration": 160,
+            "easing": "ease-out"
+          },
+          "slow": {
+            "duration": 340,
+            "easing": "ease-out"
+          }
+        },
+        "radius": {
+          "radius-lg": 8,
+          "radius-md": 4,
+          "radius-sm": 2
+        },
+        "spacing": {
+          "space-2xl": 60,
+          "space-2xs": 5,
+          "space-3xl": 80,
+          "space-3xs": 3,
+          "space-lg": 30,
+          "space-md": 20,
+          "space-sm": 15,
+          "space-xl": 40,
+          "space-xs": 10
+        },
+        "state": {
+          "disabledContainer": 0.12,
+          "disabledContent": 0.38,
+          "focus": 0.1,
+          "hover": 0.08,
+          "pressed": 0.1
+        },
+        "typography": {
+          "body": {
+            "fontFamily": "Karla",
+            "fontSize": 18,
+            "lineHeight": 1.55
+          },
+          "caption": {
+            "fontFamily": "Karla",
+            "fontSize": 11,
+            "lineHeight": 1.5
+          },
+          "display": {
+            "fontFamily": "Spectral",
+            "fontSize": 112,
+            "fontWeight": 500,
+            "letterSpacing": -3.5,
+            "lineHeight": 0.96
+          },
+          "heading": {
+            "fontFamily": "Spectral",
+            "fontSize": 26,
+            "fontWeight": 600,
+            "letterSpacing": -0.3,
+            "lineHeight": 1.2
+          },
+          "label": {
+            "fontFamily": "Karla",
+            "fontSize": 15,
+            "fontWeight": 500,
+            "letterSpacing": 0,
+            "lineHeight": 1.4
+          },
+          "text-2xl": {
+            "fontSize": 40,
+            "letterSpacing": -0.5,
+            "lineHeight": 1.2
+          },
+          "text-3xl": {
+            "fontSize": 54,
+            "letterSpacing": -1,
+            "lineHeight": 1.2
+          },
+          "text-base": {
+            "fontSize": 17,
+            "lineHeight": 1.5
+          },
+          "text-lg": {
+            "fontSize": 23,
+            "lineHeight": 1.35
+          },
+          "text-sm": {
+            "fontSize": 13,
+            "lineHeight": 1.5
+          },
+          "text-xl": {
+            "fontSize": 30,
+            "letterSpacing": -0.5,
+            "lineHeight": 1.2
+          },
+          "text-xs": {
+            "fontSize": 11,
+            "lineHeight": 1.5
+          },
+          "title": {
+            "fontFamily": "Spectral",
+            "fontSize": 60,
+            "fontWeight": 500,
+            "letterSpacing": -1.5,
+            "lineHeight": 1.04
+          }
+        }
+      },
+      "dir": "sorrel",
+      "id": "fY-ksoMCY5",
+      "name": "Sorrel"
     }
   ],
   "schemaVersion": 1,
