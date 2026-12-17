@@ -34,6 +34,8 @@ Pick the right `width` per node — this is the single biggest lever for respons
 
 **Default to fluid.** Reach for fixed pixel widths only when the content genuinely shouldn't scale.
 
+**A `Large picture:` note is not a fault in the design.** The screenshot was too large to send as PNG, so it came as a JPEG; judge the design by it as usual, and use `export` when you need the full PNG.
+
 **Artboard height is a viewport, not a limit.** The root's `height` sizes the default `screenshot` capture, but content taller than it is normal: it scrolls on a real page, and the root grows to hold it, keeping its own bottom padding past the last child and leaving every child its authored size. A root child with `height: "100%"` fills whatever its siblings leave of the artboard, and grows past it with taller content. (A root that sets `overflow` keeps the plain fixed height and clips or scrolls inside itself, per its value; a root `minHeight` is your own floor and replaces the growth.) Because the root grows, an `absolute` node with `bottom` set against the root measures from the end of the document, not the screen: use `position: "fixed"` to pin to the screen. To actually see past the artboard (a long page, a design that grew under stress content), pass `fullPage: true` to `screenshot` — or to `export`, which takes the same option — instead of editing the root height by hand.
 
 ## Declaring the medium (web, mobile or desktop-app)

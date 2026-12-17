@@ -23,6 +23,7 @@ import { resolveVariables, setVariables, getVariables, applyPresetTokens, withou
 import { renderToHtml } from './renderer.js';
 import { prepareRender } from './prepare-render.js';
 import { resolveFamily, warmFamilies, resolveStylesheetUrl, isStylesheetUrl, collectReferencedFamilies, unverifiedFamiliesInOps } from './fonts.js';
+import { pictureParts } from './answer-pictures.js';
 import { takeScreenshot, takePagePictures, type PagePictures, computeLayout, exportToFile, takeResponsiveScreenshots, computeDiff, shutdown } from './screenshot.js';
 import { takeDownloadNote } from './browser.js';
 import { listPresets, getPreset, registerPreset } from './presets.js';
@@ -1110,7 +1111,7 @@ async function warmFontsContent(vars: Parameters<typeof warmFamilies>[0]): Promi
 // --- screenshot ---
 server.tool(
   'screenshot',
-  'Render a canvas (or specific node) to a PNG image. Returns base64-encoded image.',
+  'Render a canvas (or specific node) to a PNG image. Returns base64-encoded image. A picture too large to send (a page of photos) comes as a JPEG, with a "Large picture" note that says so and at what size; export writes the full PNG to a file.',
   {
     canvasId: z.string().describe('Canvas ID'),
     nodeId: z.string().optional().describe('Specific node ID to screenshot (defaults to full canvas)'),
@@ -1132,11 +1133,7 @@ server.tool(
 
     return {
       content: [
-        {
-          type: 'image',
-          data: base64,
-          mimeType: 'image/png',
-        },
+        ...await pictureParts([base64]),
         ...renderNotes(fontWarnings),
       ],
     };
@@ -1696,7 +1693,7 @@ server.tool(
 // --- screenshot_responsive ---
 server.tool(
   'screenshot_responsive',
-  'Render a canvas at multiple viewport sizes (responsive breakpoints). Returns one screenshot per breakpoint. Defaults to mobile (390x844), tablet (768x1024), and desktop (1440x900). Each is drawn with the changes its nodes hold for that width (at, hidden). Checks read the artboard\'s width only, so this is where the smaller sizes are reviewed.',
+  'Render a canvas at multiple viewport sizes (responsive breakpoints). Returns one screenshot per breakpoint (as JPEG, with a note, when they are too large to send together). Defaults to mobile (390x844), tablet (768x1024), and desktop (1440x900). Each is drawn with the changes its nodes hold for that width (at, hidden). Checks read the artboard\'s width only, so this is where the smaller sizes are reviewed.',
   {
     canvasId: z.string().describe('Canvas ID'),
     breakpoints: z.array(z.object({
@@ -1730,11 +1727,7 @@ server.tool(
 
     return {
       content: [
-        ...results.map((r) => ({
-          type: 'image' as const,
-          data: r.data,
-          mimeType: 'image/png' as const,
-        })),
+        ...await pictureParts(results.map((r) => r.data)),
         ...renderNotes(fontWarnings),
       ],
     };
@@ -1744,7 +1737,7 @@ server.tool(
 // --- canvas_diff ---
 server.tool(
   'canvas_diff',
-  'Compare two canvases visually. Returns a diff image highlighting changed regions in red, plus a change percentage.',
+  'Compare two canvases visually. Returns a diff image highlighting changed regions in red (a JPEG, with a note, when it is too large to send as PNG), plus a change percentage.',
   {
     canvasId1: z.string().describe('First canvas ID'),
     canvasId2: z.string().describe('Second canvas ID'),
@@ -1771,11 +1764,7 @@ server.tool(
 
     return {
       content: [
-        {
-          type: 'image',
-          data: diff.diffImage,
-          mimeType: 'image/png',
-        },
+        ...await pictureParts([diff.diffImage]),
         {
           type: 'text',
           text: JSON.stringify({
@@ -2131,7 +2120,7 @@ The design-of-record becomes a living contract: run this after deploys, or wire 
 
       return {
         content: [
-          { type: 'image', data: diff.diffImage, mimeType: 'image/png' },
+          ...await pictureParts([diff.diffImage]),
           { type: 'text', text: JSON.stringify({
             changePercent: diff.changePercent,
             changedPixels: diff.changedPixels,
@@ -2713,7 +2702,7 @@ Finding kinds: clip (content cut off — INFO when a designed text-overflow elli
 
       const names = (perturbations ?? PERTURBATION_NAMES) as PerturbationName[];
       const perturbationResults: Record<string, unknown>[] = [];
-      const images: { type: 'image'; data: string; mimeType: string }[] = [];
+      const images: string[] = [];
       let warnings = 0;
       let infos = 0;
 
@@ -2730,7 +2719,7 @@ Finding kinds: clip (content cut off — INFO when a designed text-overflow elli
         infos += findings.filter((f) => f.severity === 'info').length;
         perturbationResults.push({ name, touchedCount: touched.length, findings });
         if (screenshots && findings.some((f) => f.severity === 'warning')) {
-          images.push({ type: 'image', data: await takeScreenshot(html, { width: w, height: h, scale: 1 }), mimeType: 'image/png' });
+          images.push(await takeScreenshot(html, { width: w, height: h, scale: 1 }));
         }
       }
 
@@ -2749,7 +2738,7 @@ Finding kinds: clip (content cut off — INFO when a designed text-overflow elli
             counts: { warnings, infos },
             verdict,
           }, null, 2) },
-          ...images,
+          ...await pictureParts(images),
           ...renderNotes(fontWarnings),
         ],
       };
