@@ -657,9 +657,18 @@ framesmith is listed nowhere people look for MCP servers, installing it means ed
 
 _Full spec-driven breakdown in [`docs/specs/PHASE-37-SPEC.md`](docs/specs/PHASE-37-SPEC.md). Deliberately out of scope: removing the Node requirement, an `.mcpb` bundle, a hosted remote server, and a docs site generator._
 
-### Phase 38 — A marketing site (planned)
+### Phase 38 — A marketing site
 
-A real page for framesmith, designed in framesmith from a design direction, so what it does and how to install it live somewhere cleaner than the repository. It follows Phase 37, which gives it the install story and the docs to point at. Hosting and domain are decided when it is specced.
+A real page for framesmith, designed in framesmith from a design direction, so what it does and how to install it live somewhere cleaner than the repository. It follows Phase 37, which gives it the install story and the docs to point at. Live at [framesmith.dev](https://framesmith.dev) since 2026-12-15, in its own repo, [framesmith-website](https://github.com/vicmaster/framesmith-website), with its canvases beside its code.
+
+- [x] Slice A — the design: a direction rolled and chosen ("Chalk on steel"), then the home page, its two copy states, the 404 and the share image, approved before any code
+- [x] Slice B — the skeleton: Astro and plain CSS, design tokens generated from the canvases, a preview for every pull request, and CI
+- [x] Slice C — the pages, built from their canvases, with a drift check that compares the two
+- [x] Slice D — click counting without cookies, metadata and weekly metrics
+- [x] Slice E — launch: the repo made public, the domain connected, and this repo's links pointed at the site
+- [x] Follow-up — the 18 problems found while designing the site: 17 are fixed in 2.10.0, and the site runs on it. The last one, a direction review that asks every page about the home page's first screen, waits for a second case
+
+_Full spec-driven breakdown in the site's own [`SITE-SPEC.md`](https://github.com/vicmaster/framesmith-website/blob/master/docs/specs/SITE-SPEC.md). Deliberately out of scope: a docs site, because the docs stay Markdown in this repo, and a live demo in the browser. Whether the site brings people in is judged from 2027-02-09, eight weeks after launch, in its `docs/metrics.md`._
 
 ### Continuous integration (infrastructure)
 
