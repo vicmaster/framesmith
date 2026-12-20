@@ -28,7 +28,7 @@ Left to itself, an AI agent tends to produce UI that *looks* AI-generated — ge
 
 ### `init`
 
-One-call onboarding — **the recommended first call each session**, and safe to run repeatedly (idempotent). Binds the current repo if it isn't already (canvases become checked-in JSON under `.framesmith/`), ensures the convention projects exist, and returns the live state you need to start working.
+One-call onboarding — **the recommended first call each session**, and safe to run repeatedly (idempotent). Binds the current repo if it isn't already (canvases become checked-in JSON under `.framesmith/`; from a terminal, [`framesmith bind`](#cli-framesmith-bind) does the same), ensures the convention projects exist, and returns the live state you need to start working.
 
 | Param | Type | Description |
 |-------|------|-------------|
@@ -142,6 +142,19 @@ Starting fresh? Prefer [`init`](#init): it binds and returns the whole project l
 The bind also records the repo in `~/.framesmith/registry.json` (as starting the server or the standalone viewer inside a bound repo does, so a clone needs no bind), so the standalone viewer shows bound repos alongside your global workspaces in one gallery (it rebuilds that read-only mirror on launch and whenever the registry changes).
 
 The bound projects' design directions (`design_direction`) move from the global `directions.json` into `.framesmith/directions.json`, re-keyed with the new project ids. The result's `directions` (`{ moved, problem? }`) appears when any moved, or when the global file could not be read and they stayed behind.
+
+### CLI: `framesmith bind`
+
+The same binding from a terminal, for a setup script or a new repo that no agent has opened yet:
+
+```bash
+npx framesmith bind
+```
+
+- **`bind [dir] [--name <workspace>] [--project <name>]…`** binds the nearest git root above `dir` (default: the current folder; `dir` itself when there is no git). A new workspace is named after the folder unless `--name` says otherwise, and gets the projects `Foundations` and `UI` unless `--project` names others. `--project-dir <dir>` works in place of `dir`.
+- Safe to run again: a repo that is already bound is kept, and gains any `--project` it lacks. `--name` only names a new workspace: on a bound repo it changes nothing. On a fresh clone it changes nothing in the repo and registers it so the viewer shows it.
+- Exit `0` bound (new or already), `2` on error. `--json` prints where it is bound (`bound`), `alreadyBound`, the `workspace`, the `projects` with their IDs, and `projectsCreated` (the names of the projects this run created).
+- It does what [`init`](#init) does in a session, so an agent that calls `init` afterwards finds the repo bound and gets the same IDs.
 
 ### `batch_design`
 
@@ -725,7 +738,7 @@ npx framesmith check-drift admin-stream-types --url https://staging.example.com/
 - Shared: `--project-dir <dir>` (where the `.framesmith/` discovery walk starts, default cwd — in CI, point it at the checkout) and `--json` for machine-readable output. Canvases resolve by id or exact name; an ambiguous name is an error — a gate must never check the wrong canvas.
 - Gated pages (auth headers/cookies) are the MCP tool's job — credentials don't belong in shell history.
 
-`npx framesmith` with no arguments still starts the MCP server; only these exact subcommands (plus `help`, and the setup commands `install`, `uninstall`, `update` and `doctor`, see [INSTALL.md](INSTALL.md)) are intercepted.
+`npx framesmith` with no arguments still starts the MCP server; only these exact subcommands (plus `help`, `bind`, `share`, `import-feedback`, and the setup commands `install`, `uninstall`, `update` and `doctor`, see [INSTALL.md](INSTALL.md)) are intercepted.
 
 ### `canvas_version`
 

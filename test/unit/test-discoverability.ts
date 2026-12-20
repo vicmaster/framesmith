@@ -267,7 +267,7 @@ const guidelines = readFileSync('docs/GUIDELINES.md', 'utf-8');
     expect(`versionHash documented in ${surface[0]}`, surface[1].includes('versionHash'));
   }
   // The CLI subcommands are part of the contract too (GUIDELINES + docs).
-  for (const cmd of ['check-drift', 'verify', 'install', 'uninstall', 'update', 'doctor']) {
+  for (const cmd of ['check-drift', 'verify', 'bind', 'install', 'uninstall', 'update', 'doctor']) {
     expect(`CLI "framesmith ${cmd}" in GUIDELINES`, guidelines.includes(`framesmith ${cmd}`));
     expect(`CLI "framesmith ${cmd}" in docs`, humanDocs.includes(`framesmith ${cmd}`));
   }
