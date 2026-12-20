@@ -1,7 +1,7 @@
 {
   "name": "framesmith",
   "displayName": "framesmith",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "description": "A design canvas for your agent: it rolls a design direction, builds from vetted patterns, and clears a quality gate before you see the design.",
   "author": {
     "name": "Victor Velazquez",
@@ -22,7 +22,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "framesmith@2.10.0"
+        "framesmith@2.11.0"
       ]
     }
   }
