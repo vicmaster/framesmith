@@ -110,7 +110,7 @@ Gotchas (current sharp edges):
 
 const server = new McpServer({
   name: 'framesmith',
-  version: '2.10.0',
+  version: '2.11.0',
 }, {
   instructions: INSTRUCTIONS,
 });
