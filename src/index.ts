@@ -3180,7 +3180,7 @@ async function stop(): Promise<void> {
 // Phase 23 slice C — CLI dispatch (spec C5). EXACT subcommand names only:
 // anything else (including flags an MCP client might pass) falls through to
 // the server unchanged, so `npx framesmith` keeps booting as the MCP server.
-const CLI_COMMANDS = new Set(['check-drift', 'verify', 'share', 'import-feedback', 'install', 'uninstall', 'update', 'doctor', 'help', '--help', '-h']);
+const CLI_COMMANDS = new Set(['check-drift', 'verify', 'share', 'import-feedback', 'bind', 'install', 'uninstall', 'update', 'doctor', 'help', '--help', '-h']);
 if (CLI_COMMANDS.has(process.argv[2])) {
   const { runCli } = await import('./cli.js');
   process.exit(await runCli(process.argv.slice(2)));

@@ -16,7 +16,9 @@
 // Kept free of MCP/server imports; Chrome-touching modules load lazily inside
 // the check-drift branch so `verify` stays fast enough for a pre-commit hook.
 
-import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, migrateLegacyHome } from './repo-store.js';
+import { statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, migrateLegacyHome, registerRepo } from './repo-store.js';
 import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, listProjects, listWorkspaces, loadRepoWorkspace } from './workspaces.js';
 import { loadPersistedCanvases, listCanvases, getCanvas, touchCanvas } from './scene-graph.js';
 import { canvasVersionHash, checkVersionHash } from './version.js';
@@ -34,6 +36,8 @@ interface CliFlags {
   selector?: string;
   waitFor?: string | number;
   out?: string;
+  name?: string;
+  projects?: string[];
 }
 
 const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
@@ -56,6 +60,15 @@ const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
 
   framesmith import-feedback <comments.json>
       Put a reviewer's comments on the canvases they were made on.
+
+  framesmith bind [dir] [--name <workspace>] [--project <name>]...
+      Keep a repo's canvases in its own .framesmith/ folder, as files you
+      commit. Does from a terminal what the init tool does in a session, so a
+      setup script can bind a repo before any agent runs. The folder goes at
+      the nearest git root above dir (default: here). New workspaces get the
+      projects Foundations and UI unless --project names others. Safe to run
+      again: a repo already bound is kept, and gains any project it lacks.
+      Exit 0 bound, 2 on error.
 
   Shared flags: --project-dir <dir>  start the .framesmith/ discovery there
                 --json               machine-readable output
@@ -80,6 +93,8 @@ function parseFlags(args: string[]): { positional: string[]; flags: CliFlags } |
         case '--project-dir': flags.projectDir = next(); break;
         case '--json': flags.json = true; break;
         case '--out': flags.out = next(); break;
+        case '--name': flags.name = next(); break;
+        case '--project': (flags.projects ??= []).push(next()); break;
         case '--selector': flags.selector = next(); break;
         case '--wait-for': {
           const v = next();
@@ -178,6 +193,35 @@ async function runReview(command: 'share' | 'import-feedback', rest: string[]): 
   }
 }
 
+/** `bind`: the `init` tool's binding, from a terminal. */
+async function runBind(rest: string[]): Promise<number> {
+  const parsed = parseFlags(rest);
+  if ('error' in parsed) { process.stderr.write(parsed.error + '\n'); return 2; }
+  const { positional, flags } = parsed;
+  const dir = resolve(positional[0] ?? flags.projectDir ?? process.cwd());
+  if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) { process.stderr.write(`No folder at ${dir}.\n`); return 2; }
+
+  const { initWorkspace } = await import('./bind.js');
+  const alreadyBound = loadStore(dir).bound !== null;
+  const result = initWorkspace({ dir, workspaceName: flags.name, projects: flags.projects });
+  if (!result.ok) { process.stderr.write(result.error + '\n'); return 2; }
+
+  const { workspace, projects, projectsCreated } = result;
+  // loadStore registers nothing, so a repo bound elsewhere (a fresh clone) is
+  // registered here for the viewer to show it.
+  if (workspace.canvasDir) registerRepo(workspace.canvasDir);
+
+  if (flags.json) {
+    process.stdout.write(JSON.stringify({ bound: workspace.canvasDir, alreadyBound, workspace, projects, projectsCreated }, null, 2) + '\n');
+    return 0;
+  }
+  const added = alreadyBound && projectsCreated.length ? `\nAdded: ${projectsCreated.join(', ')}` : '';
+  process.stdout.write(`${alreadyBound ? 'Already bound' : 'Bound'}: ${workspace.canvasDir}\n`
+    + `Workspace "${workspace.name}", projects: ${projects.map((p) => p.name).join(', ')}${added}\n`
+    + (alreadyBound ? '' : 'Commit .framesmith/ so the canvases travel with the repo.\n'));
+  return 0;
+}
+
 export async function runCli(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   if (command === 'help' || command === '--help' || command === '-h') {
@@ -191,6 +235,7 @@ export async function runCli(argv: string[]): Promise<number> {
     return runSetup(command, rest, realDeps());
   }
   if (command === 'share' || command === 'import-feedback') return runReview(command, rest);
+  if (command === 'bind') return runBind(rest);
   if (command !== 'verify' && command !== 'check-drift') {
     process.stderr.write(`Unknown command "${command}"\n\n${USAGE}\n`);
     return 2;
