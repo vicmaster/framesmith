@@ -13,6 +13,10 @@
 // Gated pages (auth headers/cookies) are the MCP tool's job — credentials
 // don't belong in shell history.
 //
+// Later commands live here too: `share`, `import-feedback`, and
+//
+//   framesmith bind [dir]                                    exit 0 bound / 2 error
+//
 // Kept free of MCP/server imports; Chrome-touching modules load lazily inside
 // the check-drift branch so `verify` stays fast enough for a pre-commit hook.
 
@@ -40,7 +44,7 @@ interface CliFlags {
   projects?: string[];
 }
 
-const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
+const USAGE = `framesmith commands:
 
   framesmith verify <canvasIdOrName> --hash <sha256r:...>
       Exit 0 when the recorded hash still matches the canvas, 1 when the
@@ -68,6 +72,7 @@ const USAGE = `framesmith gate checks (design gate integrity — Phase 23):
       the nearest git root above dir (default: here). New workspaces get the
       projects Foundations and UI unless --project names others. Safe to run
       again: a repo already bound is kept, and gains any project it lacks.
+      --name only names a new workspace. --project-dir works in place of dir.
       Exit 0 bound, 2 on error.
 
   Shared flags: --project-dir <dir>  start the .framesmith/ discovery there

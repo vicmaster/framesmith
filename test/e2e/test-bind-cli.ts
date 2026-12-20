@@ -3,8 +3,9 @@
 // (src/index.ts via tsx), so the argv dispatch is under test too.
 //
 // Covers: a fresh bind lands at the git root with the convention projects,
-// a second run keeps it, --project adds to a bound repo, --name / --project /
-// --json on a folder with no git, a repo bound elsewhere (a fresh clone) is
+// a second run keeps it (and its name, whatever --name says), --project adds
+// to a bound repo, --project-dir in place of dir, --name / --project / --json
+// on a folder with no git, a repo bound elsewhere (a fresh clone) is
 // registered for the viewer, and a missing folder is an error.
 //
 // Usage: npx tsx test/e2e/test-bind-cli.ts
@@ -59,6 +60,10 @@ check('again → exit 0', second.code === 0, `code=${second.code} ${second.stder
 check('again → says Already bound', second.stdout.startsWith('Already bound: '), second.stdout);
 check('again → same workspace, same projects', workspaceFile(repo).workspaceId === bound.workspaceId && workspaceFile(repo).projects.length === 2);
 check('again → registered once', registry(home).filter((r) => r === join(repo, '.framesmith')).length === 1);
+run(['bind', repo, '--name', 'Other']);
+check('again → --name does not rename a bound repo', workspaceFile(repo).workspaceName === bound.workspaceName, workspaceFile(repo).workspaceName);
+const viaFlag = JSON.parse(run(['bind', '--project-dir', repo, '--json']).stdout || '{}');
+check('--project-dir → stands in for dir', viaFlag.bound === join(repo, '.framesmith') && viaFlag.alreadyBound === true, JSON.stringify(viaFlag.bound));
 
 // ── --project on a bound repo adds what is missing ──────────────────────
 const added = run(['bind', repo, '--project', 'Emails', '--project', 'UI']);

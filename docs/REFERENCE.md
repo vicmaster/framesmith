@@ -28,7 +28,7 @@ Left to itself, an AI agent tends to produce UI that *looks* AI-generated — ge
 
 ### `init`
 
-One-call onboarding — **the recommended first call each session**, and safe to run repeatedly (idempotent). Binds the current repo if it isn't already (canvases become checked-in JSON under `.framesmith/`), ensures the convention projects exist, and returns the live state you need to start working.
+One-call onboarding — **the recommended first call each session**, and safe to run repeatedly (idempotent). Binds the current repo if it isn't already (canvases become checked-in JSON under `.framesmith/`; from a terminal, [`framesmith bind`](#cli-framesmith-bind) does the same), ensures the convention projects exist, and returns the live state you need to start working.
 
 | Param | Type | Description |
 |-------|------|-------------|
@@ -143,7 +143,6 @@ The bind also records the repo in `~/.framesmith/registry.json` (as starting the
 
 The bound projects' design directions (`design_direction`) move from the global `directions.json` into `.framesmith/directions.json`, re-keyed with the new project ids. The result's `directions` (`{ moved, problem? }`) appears when any moved, or when the global file could not be read and they stayed behind.
 
-
 ### CLI: `framesmith bind`
 
 The same binding from a terminal, for a setup script or a new repo that no agent has opened yet:
@@ -152,9 +151,9 @@ The same binding from a terminal, for a setup script or a new repo that no agent
 npx framesmith bind
 ```
 
-- **`bind [dir] [--name <workspace>] [--project <name>]…`** binds the nearest git root above `dir` (default: the current folder; `dir` itself when there is no git). A new workspace is named after the folder unless `--name` says otherwise, and gets the projects `Foundations` and `UI` unless `--project` names others.
-- Safe to run again: a repo that is already bound is kept, and gains any `--project` it lacks. On a fresh clone it changes nothing in the repo and registers it so the viewer shows it.
-- Exit `0` bound (new or already), `2` on error. `--json` prints where it is bound, `alreadyBound`, the workspace and the projects with their IDs.
+- **`bind [dir] [--name <workspace>] [--project <name>]…`** binds the nearest git root above `dir` (default: the current folder; `dir` itself when there is no git). A new workspace is named after the folder unless `--name` says otherwise, and gets the projects `Foundations` and `UI` unless `--project` names others. `--project-dir <dir>` works in place of `dir`.
+- Safe to run again: a repo that is already bound is kept, and gains any `--project` it lacks. `--name` only names a new workspace: on a bound repo it changes nothing. On a fresh clone it changes nothing in the repo and registers it so the viewer shows it.
+- Exit `0` bound (new or already), `2` on error. `--json` prints where it is bound (`bound`), `alreadyBound`, the `workspace`, the `projects` with their IDs, and `projectsCreated` (the names of the projects this run created).
 - It does what [`init`](#init) does in a session, so an agent that calls `init` afterwards finds the repo bound and gets the same IDs.
 
 ### `batch_design`

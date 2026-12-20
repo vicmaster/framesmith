@@ -88,7 +88,7 @@ function run(args: string[], opts: { stdin?: string; killAfterMs?: number } = {}
 }
 {
   const r = await run(['help']);
-  check('help → exit 0 + usage', r.code === 0 && r.stdout.includes('framesmith gate checks'), `code=${r.code}`);
+  check('help → exit 0 + usage', r.code === 0 && r.stdout.includes('framesmith commands:'), `code=${r.code}`);
 }
 
 // ── check-drift ─────────────────────────────────────────────────────────────
