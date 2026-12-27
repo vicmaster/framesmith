@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID, type Canvas, type DesignVariables, type Project, type Workspace } from './types.js';
 import { mergeDesignTokens, patchTokens, withoutRetiredSeeds, type TokenPatch } from './variables.js';
-import { isRepoBound, repoDir, writeWorkspaceFile, readWorkspaceFile, recordWorkspaceFileState, workspaceFileModified, registerProjectDir, getProjectDir, uniqueProjectDir, type RepoWorkspaceFile } from './repo-store.js';
+import { isRepoBound, repoDir, writeWorkspaceFile, readWorkspaceFile, recordWorkspaceFileState, workspaceFileModified, registerProjectDir, getProjectDir, uniqueProjectDir, unsortedProjectEntry, UNTITLED, type RepoWorkspaceFile } from './repo-store.js';
 
 const workspaces = new Map<string, Workspace>();
 const projects = new Map<string, Project>();
@@ -229,6 +229,24 @@ export function ensureDefaultWorkspaceAndProject(): { workspaceId: string; proje
   if (workspaceCreated) persistWorkspaces();
   if (projectCreated) persistProjects();
   return { workspaceId: DEFAULT_WORKSPACE_ID, projectId: DEFAULT_PROJECT_ID };
+}
+
+/** The project a canvas goes in when none is given: the built-in Untitled one,
+ * or in a bound repo that repo's own Untitled project, added to workspace.json
+ * the first time it is needed. */
+export function defaultProjectId(): string {
+  if (!isRepoBound() || !repoWorkspaceFile) return DEFAULT_PROJECT_ID;
+  const untitled = listProjects().find((p) => p.name === UNTITLED);
+  if (untitled) return untitled.id;
+
+  ensureWorkspaceFresh('write');
+  const { id, name, dir } = unsortedProjectEntry(repoWorkspaceFile);
+  if (projects.has(id)) return id; // renamed since it was made
+
+  projects.set(id, { id, workspaceId: repoWorkspaceFile.workspaceId, name, createdAt: new Date().toISOString() });
+  registerProjectDir(id, dir);
+  persistProjects();
+  return id;
 }
 
 // ---- Workspaces ----

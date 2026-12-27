@@ -55,6 +55,12 @@ export type Backend =
 
 let backend: Backend = { kind: 'global' };
 
+/** Where a canvas goes when its project has no folder. */
+const UNSORTED_DIR = 'unsorted';
+
+/** The name of the project canvases go in when none is given. */
+export const UNTITLED = 'Untitled';
+
 // id → path of the canvas file relative to `.framesmith/` (e.g. `ui/login.json`),
 // and projectId → its subdirectory name. Learned on load, assigned on write.
 // One repo per server process, so module-level maps are sufficient.
@@ -187,10 +193,32 @@ export function readWorkspaceFile(dir: string): RepoWorkspaceFile | null {
   if (!existsSync(p)) return null;
   try {
     const wf = JSON.parse(readFileSync(p, 'utf-8')) as RepoWorkspaceFile;
-    return migrateWorkspaceFile(wf);
+    return withUnsortedProject(dir, migrateWorkspaceFile(wf));
   } catch {
     return null;
   }
+}
+
+/** The project whose folder is `unsorted/`: the repo's own Untitled project,
+ * for canvases made without a projectId. Its id comes from the workspace, so
+ * every server, viewer and clone agrees on it before workspace.json lists it. */
+export function unsortedProjectEntry(wf: RepoWorkspaceFile): RepoProjectEntry {
+  return wf.projects.find((p) => p.dir === UNSORTED_DIR) ?? {
+    id: `repo-proj-untitled-${wf.workspaceId.replace(/^repo-ws-/, '')}`,
+    name: wf.projects.some((p) => p.name === UNTITLED) ? 'Unsorted' : UNTITLED,
+    dir: UNSORTED_DIR,
+  };
+}
+
+/** Versions up to 2.11.0 wrote canvases to `unsorted/` without listing it in
+ * workspace.json, so nothing read them back. A folder that holds a canvas
+ * counts as a project; the next workspace write records it. */
+function withUnsortedProject(dir: string, wf: RepoWorkspaceFile): RepoWorkspaceFile {
+  if (!Array.isArray(wf.projects) || wf.projects.some((p) => p.dir === UNSORTED_DIR)) return wf;
+  let files: string[];
+  try { files = readdirSync(join(dir, UNSORTED_DIR)); } catch { return wf; }
+  if (!files.some((f) => f.endsWith('.json') && f !== BUILD_LOG_FILE)) return wf;
+  return { ...wf, projects: [...wf.projects, unsortedProjectEntry(wf)] };
 }
 
 /** Forward/back-compat hook for `workspace.json`. Files from an older schema
@@ -255,7 +283,7 @@ export function workspaceFileModified(dir: string): boolean {
 
 // --- canvas IO (rootDir = the `.framesmith/` dir) ---
 export function writeCanvasToDir(rootDir: string, canvas: Canvas): void {
-  const projectDir = projectDirById.get(canvas.projectId) ?? 'unsorted';
+  const projectDir = projectDirById.get(canvas.projectId) ?? UNSORTED_DIR;
   const targetDir = join(rootDir, projectDir);
   mkdirSync(targetDir, { recursive: true });
   let rel = fileById.get(canvas.id);
@@ -343,7 +371,7 @@ export function discoverCanvasFiles(rootDir: string): Canvas[] {
       const current = fileById.get(data.id);
       if (current && existsSync(join(rootDir, current))) continue;
       setAside.delete(full);
-      data.projectId ??= projectId; // the folder says which project it is in
+      fileUnder(data, projectId, projectDirById);
       fileById.set(data.id, rel);
       const m = fileMtime(full);
       if (m !== null) mtimeById.set(data.id, m);
@@ -353,6 +381,12 @@ export function discoverCanvasFiles(rootDir: string): Canvas[] {
   return out;
 }
 
+/** A canvas whose projectId names no project here is in the one its folder
+ * belongs to. */
+function fileUnder(canvas: Canvas, folderProjectId: string, known: { has(id: string): boolean }): void {
+  if (!known.has(canvas.projectId)) canvas.projectId = folderProjectId;
+}
+
 /** Read every canvas file across all registered project subdirectories,
  * rebuilding the id → relative-path map. `projectDirById` must already be
  * populated (from `workspace.json`) before this is called. */
@@ -360,7 +394,7 @@ export function loadCanvasesFromDir(rootDir: string): Canvas[] {
   fileById.clear();
   mtimeById.clear();
   const out: Canvas[] = [];
-  for (const projectDir of projectDirById.values()) {
+  for (const [projectId, projectDir] of projectDirById) {
     const abs = join(rootDir, projectDir);
     if (!existsSync(abs)) continue;
     let files: string[];
@@ -377,6 +411,7 @@ export function loadCanvasesFromDir(rootDir: string): Canvas[] {
           fileById.set(data.id, join(projectDir, file));
           const m = fileMtime(full);
           if (m !== null) mtimeById.set(data.id, m);
+          fileUnder(data, projectId, projectDirById);
           out.push(rehydrateAssets(rootDir, data));
         }
       } catch {}
@@ -407,6 +442,8 @@ export function readCanvasFile(rootDir: string, id: string): Canvas | null {
     if (!data.id || !data.root) return null;
     const m = fileMtime(p);
     if (m !== null) mtimeById.set(id, m);
+    const folder = [...projectDirById].find(([, dir]) => dir === dirname(rel));
+    if (folder) fileUnder(data, folder[0], projectDirById);
     return rehydrateAssets(rootDir, data);
   } catch {
     return null;
@@ -518,6 +555,7 @@ export function registerRepo(canvasDir: string): void {
 export function readRepoCanvasEntries(canvasDir: string): Array<{ canvas: Canvas; absFile: string }> {
   const wf = readWorkspaceFile(canvasDir);
   if (!wf) return [];
+  const known = new Set(wf.projects.map((p) => p.id));
   const out: Array<{ canvas: Canvas; absFile: string }> = [];
   for (const proj of wf.projects) {
     const abs = join(canvasDir, proj.dir);
@@ -532,7 +570,9 @@ export function readRepoCanvasEntries(canvasDir: string): Array<{ canvas: Canvas
       const full = join(abs, file);
       try {
         const data = JSON.parse(readFileSync(full, 'utf-8')) as Canvas;
-        if (data.id && data.root) out.push({ canvas: rehydrateAssets(canvasDir, data), absFile: full });
+        if (!data.id || !data.root) continue;
+        fileUnder(data, proj.id, known);
+        out.push({ canvas: rehydrateAssets(canvasDir, data), absFile: full });
       } catch {}
     }
   }
@@ -582,7 +622,7 @@ function globalBuildLogsPath(): string {
  * registered, so read and write always agree on the location. */
 function repoBuildLogPath(projectId: string): string {
   if (backend.kind !== 'repo') throw new Error('repoBuildLogPath() called while not repo-bound');
-  const projectDir = projectDirById.get(projectId) ?? 'unsorted';
+  const projectDir = projectDirById.get(projectId) ?? UNSORTED_DIR;
   return join(backend.dir, projectDir, BUILD_LOG_FILE);
 }
 

@@ -184,9 +184,8 @@ cd / && rm -rf "${COPY:?}" "${VERIFY_RUNS:?}" && ! ps -axo pid=,command= | grep 
 
 ## Not covered
 
-- **A canvas made in a bound repo without a `projectId`**: a known bug, so journey 5 names its
-  project. The canvas is written to `.framesmith/unsorted/`, which nothing reads back, and after a
-  restart it is missing from `canvas_list` and from the CLI. The file itself stays.
+- **A canvas made in a bound repo without a `projectId`**: journey 5 names its project;
+  `test/e2e/test-canvas-without-project.ts` covers the default one.
 - **`install`, `uninstall`, `update`, `doctor`**: they edit the config of real MCP clients;
   `test/e2e/test-install-cli.ts` drives them with a temp `HOME` and a fake `claude`.
 - **`share` and `import-feedback`**: `test/e2e/test-review-round-trip.ts` drives the round trip,
