@@ -1,6 +1,6 @@
 // Shared helpers for the verify journeys. Plain Node ESM, run against the built dist/.
-// Every journey: its own run dir under os.tmpdir() (cwd, FRAMESMITH_HOME and TMPDIR of
-// everything it starts), free ports picked at run time, evidence written under
+// Every journey: its own run dir under $VERIFY_RUNS, else os.tmpdir() (cwd, HOME, FRAMESMITH_HOME
+// and TMPDIR of everything it starts), free ports picked at run time, evidence written under
 // $VERIFY_EVIDENCE/<journey>, everything it started stopped by PID before it exits.
 
 import { spawn, execFileSync } from 'node:child_process';
@@ -25,10 +25,12 @@ export function startJourney(name) {
   rmSync(evidence, { recursive: true, force: true });
   mkdirSync(evidence, { recursive: true });
 
-  const runDir = realpathSync(mkdtempSync(join(tmpdir(), `fsverify-${name}-`)));
+  const runDir = realpathSync(mkdtempSync(join(process.env.VERIFY_RUNS || tmpdir(), `fsverify-${name}-`)));
   const home = join(runDir, 'home');
+  const userHome = join(runDir, 'user-home');
   const tmp = join(runDir, 'tmp');
   mkdirSync(home);
+  mkdirSync(userHome);
   mkdirSync(tmp);
 
   const checks = [];
@@ -45,11 +47,12 @@ export function startJourney(name) {
       writeFileSync(join(evidence, file), typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data, null, 2));
     },
     env(extra = {}) {
-      // Whitelisted parent env only: no stray FRAMESMITH_* or CANVAS_* from the caller.
-      const keep = ['PATH', 'HOME', 'USER', 'LANG', 'FRAMESMITH_CHROME_PATH', 'PUPPETEER_EXECUTABLE_PATH'];
+      // Whitelisted parent env only: no stray FRAMESMITH_* or CANVAS_* from the caller, and a HOME of
+      // its own, so no ~/ default (client configs, ~/.codex, browser caches) reaches the real one.
+      const keep = ['PATH', 'USER', 'LANG', 'FRAMESMITH_CHROME_PATH', 'PUPPETEER_EXECUTABLE_PATH'];
       const env = {};
       for (const k of keep) if (process.env[k] !== undefined) env[k] = process.env[k];
-      return { ...env, FRAMESMITH_HOME: home, TMPDIR: tmp, ...extra };
+      return { ...env, HOME: userHome, FRAMESMITH_HOME: home, TMPDIR: tmp, ...extra };
     },
   };
   console.log(`journey ${name}: run dir ${runDir}, evidence ${evidence}`);
@@ -100,15 +103,15 @@ export function leftovers(runDir) {
 }
 
 // MCP client over stdio against the built server, the way an MCP client launches it.
-export async function startMcp(j, extraEnv = {}) {
+export async function startMcp(j, { cwd = j.runDir } = {}) {
   const { Client } = await import(join(ROOT, 'node_modules/@modelcontextprotocol/sdk/dist/esm/client/index.js'));
   const { StdioClientTransport } = await import(join(ROOT, 'node_modules/@modelcontextprotocol/sdk/dist/esm/client/stdio.js'));
   const viewerPort = await freePort();
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [SERVER],
-    cwd: j.runDir,
-    env: j.env({ FRAMESMITH_VIEWER_PORT: String(viewerPort), ...extraEnv }),
+    cwd,
+    env: j.env({ FRAMESMITH_VIEWER_PORT: String(viewerPort) }),
     stderr: 'pipe',
   });
   let stderr = '';

@@ -22,9 +22,10 @@ let chromeOk = false;
 try { if (chrome) { accessSync(chrome, constants.X_OK); chromeOk = true; } } catch {}
 check('FRAMESMITH_CHROME_PATH names an executable Chrome', chromeOk, chrome ?? 'unset');
 
-const home = mkdtempSync(join(tmpdir(), 'fsverify-doctor-'));
-const help = spawnSync(process.execPath, [SERVER, 'help'], { cwd: home, env: { PATH: process.env.PATH, HOME: process.env.HOME, FRAMESMITH_HOME: home }, encoding: 'utf8', timeout: 30_000 });
-check('framesmith help exits 0 with its usage', help.status === 0 && help.stdout.includes('framesmith gate checks'), `exit ${help.status}`);
+const home = mkdtempSync(join(process.env.VERIFY_RUNS || tmpdir(), 'fsverify-doctor-'));
+const help = spawnSync(process.execPath, [SERVER, 'help'], { cwd: home, env: { PATH: process.env.PATH, HOME: home, FRAMESMITH_HOME: home }, encoding: 'utf8', timeout: 30_000 });
+const missing = ['verify', 'check-drift', 'bind'].filter((c) => !help.stdout?.includes(`framesmith ${c} `));
+check('framesmith help exits 0 and lists the commands the journeys drive', help.status === 0 && missing.length === 0, `exit ${help.status}${missing.length ? `, missing: ${missing.join(', ')}` : ''}`);
 check('help wrote nothing to its FRAMESMITH_HOME', readdirSync(home).length === 0, readdirSync(home).join(','));
 rmSync(home, { recursive: true, force: true });
 
