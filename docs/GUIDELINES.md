@@ -4,7 +4,7 @@ How to design with framesmith so the result holds up across breakpoints.
 
 ## Organizing work
 
-Canvases live inside a `Workspace > Project > Canvas` hierarchy. The built-in `Personal` workspace + `Untitled` project always exist as a default home (a bound repo gets its own `Untitled` project the first time a canvas is made without a `projectId`); create more once you're running multiple projects.
+Canvases live inside a `Workspace > Project > Canvas` hierarchy. Outside a bound repo, the built-in `Personal` workspace + `Untitled` project always exist as a default home; a bound repo uses its own `Untitled` project, added the first time it is needed. Create more once you're running multiple projects.
 
 - **`workspace_create({ name })`** — top-level container (e.g. "Client work", "Personal").
 - **`project_create({ workspaceId, name })`** — group related canvases inside a workspace.

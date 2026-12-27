@@ -40,7 +40,7 @@ Returns the bound workspace + project IDs (binding **re-keys** workspace and pro
 
 ### `canvas_create`
 
-Create a new canvas. If `projectId` is omitted, it lands in the built-in `Untitled` project of the `Personal` workspace. In a bound repo it lands in the repo's own `Untitled` project, added to `workspace.json` the first time it is needed (folder `unsorted/`), so it inherits the workspace tokens and travels with the repo like any other canvas.
+Create a new canvas. If `projectId` is omitted, it lands in the built-in `Untitled` project of the `Personal` workspace. In a bound repo it lands in the repo's own `Untitled` project: an existing project of that name is used, otherwise one is added to `workspace.json` the first time it is needed (folder `unsorted/`). Either way the canvas inherits the workspace tokens and travels with the repo like any other. Canvases that an earlier version left in an unlisted `unsorted/` folder are read again as that folder's project (named `Unsorted` if the repo already has an `Untitled` one).
 
 | Param | Type | Description |
 |-------|------|-------------|
@@ -103,7 +103,7 @@ Top-level container CRUD. The built-in `Personal` workspace cannot be deleted, a
 
 ### `project_create` / `project_list` / `project_rename` / `project_delete`
 
-Mid-level container CRUD inside a workspace. The built-in `Untitled` project cannot be deleted. `project_delete` refuses if the project still contains any canvases (archived ones still count — move or delete them first).
+Mid-level container CRUD inside a workspace. The built-in `Untitled` project cannot be deleted (a bound repo's `Untitled` is an ordinary project: it can be renamed, or deleted when empty). `project_delete` refuses if the project still contains any canvases (archived ones still count — move or delete them first).
 
 ### `canvas_bind`
 
