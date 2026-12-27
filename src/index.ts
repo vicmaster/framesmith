@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { createCanvas, getCanvas, listCanvases, findNode, touchCanvas, loadPersistedCanvases, archiveCanvas, unarchiveCanvas, moveCanvas, deleteCanvas, countCanvasesInProject, ensureFresh, ensureAllFresh, discoverCanvases, collectMatchingNodes, replaceMatchingProperties, findNodesDetailed, setCanvasGenre, setCanvasFacts, setCanvasType, setCanvasPurpose, setCanvasDirectionReview, addVariant } from './scene-graph.js';
 import { deviceProfile, windowProfile, resolveSurface, surfaceFor, usableSafeArea, type SurfaceType } from './surfaces.js';
 import { canvasVersionHash, checkVersionHash } from './version.js';
-import { loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, patchWorkspaceDesignSystem, patchProjectDesignSystem, patchCanvasTokens, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
+import { defaultProjectId, loadPersistedWorkspaces, ensureDefaultWorkspaceAndProject, createWorkspace, listWorkspaces, renameWorkspace, deleteWorkspace, createProject, getProject, getWorkspace, listProjects, renameProject, deleteProject, setWorkspaceDesignSystem, getWorkspaceDesignSystem, setProjectDesignSystem, patchWorkspaceDesignSystem, patchProjectDesignSystem, patchCanvasTokens, getProjectDesignSystem, getCanvasTokens, getInheritedTokens, loadRepoWorkspace, refreshWorkspace } from './workspaces.js';
 import { validateCandidates, getDirection, writeDirection, newSeed, isSeed, pick, validateReview, reviewStatus, checkEvidence, findRegions, regionIndex, MIN_CANDIDATES, MAX_CANDIDATES, type Candidate, type Direction, type Conventional, type ReviewAnswer, type DirectionReviewRecord } from './direction.js';
 import { DEFAULT_PROJECT_ID, DEFAULT_WORKSPACE_ID } from './types.js';
 import { detectBinding, projectStartDir, readWorkspaceFile, setRepoBackend, registerRepo, migrateLegacyHome, appendBuildLog, recordPresetInBuildLog, readBuildLog, picturePlace } from './repo-store.js';
@@ -59,7 +59,7 @@ const INSTRUCTIONS = `framesmith turns a scene graph into HTML/CSS and Puppeteer
 Read the **framesmith://guidelines** resource before drawing; it covers width strategies, responsive hints, and common patterns vs. anti-patterns.
 
 Organizing model — Workspace > Project > Canvas:
-- Canvases live in a project, projects in a workspace. A default "Personal > Untitled" always exists.
+- Canvases live in a project, projects in a workspace. A default "Personal > Untitled" always exists outside a bound repo; a bound repo gets its own Untitled project the first time a canvas is made without a projectId.
 - To scope work to a code repo, call **canvas_bind** once: it stores canvases as checked-in JSON under the repo's .framesmith/ and makes that the source of truth. Heads up — bind RE-KEYS the workspace and every project ID to repo-* form, so pre-bind workspace/project IDs stop resolving; the result's idMap gives old → new for both. Canvas IDs survive the bind unchanged. The bound projects' design directions (design_direction) move into .framesmith/directions.json under the new project ids; the result's directions ({ moved, problem? }) appears when any moved or the global file could not be read.
 
 Design tokens are a layered system (workspace > project > canvas). Reference them in node properties with $name (e.g. fill: "$surface"); set them with workspace_set_design_system / project_set_design_system / set_variables, which take the same tokens and keep what you leave out; null removes one ({ dark: null } drops the dark theme). Lower layers override higher ones — author tokens once at the workspace and inherit down. A $ref no token defines, or of the wrong kind for its prop, is an unknown-token warning (canvas_autofix renames an unambiguous misspelling); copy props (content, label, title, value…) never resolve. The tint layer ($accent-tint, $success-tint, $warning-tint, $danger-tint, $neutral-tint) and $danger derive when no layer defines them: each tint from its ink in the mode of the surface ($bg-surface, else $surface, $bg-primary, $background), $danger from $error.
@@ -227,10 +227,10 @@ function freshListing(): ReturnType<typeof listCanvases> {
 // --- canvas_create ---
 server.tool(
   'canvas_create',
-  'Create a new design canvas. Returns the canvas ID, root node ID, project assignment, the artboard `width`/`height`, viewer URL, and a `diversification` signal — the recently-built structures in this project plus a hint to differ on at least one taxonomy axis, so successive canvases don\'t converge on the same layout. Always share the viewer URL with the user so they can see the design live in their browser. If `projectId` is omitted, the canvas lands in the default Untitled project. The artboard defaults to 1440×900; pass `width`/`height` for another size. Building a PHONE APP screen? Pass `type: "mobile"` — it declares the canvas a phone screen (it selects the mobile ruleset, and generate_design_system gives it a 17px body) and gives you the device artboard (390×844 for the default `device: "iphone-390"`) with the root reserving the device\'s safe-area insets as `safeArea: { top: 47, bottom: 34 }` (the renderer adds them to the root\'s top/bottom padding, and the root grows with long content keeping that padding, so in-flow content never sits under the status bar or home indicator). Building an APPLICATION screen (a tool you work in: an editor, an admin console, a file browser — persistent chrome, panes, dense controls, a current selection, in a browser tab or a native window)? Pass `type: "desktop-app"` — it selects the desktop-app ruleset, generate_design_system gives it a 14px body (13 for data-dense) plus state tokens, and the artboard is the window (1440×900 for the default `device: "window-1440"`, no insets). `type: "web"` (the default) declares a web page — a page you read and scroll (marketing, docs, content, pricing). The result reports `type`, `typeSource` ("declared" | "default"), and for mobile and desktop-app the `device` (plus `safeArea` on mobile). Change it later with canvas_set_type. Then start it from a pattern: on a mobile canvas apply_structure stamps the mobile realisations (dashboard, settings, auth, onboarding, feed, detail), on a desktop-app canvas the desktop-app ones (split-workbench, list-detail, editor-inspector, browser, dashboard, settings).',
+  'Create a new design canvas. Returns the canvas ID, root node ID, project assignment, the artboard `width`/`height`, viewer URL, and a `diversification` signal — the recently-built structures in this project plus a hint to differ on at least one taxonomy axis, so successive canvases don\'t converge on the same layout. Always share the viewer URL with the user so they can see the design live in their browser. If `projectId` is omitted, the canvas lands in the Untitled project: the built-in one, or in a repo-bound session the repo\'s own, added to workspace.json the first time it is needed (prefer naming a real project there). The artboard defaults to 1440×900; pass `width`/`height` for another size. Building a PHONE APP screen? Pass `type: "mobile"` — it declares the canvas a phone screen (it selects the mobile ruleset, and generate_design_system gives it a 17px body) and gives you the device artboard (390×844 for the default `device: "iphone-390"`) with the root reserving the device\'s safe-area insets as `safeArea: { top: 47, bottom: 34 }` (the renderer adds them to the root\'s top/bottom padding, and the root grows with long content keeping that padding, so in-flow content never sits under the status bar or home indicator). Building an APPLICATION screen (a tool you work in: an editor, an admin console, a file browser — persistent chrome, panes, dense controls, a current selection, in a browser tab or a native window)? Pass `type: "desktop-app"` — it selects the desktop-app ruleset, generate_design_system gives it a 14px body (13 for data-dense) plus state tokens, and the artboard is the window (1440×900 for the default `device: "window-1440"`, no insets). `type: "web"` (the default) declares a web page — a page you read and scroll (marketing, docs, content, pricing). The result reports `type`, `typeSource` ("declared" | "default"), and for mobile and desktop-app the `device` (plus `safeArea` on mobile). Change it later with canvas_set_type. Then start it from a pattern: on a mobile canvas apply_structure stamps the mobile realisations (dashboard, settings, auth, onboarding, feed, detail), on a desktop-app canvas the desktop-app ones (split-workbench, list-detail, editor-inspector, browser, dashboard, settings).',
   {
     name: z.string().optional().describe('Name for the canvas'),
-    projectId: z.string().optional().describe('Project to create the canvas in. Defaults to the built-in Untitled project. Use project_list to see available projects.'),
+    projectId: z.string().optional().describe('Project to create the canvas in. Defaults to the Untitled project (in a bound repo, the repo\'s own). Use project_list to see available projects.'),
     width: z.number().int().positive().optional().describe('Artboard width in px (default 1440, or the device/window width for type "mobile" / "desktop-app")'),
     height: z.number().int().positive().optional().describe('Artboard height in px (default 900, or the device/window height for type "mobile" / "desktop-app")'),
     type: z.enum(['web', 'mobile', 'desktop-app']).optional().describe('What medium the canvas is on: "web" (default; a page you read and scroll), "mobile" (a phone app screen: device artboard + safe-area insets on the root), or "desktop-app" (a tool you work in, in a browser or a native window: the window artboard)'),
@@ -245,7 +245,7 @@ server.tool(
     }
     const declared = type === undefined ? undefined : surfaceFor(type, device);
     if (declared && 'error' in declared) return { content: [{ type: 'text', text: `Error: ${declared.error}` }], isError: true };
-    const canvas = createCanvas(name, projectId ?? DEFAULT_PROJECT_ID, { width, height }, declared?.surface);
+    const canvas = createCanvas(name, projectId ?? defaultProjectId(), { width, height }, declared?.surface);
     const surface = resolveSurface(canvas);
     const viewerUrl = getViewerUrl();
     return {
@@ -1944,7 +1944,7 @@ async function finishImport(
   opts: { name: string; projectId?: string; width: number; importedFrom: string; tokenMatch?: ImportTokenMatch; tailwindTheme?: Record<string, string>; verbose?: boolean },
 ): Promise<{ content: { type: 'text'; text: string }[] }> {
   const { root, report, contentHeight } = imported;
-  const canvas = createCanvas(opts.name, opts.projectId);
+  const canvas = createCanvas(opts.name, opts.projectId ?? defaultProjectId());
   canvas.root.width = opts.width;
   canvas.root.height = Math.max(contentHeight, 100);
   canvas.root.children = [root];
@@ -1988,7 +1988,7 @@ Note: a bare Tailwind snippet has no Tailwind runtime — the class intent mappe
   {
     html: z.string().min(1).describe('The HTML snippet to import'),
     css: z.string().optional().describe('CSS to apply (e.g. the compiled Tailwind stylesheet). Without it, only inline styles, browser defaults, and Tailwind class intent render.'),
-    projectId: z.string().optional().describe('Project to create the canvas in (default: the default project)'),
+    projectId: z.string().optional().describe('Project to create the canvas in (default: the Untitled project; in a bound repo, the repo\'s own)'),
     name: z.string().optional().describe('Canvas name (default: "Imported HTML")'),
     selector: z.string().optional().describe('Import only the first element matching this CSS selector within the snippet'),
     width: z.number().optional().describe('Container width the layout resolves against (default 1440)'),
@@ -2032,7 +2032,7 @@ server.tool(
 LOSSY BY DESIGN — read the returned report (snapped/literals/scaleMatches/layout/unmatchedFonts/unmatchedIcons/warnings; snapped/literals/scaleMatches come grouped per token or value with counts unless verbose: true). Fonts seen on the page load through the font-by-name resolver so the canvas renders in the same faces.`,
   {
     url: z.string().regex(/^https?:\/\//i).describe('The page to import (http/https)'),
-    projectId: z.string().optional().describe('Project to create the canvas in (default: the default project)'),
+    projectId: z.string().optional().describe('Project to create the canvas in (default: the Untitled project; in a bound repo, the repo\'s own)'),
     name: z.string().optional().describe('Canvas name (default: "Imported — <hostname>")'),
     viewport: z.object({
       width: z.number().optional().describe('Viewport width (default 1440)'),

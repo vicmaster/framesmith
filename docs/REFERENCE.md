@@ -40,12 +40,12 @@ Returns the bound workspace + project IDs (binding **re-keys** workspace and pro
 
 ### `canvas_create`
 
-Create a new canvas. If `projectId` is omitted, it lands in the built-in `Untitled` project of the `Personal` workspace.
+Create a new canvas. If `projectId` is omitted, it lands in the built-in `Untitled` project of the `Personal` workspace. In a bound repo it lands in the repo's own `Untitled` project: an existing project of that name is used, otherwise one is added to `workspace.json` the first time it is needed (folder `unsorted/`). Either way the canvas inherits the workspace tokens and travels with the repo like any other. Canvases that an earlier version left in an unlisted `unsorted/` folder are read again as that folder's project (named `Unsorted` if the repo already has an `Untitled` one).
 
 | Param | Type | Description |
 |-------|------|-------------|
 | `name` | string? | Canvas name |
-| `projectId` | string? | Target project. Defaults to the built-in Untitled project. See `project_list`. |
+| `projectId` | string? | Target project. Defaults to the Untitled project (in a bound repo, the repo's own). See `project_list`. |
 | `width` | number? | Artboard width in px, a positive integer (default 1440, or the device or window width for `type: "mobile"` / `"desktop-app"`). |
 | `height` | number? | Artboard height in px, a positive integer (default 900, or the device or window height for `type: "mobile"` / `"desktop-app"`). Each dimension defaults on its own. |
 | `type` | `"web"` \| `"mobile"` \| `"desktop-app"`? | What medium the canvas is on. `"desktop-app"` declares an application screen, a tool you work in (an editor, an admin console, a file browser) in a browser tab or a native window: the artboard defaults to the window (1440×900), and it runs the desktop-app ruleset; a page you read and scroll stays `"web"`. `"mobile"` declares a phone app screen: the artboard defaults to the device size and the root gets the device's safe-area insets as `safeArea: { top, bottom }`, which the renderer adds to the root's top and bottom padding. Omitted, the canvas is undeclared and judged as web. On a mobile canvas `apply_structure` stamps the mobile realisations (`dashboard`, `settings`, `auth`, `onboarding`, `feed`, `detail`). |
@@ -103,7 +103,7 @@ Top-level container CRUD. The built-in `Personal` workspace cannot be deleted, a
 
 ### `project_create` / `project_list` / `project_rename` / `project_delete`
 
-Mid-level container CRUD inside a workspace. The built-in `Untitled` project cannot be deleted. `project_delete` refuses if the project still contains any canvases (archived ones still count — move or delete them first).
+Mid-level container CRUD inside a workspace. The built-in `Untitled` project cannot be deleted (a bound repo's `Untitled` is an ordinary project: it can be renamed, or deleted when empty). `project_delete` refuses if the project still contains any canvases (archived ones still count — move or delete them first).
 
 ### `canvas_bind`
 
@@ -655,7 +655,7 @@ Import an HTML snippet (+ optional CSS) as an editable canvas — the reverse of
 |-------|------|-------------|
 | `html` | string | The snippet to import |
 | `css` | string? | CSS to apply — e.g. the compiled Tailwind stylesheet. A bare Tailwind snippet has no runtime, so classes render unstyled without this |
-| `projectId` | string? | Project to create the canvas in (default project if omitted) |
+| `projectId` | string? | Project to create the canvas in (the Untitled project if omitted, as in `canvas_create`) |
 | `name` | string? | Canvas name (default `"Imported HTML"`) |
 | `selector` | string? | Import only the first match within the snippet |
 | `width` | number? | Container width layouts resolve against (default 1440) |
